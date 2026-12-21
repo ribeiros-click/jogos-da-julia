@@ -57,6 +57,8 @@ class JardimGame extends FlameGame {
     final larg = cel * tab.colunas, alt = cel * tab.linhas;
     origem = Vector2(((size.x - larg) / 2).floorToDouble(), ((size.y - alt) / 2).floorToDouble());
     _criarSprites();
+    // Na web as fontes de emoji chegam aos poucos: redesenha quando chegar uma nova.
+    PaintingBinding.instance.systemFonts.addListener(_criarSprites);
     fundo = FundoTabuleiro(this)
       ..position = origem
       ..size = Vector2(larg, alt);
@@ -73,6 +75,12 @@ class JardimGame extends FlameGame {
       c.position.y -= alt;
       c.add(MoveByEffect(Vector2(0, alt), EffectController(duration: .45 + tab.lin(i) * .03, curve: Curves.easeOutBack)));
     }
+  }
+
+  @override
+  void onRemove() {
+    PaintingBinding.instance.systemFonts.removeListener(_criarSprites);
+    super.onRemove();
   }
 
   void _criarSprites() {

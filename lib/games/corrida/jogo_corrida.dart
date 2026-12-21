@@ -63,7 +63,23 @@ class CorridaGame extends FlameGame {
     }) {
       imagens[e] = _emoji(e);
     }
+    // Na web as fontes de emoji chegam aos poucos: quando uma nova termina de
+    // baixar, desenha de novo o que pode ter saído como quadradinho.
+    PaintingBinding.instance.systemFonts.addListener(_fontesMudaram);
     add(_Controle(this));
+  }
+
+  void _fontesMudaram() {
+    for (final e in imagens.keys.toList()) {
+      imagens[e] = _emoji(e);
+    }
+    _cache.clear();
+  }
+
+  @override
+  void onRemove() {
+    PaintingBinding.instance.systemFonts.removeListener(_fontesMudaram);
+    super.onRemove();
   }
 
   ui.Image _emoji(String e) {
