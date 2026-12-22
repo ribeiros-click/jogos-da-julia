@@ -11,9 +11,9 @@
 </p>
 
 <p align="center">
-  <img src="loja/site/img/tela-1.jpg" width="200" alt="Tela inicial">
-  <img src="loja/site/img/tela-2.jpg" width="200" alt="Memória Mágica">
-  <img src="loja/site/img/tela-3.jpg" width="200" alt="Tabuada Ninja">
+  <img src="loja/site/img/desenho-tela-1.jpg" width="200" alt="Tela inicial">
+  <img src="loja/site/img/desenho-tela-2.jpg" width="200" alt="Memória Mágica">
+  <img src="loja/site/img/desenho-tela-3.jpg" width="200" alt="Tabuada Ninja">
 </p>
 
 ## A história
@@ -50,10 +50,10 @@ roda direto no navegador.
 | 🏃‍♀️ | **Corrida das Frutas** | Corra pela fazenda, pela floresta e pela praia, encha a cesta de frutas e alimente os bichinhos. |
 
 <p align="center">
-  <img src="loja/site/img/tela-4.jpg" width="190" alt="Forca da Flor">
-  <img src="loja/site/img/tela-5.jpg" width="190" alt="Estúdio de Pintura">
-  <img src="loja/site/img/tela-6.jpg" width="190" alt="Pula Estrela">
-  <img src="loja/appstore/capturas/3-jardim.png" width="190" alt="Jardim Encantado">
+  <img src="loja/site/img/desenho-tela-4.jpg" width="190" alt="Forca da Flor">
+  <img src="loja/site/img/desenho-tela-5.jpg" width="190" alt="Estúdio de Pintura">
+  <img src="loja/site/img/desenho-tela-6.jpg" width="190" alt="Pula Estrela">
+  <img src="loja/site/img/desenho-jardim.jpg" width="190" alt="Jardim Encantado">
 </p>
 
 ## Feito para criança
