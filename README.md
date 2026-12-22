@@ -1,17 +1,93 @@
-# jogos_da_julia
+<p align="center">
+  <img src="loja/icone-1024.png" width="120" alt="Ícone do Jogos da Julia">
+</p>
 
-Jogos da Julia
+<h1 align="center">Jogos da Julia</h1>
 
-## Getting Started
+<p align="center">
+  Jogos fofos para crianças, sem propaganda e sem compras dentro do app.<br>
+  <a href="https://juju.ribeiros.click/jogar/"><b>🎮 Jogar no navegador</b></a> ·
+  <a href="https://juju.ribeiros.click/"><b>📲 Baixar para Android</b></a>
+</p>
 
-This project is a starting point for a Flutter application.
+<p align="center">
+  <img src="loja/site/img/tela-1.jpg" width="200" alt="Tela inicial">
+  <img src="loja/site/img/tela-2.jpg" width="200" alt="Memória Mágica">
+  <img src="loja/site/img/tela-3.jpg" width="200" alt="Tabuada Ninja">
+</p>
 
-A few resources to get you started if this is your first Flutter project:
+## A história
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Tudo começou com um pai querendo jogos para a filha de 8 anos brincar no celular.
+O problema era o de sempre: os jogos infantis das lojas vêm cheios de propaganda,
+pedem compras a cada tela e coletam dados de quem joga.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Então a gente fez os nossos. Primeiro um jogo da memória, depois a tabuada, a forca,
+e quando vimos já era uma coleção inteira, com nome e tudo: **Jogos da Julia**.
+
+A Julia testou cada jogo, deu palpites nas cores, nos bichinhos e nas palavras, e
+escolheu o que entrava. O app foi escrito com [Flutter](https://flutter.dev), então
+o mesmo código vira um app nativo de Android e de iPhone, e também a versão que
+roda direto no navegador.
+
+<p align="center">
+  <img src="assets/fotos/desenho1.jpg" width="240" alt="Desenho da família">
+  <img src="assets/fotos/desenho2.jpg" width="240" alt="Desenho da família">
+  <br><sub>A tela "Sobre" do app guarda dois desenhos da família.</sub>
+</p>
+
+## Os jogos
+
+| | Jogo | Como brinca |
+|---|---|---|
+| 🃏 | **Memória Mágica** | Vire as cartas e encontre os pares de bichinhos. Fácil, médio e difícil. |
+| 🍉 | **Tabuada Ninja** | As frutas sobem pela tela; corte a que tem o resultado certo. Tabuada do 2 ao 10. |
+| 🔍 | **Caça-Palavras** | Arraste o dedo sobre as palavras escondidas: animais, frutas, cores e escola. |
+| 🌷 | **Forca da Flor** | Adivinhe a palavra letra por letra. A cada erro, uma pétala cai. |
+| 🎨 | **Estúdio de Pintura** | Pinte desenhos com 16 cores. A pintura fica salva para continuar depois. |
+| ⭐ | **Pula Estrela** | Ajude a estrelinha a subir de nuvem em nuvem pegando corações. |
+| 🌸 | **Jardim Encantado** | Junte 3 flores, frutas ou cristais iguais. São 20 fases mágicas. |
+| 🏃‍♀️ | **Corrida das Frutas** | Corra pela fazenda, pela floresta e pela praia, encha a cesta de frutas e alimente os bichinhos. |
+
+<p align="center">
+  <img src="loja/site/img/tela-4.jpg" width="190" alt="Forca da Flor">
+  <img src="loja/site/img/tela-5.jpg" width="190" alt="Estúdio de Pintura">
+  <img src="loja/site/img/tela-6.jpg" width="190" alt="Pula Estrela">
+  <img src="loja/appstore/capturas/3-jardim.png" width="190" alt="Jardim Encantado">
+</p>
+
+## Feito para criança
+
+- **Sem anúncios e sem compras.** Nada de botão que leva para a loja.
+- **Funciona sem internet.**
+- **Sem dados pessoais.** O app só conta, de forma anônima, quantas vezes cada jogo foi aberto
+  (sem identificador e sem IP), e dá para desligar nas Configurações.
+  Detalhes na [política de privacidade](https://juju.ribeiros.click/privacidade.html).
+- **5 idiomas:** português, inglês, espanhol, italiano e chinês.
+- **Estrelas a cada jogo,** para incentivar sem pressionar.
+
+## Onde jogar
+
+| Plataforma | Situação |
+|---|---|
+| 🌐 Navegador | [juju.ribeiros.click/jogar](https://juju.ribeiros.click/jogar/) |
+| 🤖 Android | APK em [juju.ribeiros.click](https://juju.ribeiros.click/); Google Play em breve |
+| 🍎 iPhone e iPad | Em revisão na App Store |
+
+## Para desenvolvedores
+
+```bash
+flutter pub get
+flutter run                                     # celular ou simulador
+flutter build web --release --base-href /jogar/ # versão web
+flutter test
+```
+
+- `lib/` código dos jogos (os de ação usam [Flame](https://flame-engine.org))
+- `lib/i18n.dart` traduções
+- `loja/` textos, capturas e site
+- `.github/workflows/play-store.yml` publica na Google Play ao criar uma tag `v*`
+
+---
+
+<p align="center">Feito com muito amor 💕</p>
