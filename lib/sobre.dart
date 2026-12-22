@@ -48,70 +48,36 @@ class Sobre extends StatelessWidget {
       );
 }
 
-/// Mostra a foto em desenho; um toque revela a foto original (e outro volta)
-class _Polaroid extends StatefulWidget {
+/// Mostra a foto da família em desenho (as fotos reais não vão no app)
+class _Polaroid extends StatelessWidget {
   final int n;
   final String legenda;
   final double giro;
   const _Polaroid({required this.n, required this.legenda, required this.giro});
 
   @override
-  State<_Polaroid> createState() => _PolaroidState();
-}
-
-class _PolaroidState extends State<_Polaroid> {
-  bool original = false;
-
-  @override
   Widget build(BuildContext context) => Center(
-        child: GestureDetector(
-          onTap: () {
-            Sfx.pop();
-            setState(() => original = !original);
-          },
-          child: Transform.rotate(
-            angle: widget.giro,
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 340),
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: [BoxShadow(color: Cores.ink.withValues(alpha: .18), blurRadius: 14, offset: const Offset(0, 6))],
-              ),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: Stack(fit: StackFit.expand, children: [
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 450),
-                        child: Image.asset(
-                          'assets/fotos/${original ? 'foto' : 'desenho'}${widget.n}.jpg',
-                          key: ValueKey(original),
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      Positioned(
-                        right: 8,
-                        bottom: 8,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: .85),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(original ? '🎨' : '📷', style: const TextStyle(fontSize: 18)),
-                        ),
-                      ),
-                    ]),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(widget.legenda, style: fonte(20, w: FontWeight.w500, color: Cores.ink)),
-              ]),
+        child: Transform.rotate(
+          angle: giro,
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 340),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              boxShadow: [BoxShadow(color: Cores.ink.withValues(alpha: .18), blurRadius: 14, offset: const Offset(0, 6))],
             ),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: Image.asset('assets/fotos/desenho$n.jpg', fit: BoxFit.cover),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(legenda, style: fonte(20, w: FontWeight.w500, color: Cores.ink)),
+            ]),
           ),
         ),
       );
