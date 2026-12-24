@@ -45,9 +45,9 @@ void main() {
     await abrir(t, const Placar());
     expect(pontos(t, 1), '2');
 
-    await t.tap(find.textContaining('Zerar'));
+    await t.tap(find.byKey(const Key('zerar')));
     await t.pumpAndSettle();
-    await t.tap(find.text('Zerar'));
+    await t.tap(find.widgetWithText(TextButton, 'Zerar'));
     await t.pumpAndSettle();
     expect(pontos(t, 1), '0');
   });
@@ -66,6 +66,60 @@ void main() {
     expect(find.textContaining('Vovó'), findsOneWidget);
     await trocar('Vovó', ' ');
     expect(find.textContaining('Papai Zé'), findsOneWidget);
+  });
+
+  testWidgets('jogos com nome ficam salvos, reabrem e podem ser excluídos', (t) async {
+    await Store.prefs.setInt('placar_0', 4); // placar da versão 1.4.0
+    await abrir(t, const Placar());
+    expect(pontos(t, 0), '4');
+    Future<void> tocar(Finder f) async {
+      await t.tap(f);
+      await t.pumpAndSettle();
+    }
+
+    Future<void> escrever(String nome) async {
+      await t.enterText(find.byType(TextField), nome);
+      await tocar(find.text('Salvar'));
+    }
+
+    await tocar(find.byKey(const Key('nome_jogo')));
+    await escrever('Em casa');
+    expect(find.text('📍 Em casa'), findsOneWidget);
+
+    await tocar(find.byKey(const Key('novo_jogo')));
+    await escrever('No restaurante');
+    expect([pontos(t, 0), pontos(t, 1)], ['0', '0']);
+    await tocar(find.textContaining('Papai Zé'));
+    await escrever('Vovó');
+    await tocar(find.byKey(const Key('mais_1')));
+
+    // Fecha o app e volta: o último jogo continua na tela.
+    await t.pumpWidget(const SizedBox());
+    await abrir(t, const Placar());
+    expect(find.text('📍 No restaurante'), findsOneWidget);
+    expect(pontos(t, 1), '1');
+
+    await tocar(find.byKey(const Key('jogos_salvos')));
+    expect(find.textContaining('Vovó 0 × 1 Filhinha Julia'), findsOneWidget);
+    await tocar(find.text('Em casa'));
+    expect(pontos(t, 0), '4');
+    expect(find.textContaining('Papai Zé'), findsOneWidget); // cada jogo guarda seus nomes
+
+    // Exclui o jogo que está na tela: o outro assume.
+    await tocar(find.byKey(const Key('jogos_salvos')));
+    await tocar(find.byIcon(Icons.delete_outline_rounded).first);
+    await tocar(find.widgetWithText(TextButton, 'Excluir'));
+    await tocar(find.text('Voltar'));
+    expect(find.text('📍 No restaurante'), findsOneWidget);
+    expect(find.textContaining('Vovó'), findsOneWidget);
+
+    // Excluir o último deixa um placar vazio.
+    await tocar(find.byKey(const Key('jogos_salvos')));
+    await tocar(find.byIcon(Icons.delete_outline_rounded));
+    await tocar(find.widgetWithText(TextButton, 'Excluir'));
+    await tocar(find.text('Voltar'));
+    expect(find.text('📍 Jogo sem nome'), findsOneWidget);
+    expect(pontos(t, 1), '0');
   });
 
   testWidgets('dois jogadores: X fecha a linha, ganha e o placar soma', (t) async {

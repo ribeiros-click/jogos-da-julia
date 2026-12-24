@@ -85,6 +85,14 @@ const _t = <String, List<String>>{
   'zerar': ['Zerar', 'Reset', 'Reiniciar', 'Azzera', '清零'],
   'zerar_pergunta': ['Zerar os pontos?', 'Reset the score?', '¿Reiniciar los puntos?', 'Azzerare i punti?', '要把分数清零吗？'],
 
+  'novo_jogo': ['Novo jogo', 'New game', 'Juego nuevo', 'Nuova partita', '新比赛'],
+  'jogos_salvos': ['Jogos salvos', 'Saved games', 'Juegos guardados', 'Partite salvate', '已保存的比赛'],
+  'nome_jogo': ['Nome do jogo', 'Game name', 'Nombre del juego', 'Nome della partita', '比赛名称'],
+  'nome_jogo_dica': ['Ex.: No restaurante', 'E.g. At the restaurant', 'Ej.: En el restaurante', 'Es.: Al ristorante', '例如：在餐厅'],
+  'sem_nome': ['Jogo sem nome', 'Unnamed game', 'Juego sin nombre', 'Partita senza nome', '未命名比赛'],
+  'excluir': ['Excluir', 'Delete', 'Eliminar', 'Elimina', '删除'],
+  'excluir_jogo': ['Excluir "{n}"?', 'Delete "{n}"?', '¿Eliminar "{n}"?', 'Eliminare "{n}"?', '要删除“{n}”吗？'],
+
   // ----- jogo da velha -----
   'velha_contra': ['Quem vai jogar?', "Who's playing?", '¿Quién juega?', 'Chi gioca?', '谁来玩？'],
   'velha_dupla': ['Dois jogadores', 'Two players', 'Dos jugadores', 'Due giocatori', '双人对战'],

@@ -12,6 +12,14 @@ class Jogadores {
 
   static String nome(int i) => Store.prefs.getString('jogador_$i') ?? tr('jogador_$i');
 
+  /// Só os nomes trocados; null é o original.
+  static List<String?> get trocados => [for (var i = 0; i < 2; i++) Store.prefs.getString('jogador_$i')];
+  static set trocados(List<String?> nomes) {
+    for (var i = 0; i < 2; i++) {
+      setNome(i, nomes[i] ?? '');
+    }
+  }
+
   /// Nome vazio volta ao original.
   static void setNome(int i, String nome) {
     final n = nome.trim();
@@ -21,13 +29,19 @@ class Jogadores {
 
 /// Janela para trocar o nome do jogador [i].
 Future<void> editarNome(BuildContext context, int i) async {
-  final novo = await showDialog<String>(context: context, builder: (_) => _EditarNome(Jogadores.nome(i)));
+  final novo = await pedirNome(context, tr('nome_jogador'), Jogadores.nome(i));
   if (novo != null) Jogadores.setNome(i, novo);
 }
 
+/// Pede um nome; devolve null se a pessoa voltar sem salvar.
+Future<String?> pedirNome(BuildContext context, String titulo, String atual, {String? dica, int max = 18}) =>
+    showDialog<String>(context: context, builder: (_) => _EditarNome(titulo, atual, dica, max));
+
 class _EditarNome extends StatefulWidget {
-  final String atual;
-  const _EditarNome(this.atual);
+  final String titulo, atual;
+  final String? dica;
+  final int max;
+  const _EditarNome(this.titulo, this.atual, this.dica, this.max);
   @override
   State<_EditarNome> createState() => _EditarNomeState();
 }
@@ -45,12 +59,13 @@ class _EditarNomeState extends State<_EditarNome> {
   @override
   Widget build(BuildContext context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text(tr('nome_jogador'), style: fonte(22)),
+        title: Text(widget.titulo, style: fonte(22)),
         content: TextField(
           controller: _c,
           autofocus: true,
-          maxLength: 18,
-          textCapitalization: TextCapitalization.words,
+          maxLength: widget.max,
+          decoration: InputDecoration(hintText: widget.dica),
+          textCapitalization: TextCapitalization.sentences,
           style: fonte(20),
           onSubmitted: (v) => Navigator.pop(context, v),
         ),

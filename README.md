@@ -51,7 +51,7 @@ roda direto no navegador.
 | 🏃‍♀️ | **Corrida das Frutas** | Corra pela fazenda, pela floresta e pela praia, encha a cesta de frutas e alimente os bichinhos. |
 | ⭕ | **Jogo da Velha** | Para dois jogadores no mesmo celular ou contra o computador, em três níveis. |
 
-E para as brincadeiras fora do celular, o 🏆 **Contador de Pontos** marca o placar da família.
+E para as brincadeiras fora do celular, o 🏆 **Contador de Pontos** marca o placar da família e guarda cada jogo com um nome, como "No restaurante".
 
 <p align="center">
   <img src="loja/site/img/desenho-tela-4.jpg" width="190" alt="Forca da Flor">
