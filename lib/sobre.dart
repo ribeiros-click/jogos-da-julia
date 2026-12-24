@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'common.dart';
 import 'i18n.dart';
 
-const versaoApp = '1.3.1';
+const versaoApp = '1.4.0';
 
 /// Tela "Sobre" com as fotos da família
 class Sobre extends StatelessWidget {

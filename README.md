@@ -7,7 +7,8 @@
 <p align="center">
   Jogos fofos para crianças, sem propaganda e sem compras dentro do app.<br>
   <a href="https://juju.ribeiros.click/jogar/"><b>🎮 Jogar no navegador</b></a> ·
-  <a href="https://juju.ribeiros.click/"><b>📲 Baixar para Android</b></a>
+  <a href="https://juju.ribeiros.click/"><b>📲 Baixar para Android</b></a> ·
+  <a href="https://apps.apple.com/br/app/jogos-da-julia/id6850027335"><b>🍎 Baixar na App Store</b></a>
 </p>
 
 <p align="center">
@@ -48,6 +49,9 @@ roda direto no navegador.
 | ⭐ | **Pula Estrela** | Ajude a estrelinha a subir de nuvem em nuvem pegando corações. |
 | 🌸 | **Jardim Encantado** | Junte 3 flores, frutas ou cristais iguais. São 20 fases mágicas. |
 | 🏃‍♀️ | **Corrida das Frutas** | Corra pela fazenda, pela floresta e pela praia, encha a cesta de frutas e alimente os bichinhos. |
+| ⭕ | **Jogo da Velha** | Para dois jogadores no mesmo celular ou contra o computador, em três níveis. |
+
+E para as brincadeiras fora do celular, o 🏆 **Contador de Pontos** marca o placar da família.
 
 <p align="center">
   <img src="loja/site/img/desenho-tela-4.jpg" width="190" alt="Forca da Flor">
@@ -72,7 +76,7 @@ roda direto no navegador.
 |---|---|
 | 🌐 Navegador | [juju.ribeiros.click/jogar](https://juju.ribeiros.click/jogar/) |
 | 🤖 Android | APK em [juju.ribeiros.click](https://juju.ribeiros.click/); Google Play em breve |
-| 🍎 iPhone e iPad | Em revisão na App Store |
+| 🍎 iPhone e iPad | [App Store](https://apps.apple.com/br/app/jogos-da-julia/id6850027335) |
 
 ## Para desenvolvedores
 

@@ -14,8 +14,10 @@ import 'games/forca.dart';
 import 'games/jardim/jardim.dart';
 import 'games/memoria.dart';
 import 'games/pintura.dart';
+import 'games/placar.dart';
 import 'games/pula_estrela.dart';
 import 'games/tabuada.dart';
+import 'games/velha/velha.dart';
 import 'sobre.dart';
 
 Future<void> main() async {
@@ -69,7 +71,8 @@ final jogos = [
   Jogo('pintura', '🎨', const [Color(0xFFFFE08A), Color(0xFFFFC93C), Color(0xFFD9A514)], () => const Pintura()),
   Jogo('pula', '⭐', const [Color(0xFF8FD3FF), Color(0xFF48A9F0), Color(0xFF2B82C9)], () => const PulaEstrela()),
   Jogo('jardim', '🌻', const [Color(0xFFB8F2A0), Color(0xFF6BCB77), Color(0xFF3E9E4F)], () => const JardimEncantado()),
-  Jogo('corrida', '🍅', const [Color(0xFFFFD08A), Color(0xFFFF9F43), Color(0xFFD9782A)], () => const CorridaDasFrutas(), novo: true),
+  Jogo('corrida', '🍅', const [Color(0xFFFFD08A), Color(0xFFFF9F43), Color(0xFFD9782A)], () => const CorridaDasFrutas()),
+  Jogo('velha', '⭕', const [Color(0xFFD9A8FF), Color(0xFFB36BE8), Color(0xFF8A46BD)], () => const JogoDaVelha(), novo: true),
 ];
 
 class Inicio extends StatefulWidget {
@@ -125,8 +128,25 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
                         .then((_) => setState(() {})),
                     child: const Icon(Icons.settings_rounded, color: Cores.purple, size: 26),
                   ),
-                  const Spacer(),
-                  const SeloEstrelas(),
+                  const SizedBox(width: 10),
+                  Semantics(
+                    button: true,
+                    label: tr('placar'),
+                    child: BotaoFofo(
+                      key: const Key('abrir_placar'),
+                      raio: 99,
+                      padding: const EdgeInsets.all(10),
+                      onTap: _abrirPlacar,
+                      child: const Icon(Icons.emoji_events_rounded, color: Cores.goldDark, size: 26),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: FittedBox(fit: BoxFit.scaleDown, child: SeloEstrelas()),
+                    ),
+                  ),
                 ]),
                 const SizedBox(height: 14),
                 _logo(),
@@ -159,6 +179,11 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
   }
 
   void _abrirSobre() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Sobre()));
+
+  void _abrirPlacar() {
+    Estatisticas.jogoAberto('placar');
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Placar()));
+  }
 
   Widget _logo() {
     const cores = [Cores.pink, Cores.purple, Color(0xFFFF9F43), Color(0xFF2EC4A0), Color(0xFF48A9F0), Color(0xFFE056FD)];

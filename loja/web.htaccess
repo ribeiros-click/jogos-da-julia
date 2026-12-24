@@ -1,0 +1,10 @@
+AddType application/wasm .wasm
+AddType application/manifest+json .webmanifest
+<IfModule mod_headers.c>
+  <FilesMatch "(index\.html|flutter_bootstrap\.js|main\.dart\.js|version\.json|FontManifest\.json|flutter_service_worker\.js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(wasm|png|ttf|otf|mp3|wav|jpg)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>

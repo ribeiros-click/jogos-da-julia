@@ -73,6 +73,29 @@ const _t = <String, List<String>>{
   'jardim': ['Jardim Encantado', 'Enchanted Garden', 'Jardín Encantado', 'Giardino Incantato', '魔法花园'],
   'jardim_sub': ['20 fases mágicas', '20 magic levels', '20 niveles mágicos', '20 livelli magici', '20个魔法关卡'],
 
+  'velha': ['Jogo da Velha', 'Tic-Tac-Toe', 'Tres en Raya', 'Tris', '井字棋'],
+  'velha_sub': ['Faça 3 em linha', 'Get 3 in a row', 'Haz 3 en línea', 'Fai 3 in fila', '三个连成一线'],
+  'placar': ['Contador de Pontos', 'Score Keeper', 'Contador de Puntos', 'Segnapunti', '计分板'],
+
+  // ----- jogadores e contador de pontos -----
+  'jogador_0': ['Papai Zé', 'Daddy Zé', 'Papá Zé', 'Papà Zé', 'Zé爸爸'],
+  'jogador_1': ['Filhinha Julia', 'Little Julia', 'Hijita Julia', 'Piccola Julia', '小Julia'],
+  'nome_jogador': ['Nome do jogador', 'Player name', 'Nombre del jugador', 'Nome del giocatore', '玩家名字'],
+  'salvar': ['Salvar', 'Save', 'Guardar', 'Salva', '保存'],
+  'zerar': ['Zerar', 'Reset', 'Reiniciar', 'Azzera', '清零'],
+  'zerar_pergunta': ['Zerar os pontos?', 'Reset the score?', '¿Reiniciar los puntos?', 'Azzerare i punti?', '要把分数清零吗？'],
+
+  // ----- jogo da velha -----
+  'velha_contra': ['Quem vai jogar?', "Who's playing?", '¿Quién juega?', 'Chi gioca?', '谁来玩？'],
+  'velha_dupla': ['Dois jogadores', 'Two players', 'Dos jugadores', 'Due giocatori', '双人对战'],
+  'computador': ['Computador', 'Computer', 'Computadora', 'Computer', '电脑'],
+  'voce': ['Você', 'You', 'Tú', 'Tu', '你'],
+  'vez_de': ['Vez de: {n}', 'Turn: {n}', 'Turno de: {n}', 'Tocca a: {n}', '轮到：{n}'],
+  'velha_empate': ['Deu velha! 🤝', "It's a tie! 🤝", '¡Empate! 🤝', 'Pareggio! 🤝', '平局！🤝'],
+  'velha_ganhou': ['Você ganhou! 🎉', 'You won! 🎉', '¡Ganaste! 🎉', 'Hai vinto! 🎉', '你赢了！🎉'],
+  'velha_perdeu': ['O computador ganhou 🤖', 'The computer won 🤖', 'Ganó la computadora 🤖', 'Ha vinto il computer 🤖', '电脑赢了 🤖'],
+  'velha_venceu': ['{n} ganhou! 🎉', '{n} won! 🎉', '¡Ganó {n}! 🎉', 'Ha vinto {n}! 🎉', '{n}赢了！🎉'],
+
   // ----- sobre -----
   'sobre': ['💖 Sobre', '💖 About', '💖 Acerca de', '💖 Info', '💖 关于'],
   'legenda1': ['Julia e o papai', 'Julia and Daddy', 'Julia y papá', 'Julia e papà', 'Julia和爸爸'],

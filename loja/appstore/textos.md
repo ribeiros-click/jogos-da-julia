@@ -4,13 +4,13 @@
 Jogos da Julia
 
 ## Subtítulo (máx. 30)
-7 jogos fofos sem propaganda
+8 jogos fofos sem propaganda
 
 ## Texto promocional (máx. 170)
-Memória, tabuada, caça-palavras, forca, pintura, pula estrela e jardim encantado num só app. Sem anúncios e sem compras. Feito com muito amor!
+Memória, tabuada, caça-palavras, forca, pintura, pula estrela, jardim encantado e corrida das frutas. Sem anúncios e sem compras. Feito com muito amor!
 
 ## Descrição
-Jogos da Julia é uma coleção de 7 jogos coloridos e divertidos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e funciona sem internet. Disponível em português, inglês, espanhol, italiano e chinês.
+Jogos da Julia é uma coleção de 8 jogos coloridos e divertidos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e funciona sem internet. Disponível em português, inglês, espanhol, italiano e chinês.
 
 MEMÓRIA MÁGICA
 Vire as cartas e encontre os pares de bichinhos. Três níveis: fácil, médio e difícil.
@@ -32,6 +32,9 @@ Ajude a estrelinha a subir de nuvem em nuvem e pegue os corações. Quanto mais 
 
 JARDIM ENCANTADO
 Troque as flores de lugar e junte 3 ou mais iguais. São 20 fases em 3 mundos, com foguetes, bombas e arco-íris para ajudar.
+
+CORRIDA DAS FRUTAS
+Corra pela fazenda, pela floresta e pela praia, encha a cesta de frutas e alimente os bichinhos.
 
 POR QUE OS PAIS GOSTAM
 • Sem anúncios e sem compras dentro do app

@@ -1,0 +1,133 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jogos_da_julia/common.dart';
+import 'package:jogos_da_julia/games/placar.dart';
+import 'package:jogos_da_julia/games/velha/velha.dart';
+import 'package:jogos_da_julia/i18n.dart';
+import 'package:jogos_da_julia/main.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> abrir(WidgetTester t, Widget tela) async {
+  t.view.physicalSize = const Size(375, 667); // iPhone SE
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  await t.pumpWidget(MaterialApp(home: tela));
+  await t.pump(const Duration(seconds: 1));
+  await t.pump(const Duration(seconds: 1));
+}
+
+void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({'idioma': 'pt'});
+    await Store.init();
+    I18n.atual.value = Idioma.pt;
+  });
+
+  String pontos(WidgetTester t, int i) => t.widget<Text>(find.byKey(Key('pontos_$i'))).data!;
+
+  testWidgets('contador soma, tira, não fica negativo, salva e zera', (t) async {
+    await abrir(t, const Placar());
+    expect(find.textContaining('Papai Zé'), findsOneWidget);
+    expect(find.textContaining('Filhinha Julia'), findsOneWidget);
+    await t.tap(find.byKey(const Key('menos_0')));
+    await t.pump();
+    expect(pontos(t, 0), '0');
+    for (var n = 0; n < 3; n++) {
+      await t.tap(find.byKey(const Key('mais_1')));
+      await t.pump();
+    }
+    await t.tap(find.byKey(const Key('menos_1')));
+    await t.pump();
+    expect([pontos(t, 0), pontos(t, 1)], ['0', '2']);
+    expect(find.text('👑 Filhinha Julia'), findsOneWidget);
+
+    await t.pumpWidget(const SizedBox());
+    await abrir(t, const Placar());
+    expect(pontos(t, 1), '2');
+
+    await t.tap(find.textContaining('Zerar'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Zerar'));
+    await t.pumpAndSettle();
+    expect(pontos(t, 1), '0');
+  });
+
+  testWidgets('nome trocado fica salvo; vazio volta ao original', (t) async {
+    await abrir(t, const Placar());
+    Future<void> trocar(String de, String para) async {
+      await t.tap(find.textContaining(de));
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField), para);
+      await t.tap(find.text('Salvar'));
+      await t.pumpAndSettle();
+    }
+
+    await trocar('Papai Zé', 'Vovó');
+    expect(find.textContaining('Vovó'), findsOneWidget);
+    await trocar('Vovó', ' ');
+    expect(find.textContaining('Papai Zé'), findsOneWidget);
+  });
+
+  testWidgets('dois jogadores: X fecha a linha, ganha e o placar soma', (t) async {
+    await abrir(t, const JogoDaVelha());
+    await t.tap(find.text('Dois jogadores'));
+    await t.pump();
+    for (final i in [0, 3, 0, 1, 4, 2]) {
+      await t.tap(find.byKey(Key('casa_$i'))); // o segundo toque na casa 0 é ignorado
+      await t.pump(const Duration(milliseconds: 350));
+    }
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 2));
+    expect(find.text('Filhinha Julia ganhou! 🎉'), findsOneWidget);
+    expect(find.text('Filhinha Julia 1 × 0 Papai Zé'), findsOneWidget);
+    expect(Store.estrelas.value, 1);
+    await t.tap(find.text('Jogar de novo'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Vez de: Papai Zé'), findsOneWidget);
+  });
+
+  testWidgets('computador responde sozinho e sair no meio não quebra', (t) async {
+    await abrir(t, const JogoDaVelha());
+    await t.tap(find.text('Difícil'));
+    await t.pump();
+    await t.tap(find.byKey(const Key('casa_4')));
+    await t.pump();
+    expect(find.text('Vez de: Computador'), findsOneWidget);
+    await t.tap(find.byKey(const Key('casa_0'))); // não é a vez dela
+    await t.pump(const Duration(milliseconds: 750));
+    expect(find.text('Vez de: Você'), findsOneWidget);
+    await t.tap(find.byKey(const Key('casa_1')));
+    await t.pump(const Duration(milliseconds: 750));
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('telas cabem em todos os idiomas', (t) async {
+    for (final i in Idioma.values) {
+      I18n.atual.value = i;
+      for (final tela in [const Placar(), const JogoDaVelha()]) {
+        await t.pumpWidget(const SizedBox());
+        await abrir(t, tela);
+        expect(t.takeException(), isNull, reason: i.name);
+      }
+    }
+  });
+
+  testWidgets('contador abre pela barra de cima, que cabe em tela estreita', (t) async {
+    Store.estrelas.value = 12345;
+    t.view.physicalSize = const Size(320, 568);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const MaterialApp(home: Inicio()));
+    await t.pump(const Duration(seconds: 1));
+    expect(t.takeException(), isNull);
+    expect(jogos.map((j) => j.id), isNot(contains('placar')));
+    await t.tap(find.byKey(const Key('abrir_placar')));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byType(Placar), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 2));
+  });
+}
