@@ -12,9 +12,9 @@
 </p>
 
 <p align="center">
-  <img src="loja/site/img/desenho-tela-1.jpg" width="200" alt="Tela inicial">
-  <img src="loja/site/img/desenho-tela-2.jpg" width="200" alt="Memória Mágica">
-  <img src="loja/site/img/desenho-tela-3.jpg" width="200" alt="Tabuada Ninja">
+  <img src="loja/site/img/desenho-inicio.jpg" width="200" alt="Tela inicial">
+  <img src="loja/site/img/desenho-quatro.jpg" width="200" alt="Quatro em Linha">
+  <img src="loja/site/img/desenho-piano.jpg" width="200" alt="Pianinho Mágico">
 </p>
 
 ## A história
@@ -56,10 +56,11 @@ roda direto no navegador.
 E para as brincadeiras fora do celular, o 🏆 **Contador de Pontos** marca o placar da família e guarda cada jogo com um nome, como "No restaurante".
 
 <p align="center">
-  <img src="loja/site/img/desenho-tela-4.jpg" width="190" alt="Forca da Flor">
-  <img src="loja/site/img/desenho-tela-5.jpg" width="190" alt="Estúdio de Pintura">
-  <img src="loja/site/img/desenho-tela-6.jpg" width="190" alt="Pula Estrela">
-  <img src="loja/site/img/desenho-jardim.jpg" width="190" alt="Jardim Encantado">
+  <img src="loja/site/img/desenho-missoes.jpg" width="150" alt="Missões do dia">
+  <img src="loja/site/img/desenho-jardim.jpg" width="150" alt="Jardim Encantado">
+  <img src="loja/site/img/desenho-corrida.jpg" width="150" alt="Corrida das Frutas">
+  <img src="loja/site/img/desenho-pintura.jpg" width="150" alt="Estúdio de Pintura">
+  <img src="loja/site/img/desenho-memoria.jpg" width="150" alt="Memória Mágica">
 </p>
 
 ## Feito para criança

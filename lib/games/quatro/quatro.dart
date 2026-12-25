@@ -156,11 +156,17 @@ class _TabuleiroPainter extends CustomPainter {
     }
     c.restore();
 
-    final furos = Path();
-    for (var i = 0; i < casas.length; i++) {
-      furos.addOval(Rect.fromCircle(center: centro(i), radius: r));
+    // Par-ímpar em vez de Path.combine, que no navegador ignora os furos.
+    Path menosFuros(RRect a) {
+      final p = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRRect(a);
+      for (var i = 0; i < casas.length; i++) {
+        p.addOval(Rect.fromCircle(center: centro(i), radius: r));
+      }
+      return p;
     }
-    Path menosFuros(RRect a) => Path.combine(PathOperation.difference, Path()..addRRect(a), furos);
+
     c.drawPath(menosFuros(placa), Paint()..color = Cores.purpleDark);
     c.drawPath(menosFuros(placa.deflate(lado * .06)), Paint()..color = Cores.purple);
 
