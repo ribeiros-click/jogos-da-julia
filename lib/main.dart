@@ -14,8 +14,10 @@ import 'games/forca.dart';
 import 'games/jardim/jardim.dart';
 import 'games/memoria.dart';
 import 'games/pintura.dart';
+import 'games/piano/piano.dart';
 import 'games/placar.dart';
 import 'games/pula_estrela.dart';
+import 'games/quatro/quatro.dart';
 import 'games/tabuada.dart';
 import 'games/velha/velha.dart';
 import 'recompensas/recompensas.dart';
@@ -77,7 +79,9 @@ final jogos = [
   Jogo(Grupo.aventura, 'pula', '⭐', const [Color(0xFF8FD3FF), Color(0xFF48A9F0), Color(0xFF2B82C9)], () => const PulaEstrela()),
   Jogo(Grupo.aventura, 'jardim', '🌻', const [Color(0xFFB8F2A0), Color(0xFF6BCB77), Color(0xFF3E9E4F)], () => const JardimEncantado()),
   Jogo(Grupo.aventura, 'corrida', '🍅', const [Color(0xFFFFD08A), Color(0xFFFF9F43), Color(0xFFD9782A)], () => const CorridaDasFrutas()),
-  Jogo(Grupo.pensar, 'velha', '⭕', const [Color(0xFFD9A8FF), Color(0xFFB36BE8), Color(0xFF8A46BD)], () => const JogoDaVelha(), novo: true),
+  Jogo(Grupo.pensar, 'velha', '⭕', const [Color(0xFFD9A8FF), Color(0xFFB36BE8), Color(0xFF8A46BD)], () => const JogoDaVelha()),
+  Jogo(Grupo.pensar, 'quatro', '🔴', const [Color(0xFFFFA3A3), Color(0xFFF0626E), Color(0xFFC23F4C)], () => const QuatroEmLinha(), novo: true),
+  Jogo(Grupo.criar, 'piano', '🎹', const [Color(0xFFA5B4FF), Color(0xFF5B6FE0), Color(0xFF4252B5)], () => const Pianinho(), novo: true),
 ];
 
 class Inicio extends StatefulWidget {

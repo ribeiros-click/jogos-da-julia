@@ -50,6 +50,8 @@ roda direto no navegador.
 | 🌸 | **Jardim Encantado** | Junte 3 flores, frutas ou cristais iguais. São 20 fases mágicas. |
 | 🏃‍♀️ | **Corrida das Frutas** | Corra pela fazenda, pela floresta e pela praia, encha a cesta de frutas e alimente os bichinhos. |
 | ⭕ | **Jogo da Velha** | Para dois jogadores no mesmo celular ou contra o computador, em três níveis. |
+| 🔴 | **Quatro em Linha** | Solte as fichas e junte quatro. Para dois ou contra o computador, em três níveis. |
+| 🎹 | **Pianinho Mágico** | Ouça a melodia e repita, toque músicas conhecidas seguindo as teclas que brilham ou invente a sua. |
 
 E para as brincadeiras fora do celular, o 🏆 **Contador de Pontos** marca o placar da família e guarda cada jogo com um nome, como "No restaurante".
 

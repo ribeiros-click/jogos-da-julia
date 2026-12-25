@@ -23,10 +23,12 @@ const nomesDeNivel = 10;
 const metasFigurinha = <String, List<int>>{
   'memoria': [1, 5, 15],
   'velha': [3, 10, 25],
+  'quatro': [3, 10, 25],
   'tabuada': [10, 50, 150],
   'caca': [6, 30, 90],
   'forca': [3, 10, 30],
   'pintura': [1, 2, 4],
+  'piano': [1, 4, 12],
   'pula': [60, 200, 400],
   'corrida': [1, 7, totalFases],
   'jardim': [1, 10, 20],
@@ -39,7 +41,7 @@ const especiais = <String, (String, int)>{
   'nivel10': ('👑', 10),
   'dia': ('🎯', 1),
   'missoes': ('🏅', 20),
-  'todos': ('🎪', 9),
+  'todos': ('🎪', 11),
 };
 
 final todasFigurinhas = [
@@ -58,10 +60,12 @@ class DefMissao {
 const defsMissao = [
   DefMissao('memoria', 'memoria_par', 6),
   DefMissao('velha', 'velha_partida', 2),
+  DefMissao('quatro', 'quatro_partida', 2),
   DefMissao('tabuada', 'tabuada_conta', 10),
   DefMissao('caca', 'caca_palavra', 6),
   DefMissao('forca', 'forca_palavra', 2),
   DefMissao('pintura', 'pintura_desenho', 1),
+  DefMissao('piano', 'piano_melodia', 4),
   DefMissao('pula', 'pula_coracao', 10),
   DefMissao('corrida', 'corrida_fase', 1),
   DefMissao('jardim', 'jardim_fase', 1),
@@ -191,6 +195,8 @@ class Recompensas {
     return switch (jogo) {
       'memoria' => _cont('memoria_fim'),
       'velha' => _cont('velha_partida'),
+      'quatro' => _cont('quatro_partida'),
+      'piano' => _cont('piano_musica'),
       'tabuada' => _cont('tabuada_conta'),
       'caca' => _cont('caca_palavra'),
       'forca' => _cont('forca_palavra'),

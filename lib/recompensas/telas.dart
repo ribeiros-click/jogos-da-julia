@@ -7,10 +7,12 @@ import 'recompensas.dart';
 const _iconesJogo = {
   'memoria': '🃏',
   'velha': '⭕',
+  'quatro': '🔴',
   'tabuada': '🍉',
   'caca': '🔍',
   'forca': '🌷',
   'pintura': '🎨',
+  'piano': '🎹',
   'pula': '⭐',
   'corrida': '🍅',
   'jardim': '🌻',

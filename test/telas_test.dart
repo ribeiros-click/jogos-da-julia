@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jogos_da_julia/common.dart';
+import 'package:jogos_da_julia/games/piano/musicas.dart';
+import 'package:jogos_da_julia/games/piano/piano.dart';
 import 'package:jogos_da_julia/games/placar.dart';
+import 'package:jogos_da_julia/games/quatro/quatro.dart';
 import 'package:jogos_da_julia/games/velha/velha.dart';
 import 'package:jogos_da_julia/i18n.dart';
 import 'package:jogos_da_julia/main.dart';
@@ -159,10 +162,185 @@ void main() {
     await t.pump(const Duration(seconds: 2));
   });
 
+  testWidgets('quatro em linha: as fichas empilham, ela ganha e o placar soma', (t) async {
+    await abrir(t, const QuatroEmLinha());
+    await t.tap(find.text('Dois jogadores'));
+    await t.pump();
+    for (final c in [0, 1, 0, 1, 0, 1, 0]) {
+      await t.tap(find.byKey(Key('coluna_$c')));
+      await t.pump(const Duration(milliseconds: 500));
+    }
+    await t.tap(find.byKey(const Key('coluna_5'))); // acabou: não vale
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 2));
+    expect(find.text('Filhinha Julia ganhou! 🎉'), findsOneWidget);
+    expect(find.text('Filhinha Julia 1 × 0 Papai Zé'), findsOneWidget);
+    expect(Store.estrelas.value, 1);
+    expect(Recompensas.progresso('quatro'), 1);
+    await t.tap(find.text('Jogar de novo'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Vez de: Papai Zé'), findsOneWidget);
+  });
+
+  testWidgets('quatro em linha: computador responde e sair no meio não quebra', (t) async {
+    await abrir(t, const QuatroEmLinha());
+    await t.tap(find.text('Difícil'));
+    await t.pump();
+    await t.tap(find.byKey(const Key('coluna_3')));
+    await t.pump();
+    expect(find.text('Vez de: Computador'), findsOneWidget);
+    await t.tap(find.byKey(const Key('coluna_3')));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Vez de: Você'), findsOneWidget);
+    await t.tap(find.byKey(const Key('coluna_0')));
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 2));
+  });
+
+  Set<int> acesas(WidgetTester t) => {
+        for (var n = 0; n < totalTeclas; n++)
+          if (t
+                  .widget<AnimatedContainer>(
+                      find.descendant(of: find.byKey(Key('tecla_$n')), matching: find.byType(AnimatedContainer)))
+                  .margin ==
+              const EdgeInsets.fromLTRB(2, 8, 2, 0))
+            n,
+      };
+
+  /// Assiste à demonstração e devolve as notas mostradas.
+  Future<List<int>> assistir(WidgetTester t, int total) async {
+    final vistas = <int>[];
+    var antes = <int>{};
+    for (var k = 0; k < 400 && vistas.length < total; k++) {
+      await t.pump(const Duration(milliseconds: 40));
+      final agora = acesas(t);
+      vistas.addAll(agora.difference(antes));
+      antes = agora;
+    }
+    await t.pump(const Duration(milliseconds: 600));
+    return vistas;
+  }
+
+  Future<void> tecla(WidgetTester t, int n) async {
+    await t.tap(find.byKey(Key('tecla_$n')));
+    await t.pump(const Duration(milliseconds: 350));
+  }
+
+  testWidgets('pianinho: repete até 12 notas e ganha 3 estrelas', (t) async {
+    await abrir(t, const Pianinho());
+    await t.tap(find.text('Repita a melodia'));
+    await t.pump();
+    for (var n = 2; n <= metaNotas; n++) {
+      await tecla(t, 0); // tocar durante a demonstração não conta
+      final m = await assistir(t, n);
+      expect(m.length, n);
+      expect(find.text('Repita as $n notas'), findsOneWidget);
+      for (final x in m) {
+        await tecla(t, x);
+      }
+    }
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 2));
+    expect(find.text('Maior melodia: 12 notas'), findsOneWidget);
+    expect(Store.estrelas.value, greaterThanOrEqualTo(3));
+    expect(Store.prefs.getInt('piano_recorde'), 12);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('pianinho: o primeiro erro repete a melodia, o segundo termina', (t) async {
+    await abrir(t, const Pianinho());
+    await t.tap(find.text('Repita a melodia'));
+    await t.pump();
+    final m = await assistir(t, 2);
+    final errada = (m.first + 1) % totalTeclas;
+    await tecla(t, errada);
+    expect(find.text('Quase! Ouça de novo'), findsOneWidget);
+    expect(await assistir(t, 2), m);
+    await tecla(t, errada);
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 2));
+    expect(find.text('Quase! 🎵'), findsOneWidget);
+    expect(Store.estrelas.value, 0);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('pianinho: música inteira conta; livre e som desligado funcionam', (t) async {
+    await Store.prefs.setBool('som', false);
+    Store.som = false;
+    await abrir(t, const Pianinho());
+    await t.tap(find.text('Toque a música'));
+    await t.pump(const Duration(seconds: 1));
+    await t.tap(find.text('Ode à Alegria'));
+    await t.pump();
+    await tecla(t, 7); // fora do caminho: não avança
+    for (final n in musicas['alegria']!) {
+      await tecla(t, n);
+    }
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 2));
+    expect(find.text('Muito bem! ⭐'), findsOneWidget);
+    expect(Store.estrelas.value, 3);
+    expect(Recompensas.progresso('piano'), 1);
+    await t.tap(find.text('Voltar'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+    if (find.byKey(const Key('oba')).evaluate().isNotEmpty) {
+      await t.tap(find.byKey(const Key('oba')));
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+    }
+    await t.binding.handlePopRoute(); // músicas -> menu
+    await t.pump(const Duration(seconds: 1));
+    await t.tap(find.text('Tocar livre'));
+    await t.pump();
+    expect(find.byKey(const Key('ligar_som')), findsOneWidget);
+    for (var n = 0; n < totalTeclas; n++) {
+      await tecla(t, n);
+    }
+    await t.tap(find.byKey(const Key('ligar_som')));
+    await t.pump();
+    expect(Store.som, isTrue);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('partidas e pianinho cabem em tela pequena, em todos os idiomas', (t) async {
+    Store.som = false; // com o aviso de som, que ocupa mais espaço
+    for (final tamanho in const [Size(320, 568), Size(1024, 1366)]) {
+      for (final i in Idioma.values) {
+        I18n.atual.value = i;
+        for (final (tela, botoes) in [
+          (const QuatroEmLinha(), ['velha_dupla']),
+          (const Pianinho(), ['piano_repita']),
+          (const Pianinho(), ['piano_livre']),
+          (const Pianinho(), ['piano_musicas', 'musica_brilha']),
+        ]) {
+          await t.pumpWidget(const SizedBox());
+          await abrir(t, tela);
+          t.view.physicalSize = tamanho;
+          await t.pump();
+          for (final b in botoes) {
+            await t.ensureVisible(find.text(tr(b)));
+            await t.tap(find.text(tr(b)));
+            await t.pump(const Duration(seconds: 1));
+          }
+          expect(t.takeException(), isNull, reason: '${i.name} $tamanho $botoes');
+        }
+      }
+    }
+    Store.som = true;
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 3));
+  });
+
   testWidgets('telas cabem em todos os idiomas', (t) async {
     for (final i in Idioma.values) {
       I18n.atual.value = i;
-      for (final tela in [const Placar(), const JogoDaVelha()]) {
+      for (final tela in [const Placar(), const JogoDaVelha(), const QuatroEmLinha(), const Pianinho()]) {
         await t.pumpWidget(const SizedBox());
         await abrir(t, tela);
         expect(t.takeException(), isNull, reason: i.name);
@@ -218,7 +396,7 @@ void main() {
     await t.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('no celular comum os 9 jogos cabem sem rolar', (t) async {
+  testWidgets('no celular comum os 11 jogos cabem sem rolar', (t) async {
     await abrirInicio(t, const Size(393, 852));
     final barra = t.getTopLeft(find.byKey(const Key('aba_jogos'))).dy;
     for (final j in jogos) {

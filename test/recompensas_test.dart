@@ -27,7 +27,8 @@ void main() {
     final ids = jogos.map((j) => j.id).toSet();
     expect(metasFigurinha.keys.toSet(), ids);
     expect(defsMissao.map((m) => m.jogo).toSet(), ids);
-    expect(todasFigurinhas.length, 33);
+    expect(todasFigurinhas.length, 39);
+    expect(especiais['todos']!.$2, jogos.length);
   });
 
   test('quem já jogava abre com nível e figurinhas do que conquistou', () async {

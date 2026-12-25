@@ -4,13 +4,13 @@
 Jogos da Julia
 
 ## Subtítulo (máx. 30)
-9 jogos fofos sem propaganda
+11 jogos fofos sem propaganda
 
 ## Texto promocional (máx. 170)
-Memória, tabuada, caça-palavras, forca, pintura, pula estrela, jardim encantado, corrida das frutas e jogo da velha. Sem anúncios e sem compras. Feito com muito amor!
+Memória, tabuada, caça-palavras, forca, pintura, pula estrela, jardim encantado, corrida das frutas, jogo da velha, quatro em linha e pianinho. Sem anúncios nem compras!
 
 ## Descrição
-Jogos da Julia é uma coleção de 9 jogos coloridos e divertidos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e funciona sem internet. Disponível em português, inglês, espanhol, italiano e chinês.
+Jogos da Julia é uma coleção de 11 jogos coloridos e divertidos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e funciona sem internet. Disponível em português, inglês, espanhol, italiano e chinês.
 
 MEMÓRIA MÁGICA
 Vire as cartas e encontre os pares de bichinhos. Três níveis: fácil, médio e difícil.
@@ -39,8 +39,17 @@ Corra pela fazenda, pela floresta e pela praia, encha a cesta de frutas e alimen
 JOGO DA VELHA
 Jogue com outra pessoa no mesmo aparelho ou contra o computador, em três níveis.
 
+QUATRO EM LINHA
+Solte as fichas e junte quatro na horizontal, na vertical ou na diagonal. Para dois no mesmo aparelho ou contra o computador, em três níveis.
+
+PIANINHO MÁGICO
+Ouça a melodia e repita, toque músicas conhecidas seguindo as teclas que brilham ou invente a sua.
+
 CONTADOR DE PONTOS
 Para as brincadeiras fora da tela: marque os pontos de dois jogadores com os botões de mais e menos. Dê um nome a cada jogo, como "No restaurante", e continue depois de onde parou.
+
+MISSÕES, NÍVEIS E ÁLBUM
+Três missões novas por dia, níveis para subir e 39 figurinhas para colecionar, tudo ganho só brincando.
 
 POR QUE OS PAIS GOSTAM
 • Sem anúncios e sem compras dentro do app

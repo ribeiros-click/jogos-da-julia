@@ -67,6 +67,8 @@ const _t = <String, List<String>>{
   'jardim': ['Jardim Encantado', 'Enchanted Garden', 'Jardín Encantado', 'Giardino Incantato', '魔法花园'],
 
   'velha': ['Jogo da Velha', 'Tic-Tac-Toe', 'Tres en Raya', 'Tris', '井字棋'],
+  'quatro': ['Quatro em Linha', 'Four in a Row', 'Cuatro en Línea', 'Quattro in Fila', '四子连线'],
+  'piano': ['Pianinho Mágico', 'Little Piano', 'Pianito Mágico', 'Pianino Magico', '魔法小钢琴'],
   'placar': ['Contador de Pontos', 'Score Keeper', 'Contador de Puntos', 'Segnapunti', '计分板'],
 
   // ----- início, missões, níveis e álbum -----
@@ -83,6 +85,8 @@ const _t = <String, List<String>>{
   'missoes_fim': ['Missões completas! Amanhã tem mais 💖', 'All missions done! More tomorrow 💖', '¡Misiones completas! Mañana hay más 💖', 'Missioni completate! Domani ce ne sono altre 💖', '任务全部完成！明天还有哦 💖'],
   'missao_memoria': ['Ache {n} pares na memória', 'Find {n} pairs in the memory game', 'Encuentra {n} pares en la memoria', 'Trova {n} coppie nel memory', '在记忆游戏中找到{n}对'],
   'missao_velha': ['Jogue {n} partidas do Jogo da Velha', 'Play {n} rounds of Tic-Tac-Toe', 'Juega {n} partidas de Tres en Raya', 'Gioca {n} partite a Tris', '玩{n}局井字棋'],
+  'missao_quatro': ['Jogue {n} partidas de Quatro em Linha', 'Play {n} rounds of Four in a Row', 'Juega {n} partidas de Cuatro en Línea', 'Gioca {n} partite a Quattro in Fila', '玩{n}局四子连线'],
+  'missao_piano': ['Repita {n} melodias no Pianinho', 'Repeat {n} melodies on the Little Piano', 'Repite {n} melodías en el Pianito', 'Ripeti {n} melodie al Pianino', '在小钢琴上重复{n}段旋律'],
   'missao_tabuada': ['Acerte {n} contas', 'Get {n} sums right', 'Acierta {n} cuentas', 'Risolvi {n} calcoli', '答对{n}道题'],
   'missao_caca': ['Ache {n} palavras escondidas', 'Find {n} hidden words', 'Encuentra {n} palabras escondidas', 'Trova {n} parole nascoste', '找到{n}个隐藏的单词'],
   'missao_forca': ['Adivinhe {n} palavras na Forca', 'Guess {n} words in Hangman', 'Adivina {n} palabras en el Ahorcado', "Indovina {n} parole nell'Impiccato", '猜对{n}个单词'],
@@ -109,6 +113,8 @@ const _t = <String, List<String>>{
   'figurinhas_novas': ['Figurinhas novas!', 'New stickers!', '¡Cromos nuevos!', 'Nuove figurine!', '新贴纸！'],
   'fig_memoria': ['Termine o jogo da memória {n}x', 'Finish the memory game {n}x', 'Termina el juego de memoria {n}x', 'Finisci il memory {n}x', '完成记忆游戏{n}次'],
   'fig_velha': ['Jogue {n} partidas do Jogo da Velha', 'Play {n} rounds of Tic-Tac-Toe', 'Juega {n} partidas de Tres en Raya', 'Gioca {n} partite a Tris', '玩{n}局井字棋'],
+  'fig_quatro': ['Jogue {n} partidas de Quatro em Linha', 'Play {n} rounds of Four in a Row', 'Juega {n} partidas de Cuatro en Línea', 'Gioca {n} partite a Quattro in Fila', '玩{n}局四子连线'],
+  'fig_piano': ['Músicas tocadas no Pianinho: {n}', 'Songs played on the Little Piano: {n}', 'Canciones tocadas en el Pianito: {n}', 'Canzoni suonate al Pianino: {n}', '小钢琴弹完的歌曲：{n}'],
   'fig_tabuada': ['Acerte {n} contas', 'Get {n} sums right', 'Acierta {n} cuentas', 'Risolvi {n} calcoli', '答对{n}道题'],
   'fig_caca': ['Ache {n} palavras escondidas', 'Find {n} hidden words', 'Encuentra {n} palabras escondidas', 'Trova {n} parole nascoste', '找到{n}个隐藏的单词'],
   'fig_forca': ['Adivinhe {n} palavras na Forca', 'Guess {n} words in Hangman', 'Adivina {n} palabras en el Ahorcado', "Indovina {n} parole nell'Impiccato", '猜对{n}个单词'],
@@ -147,6 +153,35 @@ const _t = <String, List<String>>{
   'velha_ganhou': ['Você ganhou! 🎉', 'You won! 🎉', '¡Ganaste! 🎉', 'Hai vinto! 🎉', '你赢了！🎉'],
   'velha_perdeu': ['O computador ganhou 🤖', 'The computer won 🤖', 'Ganó la computadora 🤖', 'Ha vinto il computer 🤖', '电脑赢了 🤖'],
   'velha_venceu': ['{n} ganhou! 🎉', '{n} won! 🎉', '¡Ganó {n}! 🎉', 'Ha vinto {n}! 🎉', '{n}赢了！🎉'],
+
+  // ----- quatro em linha -----
+  'quatro_empate': ['Empate! 🤝', "It's a tie! 🤝", '¡Empate! 🤝', 'Pareggio! 🤝', '平局！🤝'],
+  'coluna': ['Coluna', 'Column', 'Columna', 'Colonna', '列'],
+
+  // ----- pianinho -----
+  'notas': ['Dó Ré Mi Fá Sol Lá Si Dó', 'C D E F G A B C', 'Do Re Mi Fa Sol La Si Do', 'Do Re Mi Fa Sol La Si Do', 'Do Re Mi Fa Sol La Si Do'],
+  'piano_pergunta': ['O que vamos tocar?', 'What shall we play?', '¿Qué tocamos?', 'Cosa suoniamo?', '我们弹什么？'],
+  'piano_repita': ['Repita a melodia', 'Repeat the melody', 'Repite la melodía', 'Ripeti la melodia', '重复旋律'],
+  'piano_repita_sub': ['Ouça e toque igual', 'Listen and play it back', 'Escucha y toca igual', 'Ascolta e suona uguale', '听一听，再照着弹'],
+  'piano_recorde': ['Recorde: {n} notas', 'Best: {n} notes', 'Récord: {n} notas', 'Record: {n} note', '纪录：{n}个音'],
+  'piano_musicas': ['Toque a música', 'Play a song', 'Toca la canción', 'Suona la canzone', '弹奏歌曲'],
+  'piano_musicas_sub': ['As teclas mostram o caminho', 'The keys show the way', 'Las teclas muestran el camino', 'I tasti mostrano la strada', '琴键会告诉你怎么弹'],
+  'piano_livre': ['Tocar livre', 'Free play', 'Tocar libre', 'Suona libero', '自由弹奏'],
+  'piano_livre_sub': ['Invente a sua música', 'Make up your own song', 'Inventa tu canción', 'Inventa la tua canzone', '创作你自己的歌'],
+  'piano_qual': ['Qual música?', 'Which song?', '¿Qué canción?', 'Quale canzone?', '哪首歌？'],
+  'piano_ouca': ['Ouça e olhe...', 'Listen and watch...', 'Escucha y mira...', 'Ascolta e guarda...', '仔细听，仔细看……'],
+  'piano_de_novo': ['Quase! Ouça de novo', 'So close! Listen again', '¡Casi! Escucha otra vez', 'Quasi! Ascolta ancora', '差一点！再听一次'],
+  'piano_notas': ['{n} notas', '{n} notes', '{n} notas', '{n} note', '{n}个音'],
+  'piano_sua_vez': ['Sua vez!', 'Your turn!', '¡Te toca!', 'Tocca a te!', '轮到你了！'],
+  'piano_repita_n': ['Repita as {n} notas', 'Repeat the {n} notes', 'Repite las {n} notas', 'Ripeti le {n} note', '重复这{n}个音'],
+  'piano_siga': ['Siga a tecla que brilha', 'Follow the glowing key', 'Sigue la tecla que brilla', 'Segui il tasto che brilla', '跟着发光的琴键弹'],
+  'piano_quase': ['Quase! 🎵', 'So close! 🎵', '¡Casi! 🎵', 'Quasi! 🎵', '差一点！🎵'],
+  'piano_repetiu': ['Maior melodia: {n} notas', 'Longest melody: {n} notes', 'Melodía más larga: {n} notas', 'Melodia più lunga: {n} note', '最长旋律：{n}个音'],
+  'som_desligado': ['Som desligado. Toque para ligar.', 'Sound is off. Tap to turn it on.', 'Sonido apagado. Toca para activarlo.', 'Audio spento. Tocca per attivarlo.', '声音已关闭，点一下打开。'],
+  'musica_brilha': ['Brilha, Brilha, Estrelinha', 'Twinkle, Twinkle, Little Star', 'Estrellita, ¿dónde estás?', 'Brilla, brilla, stellina', '小星星'],
+  'musica_alegria': ['Ode à Alegria', 'Ode to Joy', 'Himno a la Alegría', 'Inno alla gioia', '欢乐颂'],
+  'musica_jacques': ['Frère Jacques', 'Frère Jacques', 'Martinillo', 'Fra Martino', '两只老虎'],
+  'musica_jingle': ['Jingle Bells', 'Jingle Bells', 'Jingle Bells', 'Jingle Bells', '铃儿响叮当'],
 
   // ----- sobre -----
   'sobre': ['💖 Sobre', '💖 About', '💖 Acerca de', '💖 Info', '💖 关于'],

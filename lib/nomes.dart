@@ -4,7 +4,7 @@ import 'common.dart';
 import 'i18n.dart';
 
 /// Os dois jogadores (Papai Zé e Filhinha Julia), usados no contador de
-/// pontos e no jogo da velha. O nome pode ser trocado e fica salvo.
+/// pontos e nos jogos para dois. O nome pode ser trocado e fica salvo.
 class Jogadores {
   static const icones = ['🧔', '👧'];
   static const cores = [Cores.purple, Cores.pink];
