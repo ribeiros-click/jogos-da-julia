@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../common.dart';
+import '../recompensas/recompensas.dart';
 import '../i18n.dart';
 
 class Memoria extends StatefulWidget {
@@ -63,6 +64,7 @@ class _MemoriaState extends State<Memoria> {
     primeira = null;
     if (a.e == c.e) {
       achados++;
+      Recompensas.registrar('memoria_par');
       timers.add(Timer(const Duration(milliseconds: 350), () {
         if (!mounted) return;
         Sfx.ok();
@@ -72,6 +74,7 @@ class _MemoriaState extends State<Memoria> {
         final n = jogadas <= pares! + 3 ? 3 : jogadas <= pares! * 2 ? 2 : 1;
         timers.add(Timer(const Duration(milliseconds: 900), () async {
           if (!mounted) return;
+          Recompensas.registrar('memoria_fim');
           final deNovo = await mostrarResultado(context,
               titulo: tr('memoria_fim'), msg: tr('memoria_fim_msg', {'n': jogadas}), estrelas: n);
           if (!mounted) return;

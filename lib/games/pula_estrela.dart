@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../common.dart';
+import '../recompensas/recompensas.dart';
 import '../i18n.dart';
 
 class PulaEstrela extends StatefulWidget {
@@ -176,6 +177,7 @@ class _PulaEstrelaState extends State<PulaEstrela> with SingleTickerProviderStat
       recorde = m.altura;
       Store.prefs.setInt('pula_recorde', recorde);
     }
+    Recompensas.registrar('pula_coracao', m.pegos);
     setState(() {});
     final n = m.altura >= 400 ? 3 : m.altura >= 200 ? 2 : m.altura >= 60 ? 1 : 0;
     final deNovo = await mostrarResultado(context,

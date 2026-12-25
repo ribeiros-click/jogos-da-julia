@@ -4,6 +4,7 @@ import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common.dart';
+import '../../recompensas/recompensas.dart';
 import '../../i18n.dart';
 import 'fases.dart';
 import 'jogo_flame.dart';
@@ -48,6 +49,7 @@ class _JardimEncantadoState extends State<JardimEncantado> {
     if (venceu) {
       final antes = estrelasDaFase(f.numero);
       if (estrelas > antes) await Store.prefs.setInt('jardim_${f.numero}', estrelas);
+      Recompensas.registrar('jardim_fase');
       final temProxima = f.numero < fases.length;
       if (!mounted) return;
       final sobrou = jogo!.jogadas;

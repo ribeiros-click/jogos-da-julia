@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../common.dart';
+import '../recompensas/recompensas.dart';
 import '../i18n.dart';
 import '../palavras.dart';
 
@@ -54,6 +55,7 @@ class _ForcaState extends State<Forca> {
       Sfx.ok();
       if (simples.split('').every((c) => c == ' ' || tentadas.contains(c))) {
         fim = true;
+        Recompensas.registrar('forca_palavra');
         final est = erros <= 1 ? 3 : erros <= 3 ? 2 : 1;
         _t = Timer(const Duration(milliseconds: 700), () => _resultado(tr('acertou'), tr('palavra_era', {'p': palavraMostrada(original)}), est, true));
       }

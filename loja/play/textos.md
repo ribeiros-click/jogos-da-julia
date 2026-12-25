@@ -4,16 +4,16 @@
 Jogos da Julia
 
 ## Descrição curta (máx. 80 caracteres)
-7 jogos fofos para crianças: memória, tabuada, forca, pintura e mais!
+9 jogos fofos para crianças: memória, tabuada, forca, pintura e mais!
 
 ## Descrição completa
-Jogos da Julia é uma coleção de 7 jogos coloridos e divertidos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e funciona sem internet. Disponível em português, inglês, espanhol, italiano e chinês.
+Jogos da Julia é uma coleção de 9 jogos coloridos e divertidos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e funciona sem internet. Disponível em português, inglês, espanhol, italiano e chinês.
 
 🃏 MEMÓRIA MÁGICA
 Vire as cartas e encontre os pares de bichinhos. Três níveis: fácil, médio e difícil.
 
 🍉 TABUADA NINJA
-As frutas sobem pela tela e você corta a que tem o resultado certo. Escolha a tabuada do 2 ao 10 ou jogue com todas misturadas.
+As frutas sobem pela tela e você toca na que tem o resultado certo. Escolha a tabuada do 2 ao 10 ou jogue com todas misturadas.
 
 🔍 CAÇA-PALAVRAS
 Encontre palavras escondidas sobre animais, frutas, cores e escola. É só arrastar o dedo sobre a palavra.
@@ -26,6 +26,21 @@ Pinte uma flor, uma casinha, um peixinho e uma borboleta com 16 cores. A pintura
 
 ⭐ PULA ESTRELA
 Ajude a estrelinha a subir de nuvem em nuvem e pegue os corações. Quanto mais alto, mais bonito fica o céu!
+
+🌻 JARDIM ENCANTADO
+Troque as flores de lugar e junte 3 ou mais iguais. São 20 fases em 3 mundos, com foguetes, bombas e arco-íris para ajudar.
+
+🍅 CORRIDA DAS FRUTAS
+Corra pela fazenda, pela floresta e pela praia, encha a cesta de frutas e alimente os bichinhos.
+
+⭕ JOGO DA VELHA
+Jogue com outra pessoa no mesmo aparelho ou contra o computador, em três níveis.
+
+🏆 CONTADOR DE PONTOS
+Para as brincadeiras fora da tela: marque os pontos de dois jogadores com os botões de mais e menos. Dê um nome a cada jogo, como "No restaurante", e continue depois de onde parou.
+
+🎯 MISSÕES, NÍVEIS E ÁLBUM
+Três missões novas por dia, níveis para subir e 33 figurinhas para colecionar, tudo ganho só brincando.
 
 ✨ POR QUE OS PAIS GOSTAM
 • Sem anúncios e sem compras dentro do app
@@ -52,4 +67,5 @@ https://juju.ribeiros.click/privacidade.html
 ## Segurança dos dados (Play Console)
 - Coleta dados? Sim → Atividade no app → Interações no app.
 - Finalidade: Análise (Analytics). Não compartilhado. Coleta opcional (pode desligar nas Configurações).
-- Dados criptografados em trânsito: Sim (HTTPS). Não vinculado à identidade.
+- Dados criptografados em trânsito: Sim (HTTPS).
+- Respostas completas em respostas-configuracao.md.

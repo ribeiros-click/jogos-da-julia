@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../common.dart';
+import '../recompensas/recompensas.dart';
 import '../i18n.dart';
 
 /// Uma parte do desenho que pode ser pintada
@@ -162,6 +163,7 @@ class _PinturaState extends State<Pintura> {
     }
     final primeira = !(Store.prefs.getBool('pint_done_$id') ?? false);
     Store.prefs.setBool('pint_done_$id', true);
+    Recompensas.registrar('pintura_desenho');
     final continuar = await mostrarResultado(context,
         titulo: tr('que_lindo'),
         msg: primeira ? tr('ganhou_3') : tr('obra_linda'),

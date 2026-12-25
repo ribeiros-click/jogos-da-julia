@@ -68,14 +68,15 @@ E para as brincadeiras fora do celular, o 🏆 **Contador de Pontos** marca o pl
   (sem identificador e sem IP), e dá para desligar nas Configurações.
   Detalhes na [política de privacidade](https://juju.ribeiros.click/privacidade.html).
 - **5 idiomas:** português, inglês, espanhol, italiano e chinês.
-- **Estrelas a cada jogo,** para incentivar sem pressionar.
+- **Estrelas, níveis, missões do dia e álbum de figurinhas,** para incentivar sem pressionar.
+- **Só adultos saem do app.** O único link, da política de privacidade, pede uma continha antes de abrir.
 
 ## Onde jogar
 
 | Plataforma | Situação |
 |---|---|
 | 🌐 Navegador | [juju.ribeiros.click/jogar](https://juju.ribeiros.click/jogar/) |
-| 🤖 Android | APK em [juju.ribeiros.click](https://juju.ribeiros.click/); Google Play em breve |
+| 🤖 Android | APK em [juju.ribeiros.click](https://juju.ribeiros.click/); Google Play em teste |
 | 🍎 iPhone e iPad | [App Store](https://apps.apple.com/br/app/jogos-da-julia/id6850027335) |
 
 ## Para desenvolvedores

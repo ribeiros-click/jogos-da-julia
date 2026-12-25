@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escopo dos novos jogos</title>
+<meta name="claude:search" content="Escopo ilustrado do app infantil Jogos da Julia: quatro opções de layout para a lista de jogos, cinco jogos novos com regras e telas, gamificação com níveis, missões, álbum e quartinho, e a ordem das versões. Página para ler e escolher, em rosa e lilás, com telas de celular desenhadas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#4a2c5a;--ink2:#6f4f80;--pink:#ff7eb6;--pinkd:#c93a78;--pur:#8b7cf6;--purd:#5a4bc4;--gold:#ffc93c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:#fff0f7;color:var(--ink);font:400 17px/1.5 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(29px,4vw,40px)}h3{font-size:23px}
+p{margin:.6em 0;max-width:66ch}ul{margin:.5em 0;padding-left:1.15em}li{margin:.3em 0}
+.band{padding:clamp(34px,5vw,68px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.hero{background:#e6e0ff}.white{background:#fff}.lil{background:#f1ebff}.pk{background:#ffe0ee}.yl{background:#fff1c9}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px 48px;align-items:center}
+nav.top{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);background:#fff}
+@media(min-width:900px){nav.top{position:sticky;top:0;z-index:5}}
+nav.top a{flex:none;color:var(--ink);text-decoration:none;font-weight:500;padding:9px 16px;border-radius:99px;background:#f1ebff}
+nav.top a:focus-visible{outline:3px solid var(--purd)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,258px),1fr));gap:36px 24px;margin-top:28px}
+@media(min-width:1175px){.band,nav.top{padding-inline:max(3vw,16px)}.cols{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:600px) and (max-width:1174px){.cols{grid-template-columns:1fr 1fr}}
+.cols>div>h3{margin:16px 0 4px}
+.tag{display:inline-block;background:var(--gold);border-radius:99px;padding:3px 13px;font-weight:600;font-size:15px;margin-left:6px;vertical-align:3px}
+.small{font-size:15px;color:var(--ink2)}
+/* celular */
+.ph{width:258px;height:530px;margin:0 auto;border-radius:38px;background:#33203f;padding:8px;box-shadow:0 14px 0 #4a2c5a22}
+.sc{height:100%;border-radius:31px;overflow:hidden;background:linear-gradient(140deg,#ffe4f1,#fff0f7 45%,#e6e0ff);position:relative;padding:14px 11px 0;font-size:13px;line-height:1.2;display:flex;flex-direction:column}
+.bar{display:flex;gap:5px;align-items:center;margin-bottom:9px}.bar i{font-style:normal;width:27px;height:27px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:13px;box-shadow:0 2px 0 #e2cfe9;flex:none}
+.bar b{margin-left:auto;background:#fff;border-radius:99px;padding:5px 9px;color:#8f5d12;box-shadow:0 2px 0 #f6d98a;font-weight:600}
+.ttl{flex:1;text-align:center;font-weight:600;font-size:15px}
+.logo{text-align:center;font-weight:700;font-size:23px;margin:0 0 8px}
+.g{border-radius:15px;color:#fff;text-align:center;font-weight:600;padding:7px 3px 6px;text-shadow:0 1px 1px #0005;font-size:13px;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.g span{font-size:25px;line-height:1.15;text-shadow:none}
+.tab{margin:auto -11px 0;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:13px;padding:7px 4px 10px;color:var(--ink2);position:relative}
+.tab span{display:block;font-size:19px}.tab .on{color:var(--pinkd);font-weight:600}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sec{font-weight:600;margin:7px 2px 4px}
+.box{background:#fffffff0;border-radius:15px;padding:9px 10px;margin-bottom:8px}
+.prog{height:9px;background:#eadff5;border-radius:9px;overflow:hidden;margin-top:6px}.prog u{display:block;height:100%;background:var(--pink);border-radius:9px}
+.btn{border-radius:14px;background:var(--pur);box-shadow:0 3px 0 #6a5bd6;color:#fff;text-align:center;font-weight:600;padding:9px;font-size:15px}
+.game{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px clamp(24px,6vw,84px);align-items:center}
+@media(max-width:640px){.game{grid-template-columns:minmax(0,1fr)}}
+dl{margin:16px 0 0;display:grid;gap:12px}dt{font-weight:600}dd{margin:0;max-width:64ch}
+.steps{display:grid;gap:14px;margin-top:26px}.steps>div{background:#fff;border-radius:22px;padding:18px 22px;display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 18px}
+.steps b{font-size:29px;line-height:1.1;color:var(--pinkd)}.steps p{margin:.2em 0}
+@media(max-width:480px){.steps>div{grid-template-columns:1fr}}
+.lv{display:grid;gap:7px;margin:16px 0}.lv div{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:10px}.lv span{display:block;background:var(--gold);border-radius:9px;padding:2px 10px;font-weight:600;white-space:nowrap;min-width:max-content}
+svg{display:block;max-width:100%}
+</style></head><body>
+
+<header class="band hero"><div class="in two">
+<div><h1>Cinco jogos novos e um app que recompensa brincar</h1>
+<p>Minha recomendação: começar pela <strong>casa nova</strong>, com a lista em grade por grupos e as recompensas, e depois soltar os jogos em três versões. O app passa de 9 para 14 jogos.</p>
+<p><strong>O que muda para a Julia:</strong> hoje as estrelas só acumulam. Com o plano, elas fazem subir de nível, completam missões e decoram um quartinho só dela.</p>
+<p><strong>O que preciso de você:</strong> escolher um dos quatro layouts e dizer o que tirar ou mudar nos jogos. Nada foi programado ainda.</p></div>
+<div id="hero"></div></div></header>
+
+<nav class="top"><a href="#layout">Layouts</a><a href="#jogos">Jogos</a><a href="#recompensas">Recompensas</a><a href="#ordem">Ordem das versões</a><a href="#decidir">Decidir</a></nav>
+
+<section class="band white" id="layout"><div class="in"><h2>Quatro jeitos de mostrar 14 jogos</h2>
+<p>Do jeito atual seriam 7 fileiras de cartões grandes, e os últimos jogos ficariam escondidos. Em todas as opções, o som, o coração, as configurações e o contador de pontos continuam na barra de cima. As recompensas entram numa barra nova embaixo.</p>
+<div class="cols" id="lay"></div></div></section>
+
+<section class="band lil" id="jogos"><div class="in"><h2>Os cinco jogos</h2>
+<p>Valem para todos: até 3 estrelas por partida, 5 idiomas, funcionam sem internet, sem anúncio e sem relógio apressando.</p></div></section>
+<div id="gm"></div>
+
+<section class="band yl" id="recompensas"><div class="in"><h2>Recompensas que incentivam sem prender</h2>
+<p>São quatro peças que se alimentam: jogar dá estrelas, estrelas sobem o nível e compram decoração, e cada jogo tem figurinhas para conquistar.</p>
+<div class="cols" id="rec"></div>
+<div class="two" style="margin-top:44px;align-items:start"><div><h3>Quantas estrelas pede cada nível</h3>
+<div class="lv" id="lv"></div><p class="small">Conta tudo o que ela já ganhou na vida. Gastar no quartinho não faz o nível cair, e as estrelas que ela já tem hoje contam.</p></div>
+<div><h3>Regras para proteger a criança</h3><ul>
+<li>Nada se perde: ficar dias sem jogar não quebra sequência nem tira prêmio.</li>
+<li>Nada de sorteio ou caixa surpresa. Ela sempre vê o que precisa fazer para ganhar.</li>
+<li>Sem compras, sem ranking com outras crianças e sem notificação chamando de volta.</li>
+<li>Depois das 3 missões do dia, o app dá parabéns e avisa que amanhã tem mais.</li>
+<li>Tudo fica salvo só no aparelho. O progresso do seu iPhone não passa para o celular dela.</li></ul>
+<p>As moedas da Corrida das Frutas continuam separadas, usadas só na lojinha da corrida.</p></div></div></div></section>
+
+<section class="band pk" id="ordem"><div class="in"><h2>A ordem das versões</h2>
+<p>Cada versão funciona sozinha e pode ir para a loja. As recompensas vêm primeiro porque, assim, cada jogo novo já nasce com missões e figurinhas.</p>
+<div class="steps">
+<div><b>1.6</b><div><h3>Casa nova</h3><p>Layout escolhido, níveis, missões do dia e álbum, já valendo para os 9 jogos atuais.</p></div></div>
+<div><b>1.7</b><div><h3>Quatro em Linha e Pianinho Mágico</h3><p>Os dois menores. O primeiro aproveita os jogadores, os nomes e os níveis do Jogo da Velha.</p></div></div>
+<div><b>1.8</b><div><h3>Labirinto do Gatinho e Pizzaria da Julia</h3><p>Os dois com fases e pedidos, que pedem mais teste de dificuldade.</p></div></div>
+<div><b>1.9</b><div><h3>Ateliê de Moda e Quartinho</h3><p>Os dois que dependem de muitos desenhos. A personagem do ateliê aparece no quartinho. Até lá, as estrelas vão se juntando e a aba Quarto não aparece.</p></div></div></div>
+<h3 style="margin-top:34px">Em toda versão</h3><ul><li>Testes automáticos das regras e das telas nos 5 idiomas, também em celular pequeno.</li><li>Conferência no simulador e instalação no seu iPhone antes de publicar.</li><li>Site, textos da loja e estatísticas atualizados com os jogos novos.</li><li>A 1.5.0 segue na fila da Apple. A 1.6 só vai para lá depois da resposta e com o seu ok.</li></ul></div></section>
+
+<section class="band white" id="decidir"><div class="in two" style="align-items:start"><div><h2>O que falta você decidir</h2>
+<ul><li><strong>Layout:</strong> A, B, C ou D. Eu iria de A.</li>
+<li><strong>Jogos:</strong> algo para tirar, trocar ou acrescentar nas regras?</li></ul>
+<p>Boa ideia mostrar os quatro layouts para a Julia e ver em qual ela toca primeiro.</p></div>
+<div><h3>Escolhas que já fiz por você</h3><ul>
+<li><strong>Quatro em Linha</strong> no lugar de "Ligue 4", porque esse nome é usado por um jogo de tabuleiro vendido em lojas e poderia dar problema na App Store.</li>
+<li>Na pizzaria, o dinheiro é em <strong>moedas do jogo</strong>, sem R$, para valer nos 5 idiomas.</li>
+<li>No pianinho, só <strong>músicas antigas</strong>, de domínio público.</li>
+<li>No ateliê, os looks ficam no álbum do app, sem pedir acesso às fotos do celular.</li></ul></div></div></section>
+
+<script>{
+const $=i=>document.getElementById(i);
+const C={memoria:['🃏','Memória','#8b7cf6'],tabuada:['🍉','Tabuada','#f0733f'],caca:['🔍','Caça-Palavras','#1fa586'],forca:['🌷','Forca','#ee5f9d'],pintura:['🎨','Pintura','#d99a00'],pula:['⭐','Pula Estrela','#3295de'],jardim:['🌻','Jardim','#4aa957'],corrida:['🍅','Corrida','#ec8420'],velha:['⭕','Jogo da Velha','#a25bd8'],quatro:['🔴','Quatro em Linha','#e0525f'],piano:['🎹','Pianinho','#5b6fe0'],lab:['🐱','Labirinto','#2f9aa8'],pizza:['🍕','Pizzaria','#d9592b'],moda:['👗','Ateliê','#d24fb0']};
+const g=(k,st='')=>`<div class="g" style="background:${C[k][2]};${st}"><span>${C[k][0]}</span>${C[k][1]}</div>`;
+const bar='<div class="bar"><i>🔊</i><i>💗</i><i>⚙️</i><i>🏆</i><b>⭐ 62</b></div>';
+const tab=n=>`<div class="tab">${[['🎮','Jogos'],['🎯','Missões'],['📒','Álbum'],['🛏️','Quarto']].map((t,i)=>`<div class="${i==n?'on':''}"><span>${t[0]}</span>${t[1]}</div>`).join('')}</div>`;
+const ph=(h,l)=>`<div class="ph" role="img" aria-label="${l}"><div class="sc">${h}</div></div>`;
+const top=t=>`<div class="bar"><i>←</i><div class="ttl">${t}</div><b>⭐ 62</b></div>`;
+const G3=a=>a.length==3?`<div class="g3">${a.map(k=>g(k,'height:56px;padding:2px')).join('')}</div>`.replace(/<span>/g,'<span style="font-size:17px">'):`<div class="g2">${a.map(k=>g(k,'height:38px;padding:2px 5px;flex-direction:row;gap:5px')).join('')}</div>`.replace(/<span>/g,'<span style="font-size:18px">');
+const grupos=[['Pensar',['memoria','velha','quatro']],['Aprender',['tabuada','caca','forca','pizza']],['Criar',['pintura','piano','moda']],['Aventura',['pula','corrida','jardim','lab']]];
+const A=ph(bar+`<div style="overflow:hidden;flex:1">`+grupos.map(x=>`<div class="sec">${x[0]}</div>${G3(x[1])}`).join('')+'</div>'+tab(0),'Layout A: grade com os 14 jogos separados em Pensar, Aprender, Criar e Aventura');
+const shelf=(t,a)=>`<div class="sec">${t}</div><div style="display:flex;gap:7px;margin-right:-11px;overflow:hidden">${a.map(k=>g(k,'flex:0 0 88px;height:80px')).join('')}</div>`;
+const B=ph(bar+`<div class="g" style="background:#d9592b;height:112px;font-size:17px"><span style="font-size:44px">🍕</span>Continuar: Pizzaria</div>`+shelf('Mais jogados',['jardim','velha','pula'])+shelf('Novos',['quatro','piano','lab'])+shelf('Aprender',['tabuada','caca','forca'])+tab(0),'Layout B: destaque grande e prateleiras que deslizam para o lado');
+const house=(x,y,k)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="29" rx="33" ry="7" fill="#3c7a4433"/><path d="M-24-4h48v32h-48z" fill="#fff8ee"/><path d="M6-4h18v32H6z" fill="#f0dfd2"/><path d="M-31-3 0-30 31-3z" fill="${C[k][2]}"/><text y="20" text-anchor="middle" font-size="21">${C[k][0]}</text><rect x="-42" y="31" width="84" height="17" rx="8" fill="#fff"/><text y="44" text-anchor="middle" font-size="13" font-weight="600" fill="#4a2c5a">${C[k][1]}</text></g>`;
+const map=`<svg viewBox="0 0 242 408" style="margin:0 -11px;width:242px;max-width:none;flex:1"><rect width="242" height="408" fill="#bfeaf5"/><path d="M0 60Q60 26 122 52T242 40V408H0z" fill="#a9dd93"/><path d="M0 210Q90 170 242 220V408H0z" fill="#8fce7c"/><path d="M58 408C10 330 215 330 190 262S40 230 56 164 210 150 176 66" fill="none" stroke="#f7e3b0" stroke-width="22" stroke-linecap="round"/><g fill="#4f9e55"><circle cx="118" cy="110" r="15"/><circle cx="20" cy="112" r="13"/><circle cx="222" cy="158" r="13"/><circle cx="124" cy="296" r="14"/></g>${house(176,84,'pula')}${house(62,142,'jardim')}${house(180,206,'lab')}${house(60,246,'pizza')}${house(182,322,'piano')}${house(62,350,'moda')}</svg>`;
+const Cc=ph(bar+map+tab(0).replace('margin','x'),'Layout C: vila com um caminho e uma casinha para cada jogo');
+const D=ph(bar+`<div class="logo" style="color:#c93a78">Jogos da Julia</div><div style="display:flex;justify-content:center;gap:9px;margin:4px -11px 0;overflow:hidden">${g('velha','flex:0 0 150px;height:220px;margin-top:16px;opacity:.55;margin-left:-20px')}${g('lab','flex:0 0 160px;height:250px;font-size:20px').replace('<span>','<span style="font-size:88px">')}${g('jardim','flex:0 0 150px;height:220px;margin-top:16px;opacity:.55')}</div><div style="text-align:center;margin:13px 0;color:#5a4bc4;font-size:15px">4 de 14</div><div class="btn">Jogar</div>`+tab(0),'Layout D: um cartão grande por vez, passando para o lado');
+$('hero').innerHTML=A;
+$('lay').innerHTML=[[A,'A. Grade por grupos <span class="tag">recomendo</span>','Os 14 jogos na mesma tela, separados por tipo. Em celular pequeno, rola só um pouco.','Os cartões ficam menores que os de hoje.'],[B,'B. Prateleiras','O último jogo fica em destaque e o resto desliza para o lado.','Parte dos jogos fica escondida, e ela precisa saber deslizar.'],[Cc,'C. Vila da Julia','A mais encantadora: cada jogo é uma casinha no caminho.','A que dá mais trabalho. É preciso rolar o mapa para achar um jogo.'],[D,'D. Carrossel','Cartões enormes e bonitos, fácil para crianças pequenas.','Para chegar ao último jogo são muitos toques.']].map(x=>`<div>${x[0]}<h3>${x[1]}</h3><p><strong>Bom:</strong> ${x[2]}</p><p><strong>Ruim:</strong> ${x[3]}</p></div>`).join('');
+
+// jogos
+const col=['J','PJ','JPJ','PJPJ','JP','P',''],win=['00','11','22','33'];
+let cells='';for(let r=5;r>=0;r--)for(let c=0;c<7;c++){const p=col[c][r],w=win.includes(''+c+r);cells+=`<circle cx="${17+c*31}" cy="${17+(5-r)*31}" r="12.5" fill="${p=='J'?'#ff7eb6':p=='P'?'#ffc93c':'#e6e0ff'}" ${w?'stroke="#fff" stroke-width="4"':''}/>`}
+const quatro=top('Quatro em Linha')+`<div class="box" style="display:flex;justify-content:space-between;font-weight:600"><span>🧔 Papai Zé 1</span><span style="color:#c93a78">2 Julia 👧</span></div><svg viewBox="0 0 220 190" style="margin-top:22px"><rect width="220" height="190" rx="18" fill="#6a5bd6"/>${cells}</svg><div class="box" style="text-align:center;margin-top:22px;font-size:17px;font-weight:600">Filhinha Julia ganhou! 🎉</div><div class="btn">Jogar de novo</div>`;
+const notas=['Dó','Ré','Mi','Fá','Sol','Lá','Si','Dó'],nc=['#e8505b','#ec8420','#d9a514','#4aa957','#2f9aa8','#3295de','#6a5bd6','#d24fb0'];
+const piano=top('Pianinho Mágico')+`<div class="box" style="text-align:center"><b style="font-size:17px">Sua vez!</b><div style="margin:5px 0">Repita as 5 notas</div><div style="display:flex;gap:8px;justify-content:center">${[1,1,1,0,0].map(x=>`<span style="width:15px;height:15px;border-radius:50%;background:${x?'#ff7eb6':'#eadff5'}"></span>`).join('')}</div></div><div style="font-size:60px;text-align:center;margin:12px 0">🎵</div><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:3px;height:222px">${notas.map((n,i)=>`<div style="background:${nc[i]};border-radius:6px 6px 13px 13px;color:#fff;font-weight:600;display:flex;align-items:end;justify-content:center;padding-bottom:12px;${i==4?'filter:brightness(1.25);box-shadow:0 0 0 3px #fff':''}">${n}</div>`).join('')}</div>`;
+const M=['#########','#C..#...#','###.#.#.#','#...#.#.#','#.###.#D#','#...k.#.#','###.###.#','#F..#..M#','#########'];
+const mz=M.map((l,y)=>[...l].map((c,x)=>c=='#'?`<rect x="${x*25}" y="${y*25}" width="25.5" height="25.5" rx="6" fill="#4a9a5a"/><rect x="${x*25+2}" y="${y*25+2}" width="21" height="13" rx="6" fill="#6bbd77"/>`:`${c!='.'?`<text x="${x*25+12.5}" y="${y*25+20}" text-anchor="middle" font-size="19">${{C:'🐱',D:'🚪',k:'🔑',F:'🐟',M:'🐈'}[c]}</text>`:''}`).join('')).join('');
+const lab=top('Fase 9')+`<div class="box" style="display:flex;justify-content:space-between;font-weight:600"><span>🐟 0 de 1</span><span>Passos: 0</span></div><svg viewBox="0 0 225 225" style="margin-top:14px"><rect width="225" height="225" rx="8" fill="#f7e9c4"/>${mz}</svg><div class="box" style="margin-top:18px;text-align:center">Pegue a chave para abrir a porta e chegar até a mamãe.</div><div class="btn" style="background:#ffc93c;box-shadow:0 3px 0 #d9a514;color:#4a2c5a">Dica</div>`;
+const pt=(a,r)=>[110+r*Math.cos(a),110+r*Math.sin(a)];
+let sl='';for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,b=a+Math.PI/4,[x1,y1]=pt(a,86),[x2,y2]=pt(b,86),f=i<4?'#ffd65c':i<6?'#ef6a4c':'#f6dfb2';sl+=`<path d="M110 110L${x1} ${y1}A86 86 0 0 1 ${x2} ${y2}z" fill="${f}" stroke="#c98b45" stroke-width="2"/>`;for(const[r,o]of[[42,.2],[63,-.18],[66,.19]]){const[x,y]=pt((a+b)/2+o,r);if(i<4)sl+=`<ellipse cx="${x}" cy="${y}" rx="8" ry="5" fill="#fff0b0"/>`;else if(i<6)sl+=`<circle cx="${x}" cy="${y}" r="8" fill="#d63a2f"/><circle cx="${x}" cy="${y}" r="4.5" fill="#ff8d72"/>`}}
+const pizza=top('Pizzaria da Julia')+`<div style="display:flex;gap:6px;align-items:center"><span style="font-size:42px;flex:none">🐻</span><div class="box" style="margin:0;font-size:14px">Quero <b>metade</b> queijo, <b>um quarto</b> tomate e <b>um quarto</b> azeitona!</div></div><svg viewBox="0 0 220 220" style="margin:7px 0"><ellipse cx="110" cy="122" rx="103" ry="97" fill="#4a2c5a22"/><circle cx="110" cy="110" r="101" fill="#d9964a"/><circle cx="110" cy="110" r="91" fill="#eebb74"/>${sl}</svg><div class="g3" style="text-align:center;font-weight:600"><div class="box">🧀<br>Queijo</div><div class="box">🍅<br>Tomate</div><div class="box" style="box-shadow:0 0 0 3px #8b7cf6">🫒<br>Azeitona</div></div><div class="btn">Servir</div>`;
+const doll=(s=1)=>`<g transform="scale(${s})"><ellipse cx="0" cy="222" rx="52" ry="9" fill="#4a2c5a22"/><path d="M-39 28C-50-52 50-52 39 28L43 84H-43z" fill="#5b3426"/><path d="M-17 150h13v58h-13zM4 150h13v58H4z" fill="#e8b08c"/><path d="M-23 205h20v14h-26q0-9 6-14zM3 205h20q6 5 6 14H3z" fill="#c93a78"/><path d="M-25 78-47 128-37 133-18 98zM25 78 47 128 37 133 18 98z" fill="#e8b08c"/><path d="M-8 56h16v18H-8z" fill="#dc9d78"/><path d="M-26 72Q0 84 26 72L22 112 56 172Q0 190-56 172L-22 112z" fill="#8b7cf6"/><path d="M12 77 26 72 22 112 56 172Q42 180 26 181z" fill="#6a5bd6"/><path d="M-22 108h44v9h-44z" fill="#ffc93c"/><g fill="#fff"><circle cx="-26" cy="148" r="4"/><circle cx="-4" cy="138" r="4"/><circle cx="14" cy="160" r="4"/><circle cx="-14" cy="168" r="4"/><circle cx="35" cy="158" r="4"/></g><circle cx="0" cy="28" r="32" fill="#f2c09d"/><path d="M-33 24C-30-18 30-18 33 24 16 14 6 6-2-2-8 10-18 18-33 24z" fill="#6d4030"/><circle cx="-11" cy="31" r="3.4" fill="#4a2c5a"/><circle cx="11" cy="31" r="3.4" fill="#4a2c5a"/><path d="M-8 42q8 8 16 0" stroke="#c93a78" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12-14 30-26 31-4zM12-14-4-24-2-2z" fill="#ff7eb6"/><circle cx="12" cy="-14" r="5" fill="#c93a78"/></g>`;
+const moda=top('Ateliê de Moda')+`<div class="box" style="text-align:center;font-weight:600">Desafio: festa de aniversário</div><svg viewBox="-110 -34 220 270" style="height:252px"><path d="M-78 236V20Q-78-32 0-32T78 20V236z" fill="#fff"/><path d="M-78 215h156v21H-78z" fill="#ffd3e6"/>${doll()}</svg><div style="display:flex;gap:7px;justify-content:center;margin:9px 0">${['#8b7cf6','#ff7eb6','#ffc93c','#4aa957','#3295de','#e8505b'].map((c,i)=>`<span style="width:25px;height:25px;border-radius:50%;background:${c};${i?'':'box-shadow:0 0 0 3px #fff,0 0 0 5px #4a2c5a'}"></span>`).join('')}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:25px">${['👚','👗','👟','🎀'].map((e,i)=>`<div class="box" style="margin-bottom:8px;padding:7px;${i==1?'box-shadow:0 0 0 3px #8b7cf6':''}">${e}</div>`).join('')}</div><div class="btn">Salvar no álbum</div>`;
+const J=[['Quatro em Linha',quatro,'O Ligue 4 de vocês dois. Solte as fichas e junte quatro na horizontal, na vertical ou na diagonal.',[['Como joga','Dois no mesmo aparelho, com os nomes do contador, ou contra o computador em três níveis. Quem começa vai alternando.'],['Estrelas','Ganhar no fácil vale 1, no médio 2 e no difícil 3. A dois, a vitória vale 1.'],['Cuidado','No difícil o computador pensa várias jogadas à frente, mas dá para ganhar dele, diferente do Jogo da Velha.'],['Tamanho','Pequeno']]],
+['Pianinho Mágico',piano,'O app toca uma melodia, as teclas acendem e ela repete. A cada acerto entra mais uma nota.',[['Três modos','Repita a melodia, Toque a música (as teclas mostram o caminho) e Livre. Para tocar: Brilha Brilha Estrelinha, Ode à Alegria, Frère Jacques e Jingle Bells.'],['Estrelas','Chegar a 5 notas vale 1, a 8 vale 2 e a 12 vale 3. Errou uma vez, ouve de novo e tenta outra vez.'],['Cuidado','O som precisa sair na hora do toque. Esse é o primeiro teste que faço, no aparelho de verdade. Sem som, as cores bastam para jogar.'],['Tamanho','Pequeno']]],
+['Labirinto do Gatinho',lab,'Arraste o gatinho até a mamãe, passando pelas chaves, portas e peixinhos do caminho.',[['Fases','24 fases em 3 mundos: Quintal, com caminhos simples; Telhados, com chaves e portas; e Floresta, com botões que abrem portões.'],['Estrelas','Chegar vale 1, pegar todos os peixes vale 2, e fazer isso com poucos passos vale 3.'],['Cuidado','A dica mostra os próximos passos e pode ser usada sempre. Um teste automático garante que toda fase tem solução.'],['Tamanho','Médio']]],
+['Pizzaria da Julia',pizza,'Os bichinhos pedem em frações. Ela escolhe o ingrediente, toca nas fatias, serve e dá o troco.',[['Três níveis','Aprendiz, com metades e quartos; Cozinheira, com oitavos e troco até 10; e Chef, com frações iguais, como dois quartos e metade, e troco até 50.'],['Estrelas','Cada partida tem 6 clientes. Terminar vale 1, acertar 4 de primeira vale 2 e acertar os 6 vale 3.'],['Cuidado','Errar não perde nada: o bichinho mostra na pizza quanto pediu, e ela arruma. É assim que o jogo ensina.'],['Tamanho','Médio']]],
+['Ateliê de Moda',moda,'Vista a personagem, escolha cores e estampas e guarde os looks preferidos num álbum.',[['O que tem','3 personagens, com tons de pele e cabelos diferentes, cerca de 40 peças entre roupas, sapatos e acessórios, 12 cores e 5 estampas.'],['Estrelas','São 10 desafios, como praia, chuva e festa. Cada um vale 3 na primeira vez. No modo livre ela cria sem pontuação.'],['Cuidado','Não existe look errado. O desafio só pede um ou dois itens, como um guarda-chuva no dia de chuva.'],['Tamanho','Grande, por causa dos desenhos']]]];
+const bg=['white','pk','white','yl','white'];
+$('gm').innerHTML=J.map((j,i)=>`<section class="band ${bg[i]}"><div class="in game">${ph(j[1],'Tela do jogo '+j[0])}<div><h2>${j[0]}</h2><p style="font-size:19px">${j[2]}</p><dl>${j[3].map(d=>`<div><dt>${d[0]}</dt><dd>${d[1]}</dd></div>`).join('')}</dl></div></div></section>`).join('');
+
+// recompensas
+const mi=(e,t,a,b)=>`<div class="box"><div style="display:flex;gap:8px;align-items:center"><span style="font-size:25px">${e}</span><div style="flex:1;font-weight:600">${t}<div style="font-weight:400;margin-top:3px">${a==b?'Pronto! ✅':a+' de '+b}</div></div><b style="color:#8f5d12">+2 ⭐</b></div><div class="prog"><u style="width:${a/b*100}%"></u></div></div>`;
+const nivel=ph(`<div style="text-align:center;padding-top:42px"><div style="font-size:19px;font-weight:600">Você subiu de nível!</div><svg viewBox="0 0 200 190" style="margin:14px auto;width:200px"><path d="M100 8 126 66 190 73 142 116 156 180 100 147 44 180 58 116 10 73 74 66z" fill="#ffc93c" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M100 8 126 66 190 73 142 116 156 180 100 147z" fill="#eda900" opacity=".45"/><text x="100" y="122" text-anchor="middle" font-size="58" font-weight="700" fill="#4a2c5a">5</text></svg><div style="font-size:23px;font-weight:700;color:#c93a78">Exploradora</div><div style="margin:12px 0 4px">150 estrelas conquistadas</div><div class="prog"><u style="width:55%"></u></div><div style="margin:6px 0 20px">Faltam 25 para o nível 6</div></div><div class="box" style="text-align:center">Novidade no quartinho: 🪴 plantinha</div><div class="btn">Oba!</div>`,'Tela de subida para o nível 5');
+const miss=ph(top('Missões de hoje')+mi('🍉','Acerte 10 contas',10,10)+mi('🃏','Ache 6 pares na memória',4,6)+mi('🎨','Pinte um desenho',0,1)+`<div class="box" style="text-align:center;background:#fff1c9">Complete as 3 e ganhe<br><b style="font-size:19px">+4 ⭐ de bônus</b></div>`+tab(1),'Tela com três missões do dia');
+const fg=[['🃏',1,1,0],['🍉',1,1,1],['🔍',1,0,0],['🌷',1,1,0],['🎨',1,0,0]];
+const alb=ph(top('Álbum')+`<div class="box" style="text-align:center"><b>9 de 48 figurinhas</b><div class="prog"><u style="width:19%"></u></div></div>`+fg.map(f=>`<div class="g3" style="margin-bottom:7px">${[1,2,3].map(i=>f[i]?`<div class="box" style="margin:0;text-align:center;font-size:25px;padding:7px;background:${['','#f1cfae','#e3e6f2','#ffe08a'][i]}">${f[0]}</div>`:`<div style="border:2px dashed #b79bc9;border-radius:15px;display:grid;place-items:center;font-size:19px;color:#7a5a8a;font-weight:600">?</div>`).join('')}</div>`).join('')+tab(2),'Álbum com figurinhas ganhas e espaços vazios');
+const room=ph(top('Meu quartinho')+`<svg viewBox="0 0 242 300" style="margin:0 -11px;width:242px;max-width:none"><rect width="242" height="205" fill="#ffd3e6"/><path d="M0 205h242v95H0z" fill="#e0b184"/><path d="M0 205h242v8H0z" fill="#fff"/><rect x="24" y="30" width="72" height="78" rx="8" fill="#fff"/><rect x="31" y="37" width="58" height="64" fill="#8fd3f5"/><circle cx="74" cy="53" r="9" fill="#ffe27a"/><path d="M31 101V88q15-13 30-4t28-3v20z" fill="#7cc67a"/><path d="M59 37h3v64h-3z" fill="#fff"/><path d="M16 26h88v7H16z" fill="#8b7cf6"/><path d="M18 33q20 34 4 82h-6zM102 33q-20 34-4 82h6z" fill="#b3a8fb"/><ellipse cx="112" cy="262" rx="82" ry="25" fill="#c9bcff"/><ellipse cx="112" cy="262" rx="60" ry="17" fill="#e6e0ff"/><path d="M146 128h12v106h-12zM230 158h9v76h-9z" fill="#b9774a"/><path d="M150 176h86v40h-86z" fill="#ff7eb6"/><path d="M150 200h86v16h-86z" fill="#d95a95"/><rect x="157" y="163" width="36" height="20" rx="9" fill="#fff"/><text x="24" y="238" font-size="42">🪴</text><text x="198" y="176" font-size="26">🧸</text><g transform="translate(110 122)">${doll(.62)}</g></svg><div class="g3" style="text-align:center;font-weight:600;margin-top:8px"><div class="box">🪴<br>Seu ✅</div><div class="box">🧸<br>Seu ✅</div><div class="box">🛋️<br>⭐ 40</div></div>`+tab(3),'Quartinho decorado com cama, planta e urso');
+$('rec').innerHTML=[[nivel,'Níveis','Todas as estrelas da vida somam para subir. Cada nível tem um nome, como Exploradora. Quando o quartinho chegar, cada nível também libera itens novos.'],[miss,'Missões do dia','Três por dia, misturando jogos que ela ama e outros que joga pouco. Cada uma vale 2 estrelas, e completar as três dá mais 4.'],[alb,'Álbum','Três figurinhas por jogo (bronze, prata e ouro) e 6 especiais: 48 no total. Tocar na vazia mostra como ganhar.'],[room,'Quartinho','Ela troca estrelas por móveis e enfeites, de 10 a 80 cada. São cerca de 30 itens para arrumar do jeito dela.']].map(x=>`<div>${x[0]}<h3>${x[1]}</h3><p>${x[2]}</p></div>`).join('');
+$('lv').innerHTML=[2,3,4,5,6,8,10].map(n=>{const e=5*(n*n-1);return`<div>Nível ${n}<span style="width:${e/495*100}%">${e}</span></div>`}).join('');
+}</script></body></html>

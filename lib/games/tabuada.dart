@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../common.dart';
+import '../recompensas/recompensas.dart';
 import '../i18n.dart';
 
 class Tabuada extends StatefulWidget {
@@ -120,6 +121,7 @@ class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
     if (fim || esperando || f.cortada) return;
     if (f.v == resp) {
       Sfx.ok();
+      Recompensas.registrar('tabuada_conta');
       setState(() {
         f.cortada = true;
         acertos++;

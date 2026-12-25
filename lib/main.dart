@@ -18,6 +18,8 @@ import 'games/placar.dart';
 import 'games/pula_estrela.dart';
 import 'games/tabuada.dart';
 import 'games/velha/velha.dart';
+import 'recompensas/recompensas.dart';
+import 'recompensas/telas.dart';
 import 'sobre.dart';
 
 Future<void> main() async {
@@ -53,26 +55,29 @@ class JogosDaJulia extends StatelessWidget {
       );
 }
 
+/// Grupos da tela inicial, na ordem em que aparecem.
+enum Grupo { pensar, aprender, criar, aventura }
+
 class Jogo {
+  final Grupo grupo;
   final String id, icone;
   final List<Color> cores;
   final Widget Function() tela;
   final bool novo;
-  const Jogo(this.id, this.icone, this.cores, this.tela, {this.novo = false});
+  const Jogo(this.grupo, this.id, this.icone, this.cores, this.tela, {this.novo = false});
   String get nome => tr(id);
-  String get sub => tr('${id}_sub');
 }
 
 final jogos = [
-  Jogo('memoria', '🃏', const [Color(0xFFC3B5FF), Color(0xFF8B7CF6), Color(0xFF6A5BD6)], () => const Memoria()),
-  Jogo('tabuada', '🍉', const [Color(0xFFFFB38A), Color(0xFFFF8A5B), Color(0xFFE0623A)], () => const Tabuada()),
-  Jogo('caca', '🔍', const [Color(0xFF7FE3C4), Color(0xFF2EC4A0), Color(0xFF1F9A7C)], () => const CacaPalavras()),
-  Jogo('forca', '🌷', const [Color(0xFFFFA8CF), Color(0xFFFF7EB6), Color(0xFFE0548F)], () => const Forca()),
-  Jogo('pintura', '🎨', const [Color(0xFFFFE08A), Color(0xFFFFC93C), Color(0xFFD9A514)], () => const Pintura()),
-  Jogo('pula', '⭐', const [Color(0xFF8FD3FF), Color(0xFF48A9F0), Color(0xFF2B82C9)], () => const PulaEstrela()),
-  Jogo('jardim', '🌻', const [Color(0xFFB8F2A0), Color(0xFF6BCB77), Color(0xFF3E9E4F)], () => const JardimEncantado()),
-  Jogo('corrida', '🍅', const [Color(0xFFFFD08A), Color(0xFFFF9F43), Color(0xFFD9782A)], () => const CorridaDasFrutas()),
-  Jogo('velha', '⭕', const [Color(0xFFD9A8FF), Color(0xFFB36BE8), Color(0xFF8A46BD)], () => const JogoDaVelha(), novo: true),
+  Jogo(Grupo.pensar, 'memoria', '🃏', const [Color(0xFFC3B5FF), Color(0xFF8B7CF6), Color(0xFF6A5BD6)], () => const Memoria()),
+  Jogo(Grupo.aprender, 'tabuada', '🍉', const [Color(0xFFFFB38A), Color(0xFFFF8A5B), Color(0xFFE0623A)], () => const Tabuada()),
+  Jogo(Grupo.aprender, 'caca', '🔍', const [Color(0xFF7FE3C4), Color(0xFF2EC4A0), Color(0xFF1F9A7C)], () => const CacaPalavras()),
+  Jogo(Grupo.aprender, 'forca', '🌷', const [Color(0xFFFFA8CF), Color(0xFFFF7EB6), Color(0xFFE0548F)], () => const Forca()),
+  Jogo(Grupo.criar, 'pintura', '🎨', const [Color(0xFFFFE08A), Color(0xFFFFC93C), Color(0xFFD9A514)], () => const Pintura()),
+  Jogo(Grupo.aventura, 'pula', '⭐', const [Color(0xFF8FD3FF), Color(0xFF48A9F0), Color(0xFF2B82C9)], () => const PulaEstrela()),
+  Jogo(Grupo.aventura, 'jardim', '🌻', const [Color(0xFFB8F2A0), Color(0xFF6BCB77), Color(0xFF3E9E4F)], () => const JardimEncantado()),
+  Jogo(Grupo.aventura, 'corrida', '🍅', const [Color(0xFFFFD08A), Color(0xFFFF9F43), Color(0xFFD9782A)], () => const CorridaDasFrutas()),
+  Jogo(Grupo.pensar, 'velha', '⭕', const [Color(0xFFD9A8FF), Color(0xFFB36BE8), Color(0xFF8A46BD)], () => const JogoDaVelha(), novo: true),
 ];
 
 class Inicio extends StatefulWidget {
@@ -83,6 +88,21 @@ class Inicio extends StatefulWidget {
 
 class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
   late final AnimationController _anim = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
+
+  int _aba = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _novidades());
+  }
+
+  /// Mostra o que ela ganhou e atualiza a tela.
+  Future<void> _novidades() async {
+    if (!mounted) return;
+    await mostrarNovidades(context);
+    if (mounted) setState(() {});
+  }
 
   @override
   void dispose() {
@@ -96,87 +116,151 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: FundoBonito(
-        child: Stack(children: [
-          const Positioned.fill(child: IgnorePointer(child: Enfeites())),
-          SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-              children: [
-                Row(children: [
-                  BotaoFofo(
-                    raio: 99,
-                    padding: const EdgeInsets.all(10),
-                    onTap: () => setState(() => Store.setSom(!Store.som)),
-                    child: Icon(Store.som ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: Cores.ink, size: 26),
+  Widget build(BuildContext context) => PopScope(
+        canPop: _aba == 0,
+        onPopInvokedWithResult: (pop, _) {
+          if (!pop) setState(() => _aba = 0);
+        },
+        child: Scaffold(
+          body: FundoBonito(
+            child: Stack(children: [
+              const Positioned.fill(child: IgnorePointer(child: Enfeites())),
+              SafeArea(
+                bottom: false,
+                child: Column(children: [
+                  Expanded(
+                    child: switch (_aba) {
+                      0 => _jogos(),
+                      1 => const TelaMissoes(),
+                      _ => const TelaAlbum(),
+                    },
                   ),
-                  const SizedBox(width: 10),
-                  BotaoFofo(
-                    raio: 99,
-                    padding: const EdgeInsets.all(10),
-                    onTap: _abrirSobre,
-                    child: const Icon(Icons.favorite_rounded, color: Cores.pink, size: 26),
-                  ),
-                  const SizedBox(width: 10),
-                  BotaoFofo(
-                    raio: 99,
-                    padding: const EdgeInsets.all(10),
-                    onTap: () => Navigator.of(context)
-                        .push(MaterialPageRoute(builder: (_) => const Configuracoes()))
-                        .then((_) => setState(() {})),
-                    child: const Icon(Icons.settings_rounded, color: Cores.purple, size: 26),
-                  ),
-                  const SizedBox(width: 10),
-                  Semantics(
-                    button: true,
-                    label: tr('placar'),
-                    child: BotaoFofo(
-                      key: const Key('abrir_placar'),
-                      raio: 99,
-                      padding: const EdgeInsets.all(10),
-                      onTap: _abrirPlacar,
-                      child: const Icon(Icons.emoji_events_rounded, color: Cores.goldDark, size: 26),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: FittedBox(fit: BoxFit.scaleDown, child: SeloEstrelas()),
-                    ),
-                  ),
+                  _barraDeBaixo(),
                 ]),
-                const SizedBox(height: 14),
-                _logo(),
-                const SizedBox(height: 6),
-                Text(tr('convite', {'s': saudacao}),
-                    textAlign: TextAlign.center, style: fonte(19, w: FontWeight.w400, color: Cores.ink2)),
-                const SizedBox(height: 20),
-                for (var i = 0; i < jogos.length; i += 2)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: i + 1 < jogos.length
-                        ? Row(children: [
-                            Expanded(child: _cartao(jogos[i], i)),
-                            const SizedBox(width: 14),
-                            Expanded(child: _cartao(jogos[i + 1], i + 1)),
-                          ])
-                        : _cartao(jogos[i], i),
-                  ),
-                const SizedBox(height: 8),
-                GestureDetector(
-                  onTap: _abrirSobre,
-                  child: Text(tr('feito_amor'), textAlign: TextAlign.center, style: fonte(15, w: FontWeight.w400, color: Cores.ink2)),
-                ),
-              ],
-            ),
+              ),
+            ]),
           ),
-        ]),
-      ),
-    );
-  }
+        ),
+      );
+
+  Widget _barraDeBaixo() => Container(
+        color: Colors.white,
+        child: SafeArea(
+          top: false,
+          child: Row(children: [
+            for (final (i, (icone, chave)) in const [('🎮', 'aba_jogos'), ('🎯', 'aba_missoes'), ('📒', 'aba_album')].indexed)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: _aba == i,
+                  child: GestureDetector(
+                    key: Key(chave),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      Sfx.tap();
+                      setState(() => _aba = i);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        AnimatedScale(
+                          scale: _aba == i ? 1.15 : 1,
+                          duration: const Duration(milliseconds: 200),
+                          child: Text(icone, style: const TextStyle(fontSize: 25)),
+                        ),
+                        Text(tr(chave),
+                            style: fonte(15,
+                                w: _aba == i ? FontWeight.w600 : FontWeight.w400,
+                                color: _aba == i ? Cores.pinkDark : Cores.ink2)),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+      );
+
+  /// Grupo de 3 fica em três colunas; de 2 ou 4, em duas; de 1, na largura toda.
+  static int _colunas(int n) => n == 1 ? 1 : (n % 3 == 0 ? 3 : 2);
+
+  Widget _jogos() => LayoutBuilder(builder: (_, box) {
+        final grupos = [for (final g in Grupo.values) (g, jogos.where((j) => j.grupo == g).toList())];
+        final linhas = grupos.fold(0, (t, g) => t + (g.$2.length / _colunas(g.$2.length)).ceil());
+        // o que sobra da tela é dividido entre as linhas de cartões
+        final altura = ((box.maxHeight - 200 - grupos.length * 30) / linhas - 12).clamp(84.0, 128.0);
+        var i = 0;
+        return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), children: [
+          Row(children: [
+            BotaoFofo(
+              raio: 99,
+              padding: const EdgeInsets.all(10),
+              onTap: () => setState(() => Store.setSom(!Store.som)),
+              child: Icon(Store.som ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: Cores.ink, size: 26),
+            ),
+            const SizedBox(width: 10),
+            BotaoFofo(
+              raio: 99,
+              padding: const EdgeInsets.all(10),
+              onTap: _abrirSobre,
+              child: const Icon(Icons.favorite_rounded, color: Cores.pink, size: 26),
+            ),
+            const SizedBox(width: 10),
+            BotaoFofo(
+              raio: 99,
+              padding: const EdgeInsets.all(10),
+              onTap: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const Configuracoes()))
+                  .then((_) => setState(() {})),
+              child: const Icon(Icons.settings_rounded, color: Cores.purple, size: 26),
+            ),
+            const SizedBox(width: 10),
+            Semantics(
+              button: true,
+              label: tr('placar'),
+              child: BotaoFofo(
+                key: const Key('abrir_placar'),
+                raio: 99,
+                padding: const EdgeInsets.all(10),
+                onTap: _abrirPlacar,
+                child: const Icon(Icons.emoji_events_rounded, color: Cores.goldDark, size: 26),
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: FittedBox(fit: BoxFit.scaleDown, child: SeloEstrelas()),
+              ),
+            ),
+          ]),
+          const SizedBox(height: 10),
+          Center(child: SizedBox(height: 58, child: _logo())),
+          Text(tr('convite', {'s': saudacao}),
+              textAlign: TextAlign.center, style: fonte(17, w: FontWeight.w400, color: Cores.ink2)),
+          for (final (g, lista) in grupos) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
+              child: Text(tr('grupo_${g.name}'), style: fonte(18)),
+            ),
+            for (var k = 0; k < lista.length; k += _colunas(lista.length))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(children: [
+                  for (var c = k; c < k + _colunas(lista.length); c++) ...[
+                    if (c > k) const SizedBox(width: 10),
+                    Expanded(child: c < lista.length ? _cartao(lista[c], i++, altura, _colunas(lista.length)) : const SizedBox()),
+                  ],
+                ]),
+              ),
+          ],
+          const SizedBox(height: 8),
+          GestureDetector(
+            onTap: _abrirSobre,
+            child: Text(tr('feito_amor'), textAlign: TextAlign.center, style: fonte(15, w: FontWeight.w400, color: Cores.ink2)),
+          ),
+        ]);
+      });
 
   void _abrirSobre() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Sobre()));
 
@@ -220,55 +304,82 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
     );
   }
 
-  Widget _cartao(Jogo j, int i) => Entrada(
-        atraso: 80 * i,
-        child: BotaoFofo(
-          raio: 26,
+  void _abrirJogo(Jogo j) {
+    Estatisticas.jogoAberto(j.id);
+    Recompensas.abriu(j.id);
+    Navigator.of(context)
+        .push(PageRouteBuilder(
+          transitionDuration: const Duration(milliseconds: 350),
+          pageBuilder: (_, _, _) => j.tela(),
+          transitionsBuilder: (_, a, _, c) => FadeTransition(
+            opacity: a,
+            child: SlideTransition(position: Tween(begin: const Offset(0, .05), end: Offset.zero).animate(a), child: c),
+          ),
+        ))
+        .then((_) => _novidades());
+  }
+
+  Widget _cartao(Jogo j, int i, double altura, int colunas) {
+    final icone = AnimatedBuilder(
+      animation: _anim,
+      builder: (_, c) => Transform.translate(
+        offset: Offset(0, sin(_anim.value * 2 * pi + i) * 3),
+        child: Transform.rotate(angle: sin(_anim.value * 2 * pi + i) * .06, child: c),
+      ),
+      child: Text(j.icone, style: TextStyle(fontSize: colunas == 3 ? 29 : 40, height: 1.15)),
+    );
+    final nome = LayoutBuilder(
+      builder: (_, b) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: b.maxWidth),
+          child: Text(j.nome,
+              textAlign: TextAlign.center,
+              style: fonte(colunas == 3 ? 15 : 19, color: Colors.white).copyWith(height: 1.1, shadows: [
+                Shadow(color: Colors.black.withValues(alpha: .25), offset: const Offset(0, 1.5)),
+              ])),
+        ),
+      ),
+    );
+    return Entrada(
+      atraso: 60 * i,
+      child: Stack(clipBehavior: Clip.none, children: [
+        BotaoFofo(
+          key: Key('jogo_${j.id}'),
+          raio: 24,
           sombra: j.cores[2],
           gradiente: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [j.cores[0], j.cores[1]]),
-          padding: const EdgeInsets.fromLTRB(8, 18, 8, 16),
-          onTap: () {
-            Estatisticas.jogoAberto(j.id);
-            Navigator.of(context).push(PageRouteBuilder(
-            transitionDuration: const Duration(milliseconds: 350),
-            pageBuilder: (_, _, _) => j.tela(),
-            transitionsBuilder: (_, a, _, c) => FadeTransition(
-              opacity: a,
-              child: SlideTransition(position: Tween(begin: const Offset(0, .05), end: Offset.zero).animate(a), child: c),
-            ),
-          )).then((_) => setState(() {}));
-          },
+          padding: const EdgeInsets.all(6),
+          onTap: () => _abrirJogo(j),
           child: SizedBox(
             width: double.infinity,
-            child: Column(children: [
-              AnimatedBuilder(
-                animation: _anim,
-                builder: (_, c) => Transform.translate(
-                  offset: Offset(0, sin(_anim.value * 2 * pi + i) * 4),
-                  child: Transform.rotate(angle: sin(_anim.value * 2 * pi + i) * .06, child: c),
-                ),
-                child: Text(j.icone, style: const TextStyle(fontSize: 50)),
-              ),
-              const SizedBox(height: 6),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(j.nome,
-                    style: fonte(19, color: Colors.white).copyWith(shadows: [
-                      Shadow(color: Colors.black.withValues(alpha: .15), offset: const Offset(0, 2)),
-                    ])),
-              ),
-              Text(j.sub, style: fonte(14, w: FontWeight.w400, color: Colors.white), textAlign: TextAlign.center),
-              if (j.novo)
-                Container(
-                  margin: const EdgeInsets.only(top: 6),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
-                  child: Text(tr('novo'), style: fonte(13, w: FontWeight.w700, color: j.cores[2])),
-                ),
-            ]),
+            height: altura - 16,
+            child: colunas == 3
+                ? Column(children: [icone, Expanded(child: Center(child: nome))])
+                : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    const SizedBox(width: 4),
+                    icone,
+                    const SizedBox(width: 8),
+                    Flexible(child: nome),
+                    const SizedBox(width: 4),
+                  ]),
           ),
         ),
-      );
+        if (j.novo)
+          Positioned(
+            right: 8,
+            top: -7,
+            child: IgnorePointer(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 1),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
+                child: Text(tr('novo'), style: fonte(13, w: FontWeight.w700, color: j.cores[2])),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
 }
 
 /// Corações, estrelas e flores flutuando no fundo

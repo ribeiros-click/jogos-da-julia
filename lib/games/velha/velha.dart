@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common.dart';
+import '../../recompensas/recompensas.dart';
 import '../../i18n.dart';
 import '../../nomes.dart';
 import 'regras.dart';
@@ -89,6 +90,7 @@ class _JogoDaVelhaState extends State<JogoDaVelha> {
       if (!t.acabou) vez = vez.outra;
     });
     if (t.acabou) {
+      Recompensas.registrar('velha_partida');
       _timer = Timer(const Duration(milliseconds: 1000), _fim);
     } else {
       _computador();

@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adulto.dart';
 import 'common.dart';
 import 'i18n.dart';
 
-const versaoApp = '1.5.0';
+const versaoApp = '1.6.1';
 
 /// Tela "Sobre" com as fotos da família
 class Sobre extends StatelessWidget {
@@ -37,7 +38,16 @@ class Sobre extends StatelessWidget {
                   const SizedBox(height: 14),
                   Text(tr('sobre_priv'),
                       textAlign: TextAlign.center, style: fonte(15, w: FontWeight.w400, color: Cores.ink2)),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 6),
+                  TextButton(
+                    key: const Key('privacidade'),
+                    onPressed: () => abrirPrivacidade(context),
+                    child: Text(tr('privacidade'),
+                        textAlign: TextAlign.center,
+                        style: fonte(16, w: FontWeight.w500, color: Cores.purpleDark)
+                            .copyWith(decoration: TextDecoration.underline)),
+                  ),
+                  const SizedBox(height: 6),
                   Text(tr('versao', {'v': versaoApp}), style: fonte(14, w: FontWeight.w400, color: Cores.ink2)),
                   Text('juju.ribeiros.click', style: fonte(14, w: FontWeight.w400, color: Cores.ink2)),
                 ]),

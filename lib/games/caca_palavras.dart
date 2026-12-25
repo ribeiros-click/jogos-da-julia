@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../common.dart';
+import '../recompensas/recompensas.dart';
 import '../i18n.dart';
 import '../palavras.dart';
 
@@ -98,6 +99,7 @@ class _CacaPalavrasState extends State<CacaPalavras> {
       return;
     }
     Sfx.ok();
+    Recompensas.registrar('caca_palavra');
     setState(() {
       achadas.add(w);
       final cor = coresPalavras[(achadas.length - 1) % coresPalavras.length];

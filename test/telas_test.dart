@@ -4,6 +4,8 @@ import 'package:jogos_da_julia/games/placar.dart';
 import 'package:jogos_da_julia/games/velha/velha.dart';
 import 'package:jogos_da_julia/i18n.dart';
 import 'package:jogos_da_julia/main.dart';
+import 'package:jogos_da_julia/recompensas/recompensas.dart';
+import 'package:jogos_da_julia/recompensas/telas.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -181,6 +183,89 @@ void main() {
     await t.pump();
     await t.pump(const Duration(seconds: 1));
     expect(find.byType(Placar), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 2));
+  });
+
+  Future<void> abrirInicio(WidgetTester t, Size tela) async {
+    t.view.physicalSize = tela;
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(const MaterialApp(home: Inicio()));
+    for (var i = 0; i < 3; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+  }
+
+  testWidgets('início, missões e álbum cabem em todos os idiomas e telas', (t) async {
+    for (final tela in const [Size(320, 568), Size(375, 667), Size(440, 956), Size(1024, 1366)]) {
+      for (final i in Idioma.values) {
+        I18n.atual.value = i;
+        final onde = '${i.name} $tela';
+        await abrirInicio(t, tela);
+        expect(t.takeException(), isNull, reason: onde);
+        for (final aba in ['aba_missoes', 'aba_album']) {
+          await t.tap(find.byKey(Key(aba)));
+          await t.pump(const Duration(seconds: 1));
+          await t.drag(find.byType(ListView), const Offset(0, -3000));
+          await t.pump(const Duration(seconds: 1));
+          expect(t.takeException(), isNull, reason: '$onde $aba');
+        }
+      }
+    }
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('no celular comum os 9 jogos cabem sem rolar', (t) async {
+    await abrirInicio(t, const Size(393, 852));
+    final barra = t.getTopLeft(find.byKey(const Key('aba_jogos'))).dy;
+    for (final j in jogos) {
+      expect(t.getBottomLeft(find.byKey(Key('jogo_${j.id}'))).dy, lessThan(barra), reason: j.id);
+      final nome = find.text(j.nome); // o nome não encolhe para caber
+      expect(t.getRect(nome).height, closeTo(t.getSize(nome).height, .5), reason: j.id);
+    }
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('voltar sai do álbum para os jogos; figurinha vazia explica', (t) async {
+    await abrirInicio(t, const Size(375, 667));
+    await t.tap(find.byKey(const Key('aba_album')));
+    await t.pump();
+    await t.tap(find.byKey(const Key('fig_memoria_0')));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Termine o jogo da memória 1x (0/1)'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pump();
+    expect(find.byType(TelaAlbum), findsNothing);
+    expect(find.byKey(const Key('jogo_memoria')), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('novidades aparecem uma vez no início, em todos os idiomas', (t) async {
+    for (final i in Idioma.values) {
+      SharedPreferences.setMockInitialValues({
+        'idioma': i.name,
+        'estrelas': 600,
+        'pula_recorde': 999,
+        for (var n = 1; n <= 20; n++) 'jardim_$n': 3,
+        for (var n = 1; n <= 15; n++) 'corrida_$n': 3,
+      });
+      await Store.init();
+      for (final m in Recompensas.missoes()) {
+        Recompensas.registrar(m.def.evento, m.def.meta);
+      }
+      await abrirInicio(t, const Size(320, 568));
+      expect(t.takeException(), isNull, reason: i.name);
+      expect(find.text(tr('subiu_nivel')), findsOneWidget);
+      await t.tap(find.byKey(const Key('oba')));
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      expect(find.byKey(const Key('oba')), findsNothing);
+    }
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 2));
   });

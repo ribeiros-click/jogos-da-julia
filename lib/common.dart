@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'i18n.dart';
+import 'recompensas/recompensas.dart';
+import 'recompensas/telas.dart';
 
 final rng = Random();
 int rand(int a, int b) => a + rng.nextInt(b - a + 1);
@@ -46,13 +48,16 @@ TextStyle fonte(double size, {FontWeight w = FontWeight.w600, Color color = Core
 class Store {
   static late SharedPreferences prefs;
   static final estrelas = ValueNotifier<int>(0);
+  static int vida = 0; // estrelas ganhas desde sempre (definem o nível)
   static bool som = true;
 
   static Future<void> init() async {
     prefs = await SharedPreferences.getInstance();
     estrelas.value = prefs.getInt('estrelas') ?? 0;
+    vida = prefs.getInt('estrelas_vida') ?? estrelas.value;
     som = prefs.getBool('som') ?? true;
     I18n.iniciar(prefs.getString('idioma'));
+    Recompensas.iniciar();
   }
 
   static void setIdioma(Idioma i) {
@@ -63,7 +68,9 @@ class Store {
   static void addEstrelas(int n) {
     if (n <= 0) return;
     estrelas.value += n;
+    vida += n;
     prefs.setInt('estrelas', estrelas.value);
+    prefs.setInt('estrelas_vida', vida);
   }
 
   static void setSom(bool v) {
@@ -411,6 +418,7 @@ Future<bool> mostrarResultado(
       ),
     ]),
   );
+  if (context.mounted) await mostrarNovidades(context);
   return r ?? false;
 }
 

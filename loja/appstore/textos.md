@@ -40,7 +40,7 @@ JOGO DA VELHA
 Jogue com outra pessoa no mesmo aparelho ou contra o computador, em três níveis.
 
 CONTADOR DE PONTOS
-Para as brincadeiras fora da tela: marque os pontos de dois jogadores com os botões de mais e menos.
+Para as brincadeiras fora da tela: marque os pontos de dois jogadores com os botões de mais e menos. Dê um nome a cada jogo, como "No restaurante", e continue depois de onde parou.
 
 POR QUE OS PAIS GOSTAM
 • Sem anúncios e sem compras dentro do app

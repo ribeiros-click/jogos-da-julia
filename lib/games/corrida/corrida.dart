@@ -4,6 +4,7 @@ import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common.dart';
+import '../../recompensas/recompensas.dart';
 import '../../i18n.dart';
 import 'fases.dart';
 import 'jogo_corrida.dart';
@@ -59,6 +60,7 @@ class _CorridaDasFrutasState extends State<CorridaDasFrutas> {
     final est = f.estrelas(entregues);
     final antes = SaveCorrida.estrelas(f.numero);
     if (est > antes) await Store.prefs.setInt('corrida_${f.numero}', est);
+    if (est > 0) Recompensas.registrar('corrida_fase');
     final moedas = entregues + est * 5;
     SaveCorrida.moedas = SaveCorrida.moedas + moedas;
     final temProxima = f.numero < fasesCorrida.length;
