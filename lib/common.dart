@@ -243,7 +243,10 @@ class TelaJogo extends StatelessWidget {
                   Expanded(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(titulo, style: fonte(24)),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Text(titulo, style: fonte(24)),
+                      ),
                     ),
                   ),
                   const SeloEstrelas(tamanho: 17),

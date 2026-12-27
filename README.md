@@ -52,6 +52,8 @@ roda direto no navegador.
 | ⭕ | **Jogo da Velha** | Para dois jogadores no mesmo celular ou contra o computador, em três níveis. |
 | 🔴 | **Quatro em Linha** | Solte as fichas e junte quatro. Para dois ou contra o computador, em três níveis. |
 | 🎹 | **Pianinho Mágico** | Ouça a melodia e repita, toque músicas conhecidas seguindo as teclas que brilham ou invente a sua. |
+| 🐱 | **Labirinto do Gatinho** | Arraste o gatinho até a mamãe. São 24 fases no quintal, nos telhados e na floresta, com peixinhos, chaves e botões que abrem portões. |
+| 🍕 | **Pizzaria da Julia** | Os bichinhos pedem pizzas em frações: metade queijo, um quarto tomate... Monte, sirva e dê o troco em moedas, em três níveis. |
 
 E para as brincadeiras fora do celular, o 🏆 **Contador de Pontos** marca o placar da família e guarda cada jogo com um nome, como "No restaurante".
 

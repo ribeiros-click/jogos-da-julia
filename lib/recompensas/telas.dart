@@ -11,11 +11,13 @@ const _iconesJogo = {
   'tabuada': '🍉',
   'caca': '🔍',
   'forca': '🌷',
+  'pizza': '🍕',
   'pintura': '🎨',
   'piano': '🎹',
   'pula': '⭐',
   'corrida': '🍅',
   'jardim': '🌻',
+  'lab': '🐱',
 };
 
 String nomeDoNivel(int n) => tr('nivel_${n.clamp(1, nomesDeNivel)}');

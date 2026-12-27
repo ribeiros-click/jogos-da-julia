@@ -4,10 +4,10 @@
 Jogos da Julia
 
 ## Descrição curta (máx. 80 caracteres)
-11 jogos fofos para crianças: memória, tabuada, forca, pianinho e mais!
+13 jogos fofos para crianças: memória, tabuada, labirinto, pizzaria e mais!
 
 ## Descrição completa
-Jogos da Julia é uma coleção de 11 jogos coloridos e divertidos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e funciona sem internet. Disponível em português, inglês, espanhol, italiano e chinês.
+Jogos da Julia é uma coleção de 13 jogos coloridos e divertidos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e funciona sem internet. Disponível em português, inglês, espanhol, italiano e chinês.
 
 🃏 MEMÓRIA MÁGICA
 Vire as cartas e encontre os pares de bichinhos. Três níveis: fácil, médio e difícil.
@@ -42,11 +42,17 @@ Solte as fichas e junte quatro na horizontal, na vertical ou na diagonal. Para d
 🎹 PIANINHO MÁGICO
 Ouça a melodia e repita, toque músicas conhecidas seguindo as teclas que brilham ou invente a sua.
 
+🐱 LABIRINTO DO GATINHO
+Arraste o gatinho até a mamãe. São 24 fases no quintal, nos telhados e na floresta, com peixinhos, chaves e botões que abrem portões.
+
+🍕 PIZZARIA DA JULIA
+Os bichinhos pedem pizzas em frações: metade queijo, um quarto tomate... Monte, sirva e dê o troco em moedas, em três níveis.
+
 🏆 CONTADOR DE PONTOS
 Para as brincadeiras fora da tela: marque os pontos de dois jogadores com os botões de mais e menos. Dê um nome a cada jogo, como "No restaurante", e continue depois de onde parou.
 
 🎯 MISSÕES, NÍVEIS E ÁLBUM
-Três missões novas por dia, níveis para subir e 39 figurinhas para colecionar, tudo ganho só brincando.
+Três missões novas por dia, níveis para subir e 45 figurinhas para colecionar, tudo ganho só brincando.
 
 ✨ POR QUE OS PAIS GOSTAM
 • Sem anúncios e sem compras dentro do app

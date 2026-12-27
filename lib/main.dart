@@ -12,9 +12,11 @@ import 'games/caca_palavras.dart';
 import 'games/corrida/corrida.dart';
 import 'games/forca.dart';
 import 'games/jardim/jardim.dart';
+import 'games/labirinto/labirinto.dart';
 import 'games/memoria.dart';
 import 'games/pintura.dart';
 import 'games/piano/piano.dart';
+import 'games/pizzaria/pizzaria.dart';
 import 'games/placar.dart';
 import 'games/pula_estrela.dart';
 import 'games/quatro/quatro.dart';
@@ -76,12 +78,14 @@ final jogos = [
   Jogo(Grupo.aprender, 'caca', '🔍', const [Color(0xFF7FE3C4), Color(0xFF2EC4A0), Color(0xFF1F9A7C)], () => const CacaPalavras()),
   Jogo(Grupo.aprender, 'forca', '🌷', const [Color(0xFFFFA8CF), Color(0xFFFF7EB6), Color(0xFFE0548F)], () => const Forca()),
   Jogo(Grupo.criar, 'pintura', '🎨', const [Color(0xFFFFE08A), Color(0xFFFFC93C), Color(0xFFD9A514)], () => const Pintura()),
+  Jogo(Grupo.aventura, 'lab', '🐱', const [Color(0xFF8FE0E8), Color(0xFF2F9AA8), Color(0xFF1F7683)], () => const LabirintoDoGatinho(), novo: true),
   Jogo(Grupo.aventura, 'pula', '⭐', const [Color(0xFF8FD3FF), Color(0xFF48A9F0), Color(0xFF2B82C9)], () => const PulaEstrela()),
   Jogo(Grupo.aventura, 'jardim', '🌻', const [Color(0xFFB8F2A0), Color(0xFF6BCB77), Color(0xFF3E9E4F)], () => const JardimEncantado()),
   Jogo(Grupo.aventura, 'corrida', '🍅', const [Color(0xFFFFD08A), Color(0xFFFF9F43), Color(0xFFD9782A)], () => const CorridaDasFrutas()),
   Jogo(Grupo.pensar, 'velha', '⭕', const [Color(0xFFD9A8FF), Color(0xFFB36BE8), Color(0xFF8A46BD)], () => const JogoDaVelha()),
-  Jogo(Grupo.pensar, 'quatro', '🔴', const [Color(0xFFFFA3A3), Color(0xFFF0626E), Color(0xFFC23F4C)], () => const QuatroEmLinha(), novo: true),
-  Jogo(Grupo.criar, 'piano', '🎹', const [Color(0xFFA5B4FF), Color(0xFF5B6FE0), Color(0xFF4252B5)], () => const Pianinho(), novo: true),
+  Jogo(Grupo.pensar, 'quatro', '🔴', const [Color(0xFFFFA3A3), Color(0xFFF0626E), Color(0xFFC23F4C)], () => const QuatroEmLinha()),
+  Jogo(Grupo.criar, 'piano', '🎹', const [Color(0xFFA5B4FF), Color(0xFF5B6FE0), Color(0xFF4252B5)], () => const Pianinho()),
+  Jogo(Grupo.aprender, 'pizza', '🍕', const [Color(0xFFFFB08F), Color(0xFFD9592B), Color(0xFFAB3F18)], () => const PizzariaDaJulia(), novo: true),
 ];
 
 class Inicio extends StatefulWidget {
@@ -192,7 +196,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
         final grupos = [for (final g in Grupo.values) (g, jogos.where((j) => j.grupo == g).toList())];
         final linhas = grupos.fold(0, (t, g) => t + (g.$2.length / _colunas(g.$2.length)).ceil());
         // o que sobra da tela é dividido entre as linhas de cartões
-        final altura = ((box.maxHeight - 200 - grupos.length * 30) / linhas - 12).clamp(84.0, 128.0);
+        final altura = ((box.maxHeight - 200 - grupos.length * 30) / linhas - 12).clamp(70.0, 128.0);
         var i = 0;
         return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), children: [
           Row(children: [
@@ -253,7 +257,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
                 child: Row(children: [
                   for (var c = k; c < k + _colunas(lista.length); c++) ...[
                     if (c > k) const SizedBox(width: 10),
-                    Expanded(child: c < lista.length ? _cartao(lista[c], i++, altura, _colunas(lista.length)) : const SizedBox()),
+                    Expanded(child: c < lista.length ? _cartao(lista[c], i++, _colunas(lista.length) == 3 ? max(88, altura) : altura, _colunas(lista.length)) : const SizedBox()),
                   ],
                 ]),
               ),

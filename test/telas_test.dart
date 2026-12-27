@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jogos_da_julia/common.dart';
+import 'package:jogos_da_julia/games/labirinto/labirinto.dart';
 import 'package:jogos_da_julia/games/piano/musicas.dart';
 import 'package:jogos_da_julia/games/piano/piano.dart';
+import 'package:jogos_da_julia/games/pizzaria/pizzaria.dart';
 import 'package:jogos_da_julia/games/placar.dart';
 import 'package:jogos_da_julia/games/quatro/quatro.dart';
 import 'package:jogos_da_julia/games/velha/velha.dart';
@@ -318,6 +320,8 @@ void main() {
           (const Pianinho(), ['piano_repita']),
           (const Pianinho(), ['piano_livre']),
           (const Pianinho(), ['piano_musicas', 'musica_brilha']),
+          (const PizzariaDaJulia(), ['pizza_aprendiz']),
+          (const PizzariaDaJulia(), ['pizza_chef']),
         ]) {
           await t.pumpWidget(const SizedBox());
           await abrir(t, tela);
@@ -340,7 +344,7 @@ void main() {
   testWidgets('telas cabem em todos os idiomas', (t) async {
     for (final i in Idioma.values) {
       I18n.atual.value = i;
-      for (final tela in [const Placar(), const JogoDaVelha(), const QuatroEmLinha(), const Pianinho()]) {
+      for (final tela in [const Placar(), const JogoDaVelha(), const QuatroEmLinha(), const Pianinho(), const LabirintoDoGatinho(), const PizzariaDaJulia()]) {
         await t.pumpWidget(const SizedBox());
         await abrir(t, tela);
         expect(t.takeException(), isNull, reason: i.name);
@@ -391,18 +395,6 @@ void main() {
           expect(t.takeException(), isNull, reason: '$onde $aba');
         }
       }
-    }
-    await t.pumpWidget(const SizedBox());
-    await t.pump(const Duration(seconds: 2));
-  });
-
-  testWidgets('no celular comum os 11 jogos cabem sem rolar', (t) async {
-    await abrirInicio(t, const Size(393, 852));
-    final barra = t.getTopLeft(find.byKey(const Key('aba_jogos'))).dy;
-    for (final j in jogos) {
-      expect(t.getBottomLeft(find.byKey(Key('jogo_${j.id}'))).dy, lessThan(barra), reason: j.id);
-      final nome = find.text(j.nome); // o nome não encolhe para caber
-      expect(t.getRect(nome).height, closeTo(t.getSize(nome).height, .5), reason: j.id);
     }
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 2));

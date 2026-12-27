@@ -4,6 +4,7 @@ import 'dart:math';
 import '../common.dart';
 import '../games/corrida/fases.dart' show totalFases;
 import '../games/jardim/fases.dart' show fases;
+import '../games/labirinto/fases.dart' show mapasLabirinto;
 
 /// Estrelas ganhas na vida para chegar ao nível [n].
 int estrelasDoNivel(int n) => 5 * (n * n - 1);
@@ -27,11 +28,13 @@ const metasFigurinha = <String, List<int>>{
   'tabuada': [10, 50, 150],
   'caca': [6, 30, 90],
   'forca': [3, 10, 30],
+  'pizza': [6, 30, 90],
   'pintura': [1, 2, 4],
   'piano': [1, 4, 12],
   'pula': [60, 200, 400],
   'corrida': [1, 7, totalFases],
   'jardim': [1, 10, 20],
+  'lab': [1, 8, 24],
 };
 
 /// Figurinhas especiais: ícone e meta.
@@ -41,7 +44,7 @@ const especiais = <String, (String, int)>{
   'nivel10': ('👑', 10),
   'dia': ('🎯', 1),
   'missoes': ('🏅', 20),
-  'todos': ('🎪', 11),
+  'todos': ('🎪', 13),
 };
 
 final todasFigurinhas = [
@@ -64,11 +67,13 @@ const defsMissao = [
   DefMissao('tabuada', 'tabuada_conta', 10),
   DefMissao('caca', 'caca_palavra', 6),
   DefMissao('forca', 'forca_palavra', 2),
+  DefMissao('pizza', 'pizza_cliente', 4),
   DefMissao('pintura', 'pintura_desenho', 1),
   DefMissao('piano', 'piano_melodia', 4),
   DefMissao('pula', 'pula_coracao', 10),
   DefMissao('corrida', 'corrida_fase', 1),
   DefMissao('jardim', 'jardim_fase', 1),
+  DefMissao('lab', 'lab_fase', 1),
 ];
 
 class Missao {
@@ -200,10 +205,12 @@ class Recompensas {
       'tabuada' => _cont('tabuada_conta'),
       'caca' => _cont('caca_palavra'),
       'forca' => _cont('forca_palavra'),
+      'pizza' => _cont('pizza_cliente'),
       'pintura' => p.getKeys().where((k) => k.startsWith('pint_done_') && p.get(k) == true).length,
       'pula' => p.getInt('pula_recorde') ?? 0,
       'corrida' => comEstrela('corrida', totalFases),
       'jardim' => comEstrela('jardim', fases.length),
+      'lab' => comEstrela('lab', mapasLabirinto.length),
       _ => 0,
     };
   }
