@@ -32,7 +32,7 @@ void main() {
     }
   }
 
-  testWidgets('no celular comum os 13 jogos cabem sem rolar', (t) async {
+  testWidgets('no celular comum os 14 jogos cabem sem rolar', (t) async {
     await abrirInicio(t, const Size(393, 852));
     final barra = t.getTopLeft(find.byKey(const Key('aba_jogos'))).dy;
     for (final j in jogos) {

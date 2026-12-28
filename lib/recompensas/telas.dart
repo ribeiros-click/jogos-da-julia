@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../common.dart';
 import '../i18n.dart';
+import '../quartinho/desenhos.dart' show ItemPainter;
+import '../quartinho/itens.dart' show Item;
 import 'recompensas.dart';
 
 const _iconesJogo = {
@@ -14,6 +16,7 @@ const _iconesJogo = {
   'pizza': '🍕',
   'pintura': '🎨',
   'piano': '🎹',
+  'moda': '👗',
   'pula': '⭐',
   'corrida': '🍅',
   'jardim': '🌻',
@@ -290,6 +293,18 @@ Widget _conteudo(Novidades n) => Column(mainAxisSize: MainAxisSize.min, children
         _EstrelaNivel(n.nivel!, 130),
         const _Andamento(lado: CrossAxisAlignment.center),
         const SizedBox(height: 14),
+        if (Item.values.where((i) => i.nivel > n.antes && i.nivel <= n.nivel!).toList() case final itens when itens.isNotEmpty) ...[
+          Text(tr('quarto_novidade'), textAlign: TextAlign.center, style: fonte(18, color: Cores.pinkDark)),
+          const SizedBox(height: 8),
+          Wrap(spacing: 10, runSpacing: 8, alignment: WrapAlignment.center, children: [
+            for (final i in itens.reversed.take(8))
+              Semantics(
+                label: tr(i.chave),
+                child: SizedBox(width: 50, height: 50, child: CustomPaint(painter: ItemPainter(i))),
+              ),
+          ]),
+          const SizedBox(height: 14),
+        ],
       ],
       for (final m in n.missoes)
         Padding(

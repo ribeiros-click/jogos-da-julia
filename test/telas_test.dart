@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jogos_da_julia/common.dart';
+import 'package:jogos_da_julia/games/atelie/atelie.dart';
 import 'package:jogos_da_julia/games/labirinto/labirinto.dart';
 import 'package:jogos_da_julia/games/piano/musicas.dart';
 import 'package:jogos_da_julia/games/piano/piano.dart';
@@ -322,6 +323,9 @@ void main() {
           (const Pianinho(), ['piano_musicas', 'musica_brilha']),
           (const PizzariaDaJulia(), ['pizza_aprendiz']),
           (const PizzariaDaJulia(), ['pizza_chef']),
+          (const AtelieDeModa(), ['moda_livre']),
+          (const AtelieDeModa(), ['moda_desafios', 'moda_d_chuva']),
+          (const AtelieDeModa(), ['moda_looks']),
         ]) {
           await t.pumpWidget(const SizedBox());
           await abrir(t, tela);
@@ -344,7 +348,7 @@ void main() {
   testWidgets('telas cabem em todos os idiomas', (t) async {
     for (final i in Idioma.values) {
       I18n.atual.value = i;
-      for (final tela in [const Placar(), const JogoDaVelha(), const QuatroEmLinha(), const Pianinho(), const LabirintoDoGatinho(), const PizzariaDaJulia()]) {
+      for (final tela in [const Placar(), const JogoDaVelha(), const QuatroEmLinha(), const Pianinho(), const LabirintoDoGatinho(), const PizzariaDaJulia(), const AtelieDeModa()]) {
         await t.pumpWidget(const SizedBox());
         await abrir(t, tela);
         expect(t.takeException(), isNull, reason: i.name);
@@ -387,6 +391,11 @@ void main() {
         final onde = '${i.name} $tela';
         await abrirInicio(t, tela);
         expect(t.takeException(), isNull, reason: onde);
+        await t.tap(find.byKey(const Key('aba_quarto')));
+        await t.pump(const Duration(seconds: 1));
+        await t.tap(find.byKey(const Key('quarto_palco')));
+        await t.pump(const Duration(seconds: 1));
+        expect(t.takeException(), isNull, reason: '$onde quarto');
         for (final aba in ['aba_missoes', 'aba_album']) {
           await t.tap(find.byKey(Key(aba)));
           await t.pump(const Duration(seconds: 1));

@@ -73,6 +73,15 @@ class Store {
     prefs.setInt('estrelas_vida', vida);
   }
 
+  /// Gasta estrelas no quartinho. O nível conta as ganhas na vida e não cai.
+  static bool gastar(int n) {
+    if (n < 0 || estrelas.value < n) return false;
+    estrelas.value -= n;
+    prefs.setInt('estrelas_vida', vida);
+    prefs.setInt('estrelas', estrelas.value);
+    return true;
+  }
+
   static void setSom(bool v) {
     som = v;
     prefs.setBool('som', v);
@@ -494,7 +503,9 @@ class _ConfetePainter extends CustomPainter {
   bool shouldRepaint(_ConfetePainter o) => true;
 }
 
-void avisar(BuildContext context, String msg) {
+/// Com [noAlto], o aviso fica no meio da tela, sem cobrir os botões de baixo
+/// nem os dos lados.
+void avisar(BuildContext context, String msg, {bool noAlto = false}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
@@ -502,7 +513,9 @@ void avisar(BuildContext context, String msg) {
       backgroundColor: Cores.ink,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(99)),
-      margin: const EdgeInsets.fromLTRB(30, 0, 30, 30),
+      margin: noAlto
+          ? EdgeInsets.fromLTRB(72, 0, 72, MediaQuery.sizeOf(context).height * .5)
+          : const EdgeInsets.fromLTRB(30, 0, 30, 30),
       duration: const Duration(seconds: 2),
     ));
 }

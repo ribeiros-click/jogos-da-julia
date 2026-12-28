@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import '../common.dart';
+import '../games/atelie/pecas.dart' show Atelie;
 import '../games/corrida/fases.dart' show totalFases;
 import '../games/jardim/fases.dart' show fases;
 import '../games/labirinto/fases.dart' show mapasLabirinto;
@@ -31,6 +32,7 @@ const metasFigurinha = <String, List<int>>{
   'pizza': [6, 30, 90],
   'pintura': [1, 2, 4],
   'piano': [1, 4, 12],
+  'moda': [1, 5, 10],
   'pula': [60, 200, 400],
   'corrida': [1, 7, totalFases],
   'jardim': [1, 10, 20],
@@ -44,7 +46,7 @@ const especiais = <String, (String, int)>{
   'nivel10': ('👑', 10),
   'dia': ('🎯', 1),
   'missoes': ('🏅', 20),
-  'todos': ('🎪', 13),
+  'todos': ('🎪', 14),
 };
 
 final todasFigurinhas = [
@@ -70,6 +72,7 @@ const defsMissao = [
   DefMissao('pizza', 'pizza_cliente', 4),
   DefMissao('pintura', 'pintura_desenho', 1),
   DefMissao('piano', 'piano_melodia', 4),
+  DefMissao('moda', 'moda_look', 1),
   DefMissao('pula', 'pula_coracao', 10),
   DefMissao('corrida', 'corrida_fase', 1),
   DefMissao('jardim', 'jardim_fase', 1),
@@ -86,6 +89,7 @@ class Missao {
 /// O que ela ganhou desde a última vez que contamos.
 class Novidades {
   int? nivel; // nível novo, se subiu
+  int antes = 0; // nível de antes
   final missoes = <DefMissao>[];
   bool bonus = false;
   final figurinhas = <String>[];
@@ -207,6 +211,7 @@ class Recompensas {
       'forca' => _cont('forca_palavra'),
       'pizza' => _cont('pizza_cliente'),
       'pintura' => p.getKeys().where((k) => k.startsWith('pint_done_') && p.get(k) == true).length,
+      'moda' => Atelie.feitos,
       'pula' => p.getInt('pula_recorde') ?? 0,
       'corrida' => comEstrela('corrida', totalFases),
       'jardim' => comEstrela('jardim', fases.length),
@@ -247,6 +252,7 @@ class Recompensas {
     final visto = Store.prefs.getInt('nivel_visto') ?? 1;
     if (nivel > visto) {
       _novas.nivel = nivel;
+      _novas.antes = visto;
       Store.prefs.setInt('nivel_visto', nivel);
     }
     if (_novas.vazia) return null;

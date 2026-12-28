@@ -8,6 +8,7 @@ import 'common.dart';
 import 'configuracoes.dart';
 import 'estatisticas.dart';
 import 'i18n.dart';
+import 'games/atelie/atelie.dart';
 import 'games/caca_palavras.dart';
 import 'games/corrida/corrida.dart';
 import 'games/forca.dart';
@@ -22,6 +23,7 @@ import 'games/pula_estrela.dart';
 import 'games/quatro/quatro.dart';
 import 'games/tabuada.dart';
 import 'games/velha/velha.dart';
+import 'quartinho/quartinho.dart';
 import 'recompensas/recompensas.dart';
 import 'recompensas/telas.dart';
 import 'sobre.dart';
@@ -78,14 +80,15 @@ final jogos = [
   Jogo(Grupo.aprender, 'caca', '🔍', const [Color(0xFF7FE3C4), Color(0xFF2EC4A0), Color(0xFF1F9A7C)], () => const CacaPalavras()),
   Jogo(Grupo.aprender, 'forca', '🌷', const [Color(0xFFFFA8CF), Color(0xFFFF7EB6), Color(0xFFE0548F)], () => const Forca()),
   Jogo(Grupo.criar, 'pintura', '🎨', const [Color(0xFFFFE08A), Color(0xFFFFC93C), Color(0xFFD9A514)], () => const Pintura()),
-  Jogo(Grupo.aventura, 'lab', '🐱', const [Color(0xFF8FE0E8), Color(0xFF2F9AA8), Color(0xFF1F7683)], () => const LabirintoDoGatinho(), novo: true),
+  Jogo(Grupo.aventura, 'lab', '🐱', const [Color(0xFF8FE0E8), Color(0xFF2F9AA8), Color(0xFF1F7683)], () => const LabirintoDoGatinho()),
   Jogo(Grupo.aventura, 'pula', '⭐', const [Color(0xFF8FD3FF), Color(0xFF48A9F0), Color(0xFF2B82C9)], () => const PulaEstrela()),
   Jogo(Grupo.aventura, 'jardim', '🌻', const [Color(0xFFB8F2A0), Color(0xFF6BCB77), Color(0xFF3E9E4F)], () => const JardimEncantado()),
   Jogo(Grupo.aventura, 'corrida', '🍅', const [Color(0xFFFFD08A), Color(0xFFFF9F43), Color(0xFFD9782A)], () => const CorridaDasFrutas()),
   Jogo(Grupo.pensar, 'velha', '⭕', const [Color(0xFFD9A8FF), Color(0xFFB36BE8), Color(0xFF8A46BD)], () => const JogoDaVelha()),
   Jogo(Grupo.pensar, 'quatro', '🔴', const [Color(0xFFFFA3A3), Color(0xFFF0626E), Color(0xFFC23F4C)], () => const QuatroEmLinha()),
   Jogo(Grupo.criar, 'piano', '🎹', const [Color(0xFFA5B4FF), Color(0xFF5B6FE0), Color(0xFF4252B5)], () => const Pianinho()),
-  Jogo(Grupo.aprender, 'pizza', '🍕', const [Color(0xFFFFB08F), Color(0xFFD9592B), Color(0xFFAB3F18)], () => const PizzariaDaJulia(), novo: true),
+  Jogo(Grupo.aprender, 'pizza', '🍕', const [Color(0xFFFFB08F), Color(0xFFD9592B), Color(0xFFAB3F18)], () => const PizzariaDaJulia()),
+  Jogo(Grupo.criar, 'moda', '👗', const [Color(0xFFF3A6DD), Color(0xFFD24FB0), Color(0xFFA2378A)], () => const AtelieDeModa(), novo: true),
 ];
 
 class Inicio extends StatefulWidget {
@@ -140,7 +143,8 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
                     child: switch (_aba) {
                       0 => _jogos(),
                       1 => const TelaMissoes(),
-                      _ => const TelaAlbum(),
+                      2 => const TelaAlbum(),
+                      _ => const TelaQuarto(),
                     },
                   ),
                   _barraDeBaixo(),
@@ -156,7 +160,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
         child: SafeArea(
           top: false,
           child: Row(children: [
-            for (final (i, (icone, chave)) in const [('🎮', 'aba_jogos'), ('🎯', 'aba_missoes'), ('📒', 'aba_album')].indexed)
+            for (final (i, (icone, chave)) in const [('🎮', 'aba_jogos'), ('🎯', 'aba_missoes'), ('📒', 'aba_album'), ('🛏️', 'aba_quarto')].indexed)
               Expanded(
                 child: Semantics(
                   button: true,
@@ -166,6 +170,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
                       Sfx.tap();
+                      if (i == 3 && _aba != 3) Estatisticas.jogoAberto('quarto');
                       setState(() => _aba = i);
                     },
                     child: Padding(
@@ -196,7 +201,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
         final grupos = [for (final g in Grupo.values) (g, jogos.where((j) => j.grupo == g).toList())];
         final linhas = grupos.fold(0, (t, g) => t + (g.$2.length / _colunas(g.$2.length)).ceil());
         // o que sobra da tela é dividido entre as linhas de cartões
-        final altura = ((box.maxHeight - 200 - grupos.length * 30) / linhas - 12).clamp(70.0, 128.0);
+        final altura = ((box.maxHeight - 200 - grupos.length * 30) / linhas - 12).clamp(66.0, 128.0);
         var i = 0;
         return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), children: [
           Row(children: [
@@ -334,7 +339,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
         offset: Offset(0, sin(_anim.value * 2 * pi + i) * 3),
         child: Transform.rotate(angle: sin(_anim.value * 2 * pi + i) * .06, child: c),
       ),
-      child: Text(j.icone, style: TextStyle(fontSize: colunas == 3 ? 29 : 40, height: 1.15)),
+      child: Text(j.icone, style: TextStyle(fontSize: colunas == 3 || MediaQuery.sizeOf(context).width < 360 ? 29 : 40, height: 1.15)),
     );
     final nome = LayoutBuilder(
       builder: (_, b) => FittedBox(
@@ -343,7 +348,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
           constraints: BoxConstraints(maxWidth: b.maxWidth),
           child: Text(j.nome,
               textAlign: TextAlign.center,
-              style: fonte(colunas == 3 ? 15 : 19, color: Colors.white).copyWith(height: 1.1, shadows: [
+              style: fonte(colunas == 3 || b.maxWidth < 100 ? 15 : 19, color: Colors.white).copyWith(height: 1.1, shadows: [
                 Shadow(color: Colors.black.withValues(alpha: .25), offset: const Offset(0, 1.5)),
               ])),
         ),

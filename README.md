@@ -54,6 +54,9 @@ roda direto no navegador.
 | 🎹 | **Pianinho Mágico** | Ouça a melodia e repita, toque músicas conhecidas seguindo as teclas que brilham ou invente a sua. |
 | 🐱 | **Labirinto do Gatinho** | Arraste o gatinho até a mamãe. São 24 fases no quintal, nos telhados e na floresta, com peixinhos, chaves e botões que abrem portões. |
 | 🍕 | **Pizzaria da Julia** | Os bichinhos pedem pizzas em frações: metade queijo, um quarto tomate... Monte, sirva e dê o troco em moedas, em três níveis. |
+| 👗 | **Ateliê de Moda** | Vista a Luna, a Maya e a Sofi com 43 roupas e acessórios, 12 cores e 5 estampas. Cumpra 10 desafios, como o dia de chuva e a festa, e guarde seus looks preferidos. |
+
+As estrelas ganhas em todos os jogos decoram o 🛏️ **Quartinho**. Troque as estrelas dos jogos por móveis, enfeites e bichinhos, e arraste tudo para arrumar do seu jeito. São 37 itens, e gastar estrelas não faz o nível cair.
 
 E para as brincadeiras fora do celular, o 🏆 **Contador de Pontos** marca o placar da família e guarda cada jogo com um nome, como "No restaurante".
 
@@ -73,7 +76,7 @@ E para as brincadeiras fora do celular, o 🏆 **Contador de Pontos** marca o pl
   (sem identificador e sem IP), e dá para desligar nas Configurações.
   Detalhes na [política de privacidade](https://juju.ribeiros.click/privacidade.html).
 - **5 idiomas:** português, inglês, espanhol, italiano e chinês.
-- **Estrelas, níveis, missões do dia e álbum de figurinhas,** para incentivar sem pressionar.
+- **Estrelas, níveis, missões do dia, álbum de figurinhas e quartinho,** para incentivar sem pressionar.
 - **Só adultos saem do app.** O único link, da política de privacidade, pede uma continha antes de abrir.
 
 ## Onde jogar
