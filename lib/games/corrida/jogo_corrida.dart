@@ -95,6 +95,12 @@ class CorridaGame extends FlameGame {
   }
 
   // ---------- regras ----------
+  bool _avisou = false;
+
+  /// Frutas que valem se ela sair entre a chegada e o [onFim]; senão, null.
+  int? get totalSemAviso =>
+      estado == Estado.correndo || _avisou ? null : entregues + cesta + tiros.fold<int>(0, (s, t) => t.alvo == null ? s + t.valor : s);
+
   @override
   void update(double dt) {
     super.update(dt);
@@ -136,6 +142,7 @@ class CorridaGame extends FlameGame {
         espera -= dt;
         if (espera <= 0 && espera > -1) {
           espera = -9;
+          _avisou = true;
           onFim(entregues);
         }
     }

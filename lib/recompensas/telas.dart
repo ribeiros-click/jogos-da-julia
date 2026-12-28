@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../common.dart';
 import '../i18n.dart';
+import '../voz.dart';
 import '../quartinho/desenhos.dart' show ItemPainter;
 import '../quartinho/itens.dart' show Item;
 import 'recompensas.dart';
@@ -109,7 +110,8 @@ class _Andamento extends StatelessWidget {
 
 class _Topo extends StatelessWidget {
   final String titulo;
-  const _Topo(this.titulo);
+  final String? fala;
+  const _Topo(this.titulo, {this.fala});
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 14),
@@ -122,6 +124,7 @@ class _Topo extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
+          if (fala case final f?) ...[BotaoVoz(f), const SizedBox(width: 8)],
           const SeloEstrelas(tamanho: 17),
         ]),
       );
@@ -134,7 +137,11 @@ class TelaMissoes extends StatelessWidget {
     final ms = Recompensas.missoes();
     final prontas = ms.every((m) => m.pronta);
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-      _Topo('🎯 ${tr('missoes_hoje')}'),
+      _Topo('🎯 ${tr('missoes_hoje')}',
+          fala: [
+            if (!prontas) for (final m in ms) if (!m.pronta) tr('missao_${m.def.id}', {'n': m.def.meta}),
+            prontas ? tr('missoes_fim') : tr('missoes_bonus', {'n': Recompensas.premioDia}),
+          ].join('. ')),
       _Caixa(
         child: Row(children: [
           _EstrelaNivel(Recompensas.nivel, 76),

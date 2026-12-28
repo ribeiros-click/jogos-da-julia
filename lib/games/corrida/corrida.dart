@@ -49,28 +49,38 @@ class _CorridaDasFrutasState extends State<CorridaDasFrutas> {
     });
   }
 
-  void sair() => setState(() {
-        fase = null;
-        jogo = null;
-      });
+  void sair() {
+    // Já cruzou a chegada: a fase está ganha, mesmo que ela não espere o bichinho comer.
+    final total = jogo?.totalSemAviso;
+    if (total != null) _guardar(jogo!.fase, total);
+    setState(() {
+      fase = null;
+      jogo = null;
+    });
+  }
 
-  Future<void> _fim(int entregues) async {
-    final f = fase!;
-    if (!mounted) return;
-    final est = f.estrelas(entregues);
-    final antes = SaveCorrida.estrelas(f.numero);
-    if (est > antes) await Store.prefs.setInt('corrida_${f.numero}', est);
+  /// Guarda estrelas e moedas da fase. Devolve as duas.
+  (int, int) _guardar(FaseCorrida f, int entregues) {
+    final est = f.estrelas(entregues), antes = SaveCorrida.estrelas(f.numero);
+    if (est > antes) Store.prefs.setInt('corrida_${f.numero}', est);
     if (est > 0) Recompensas.registrar('corrida_fase');
+    Store.addEstrelas(max(0, est - antes));
     final moedas = entregues + est * 5;
     SaveCorrida.moedas = SaveCorrida.moedas + moedas;
-    final temProxima = f.numero < fasesCorrida.length;
+    return (est, moedas);
+  }
+
+  Future<void> _fim(int entregues) async {
     if (!mounted) return;
+    final f = fase!;
+    final (est, moedas) = _guardar(f, entregues);
+    final temProxima = f.numero < fasesCorrida.length;
     final continuar = await mostrarResultado(
       context,
       titulo: tr('bocao_comeu', {'n': entregues}),
       msg: tr('ganhou_moedas', {'n': moedas}),
       estrelas: est,
-      ganhar: max(0, est - antes),
+      ganhar: 0,
       textoDeNovo: temProxima ? tr('proxima_fase') : tr('jogar_de_novo'),
     );
     if (!mounted) return;
@@ -89,6 +99,7 @@ class _CorridaDasFrutasState extends State<CorridaDasFrutas> {
         },
         child: TelaJogo(
           titulo: fase == null ? '🍅 ${tr('corrida')}' : tr('fase_corrida_n', {'n': fase!.numero}),
+          fala: tr('como_corrida'),
           onVoltar: fase == null ? null : sair,
           child: fase == null
               ? _MapaCorrida(onEscolha: comecar, onLoja: _abrirLoja)

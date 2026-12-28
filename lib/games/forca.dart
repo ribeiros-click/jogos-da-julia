@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../common.dart';
+import '../familia/diario.dart';
 import '../recompensas/recompensas.dart';
 import '../i18n.dart';
 import '../palavras.dart';
@@ -28,6 +29,11 @@ class _ForcaState extends State<Forca> {
   void dispose() {
     _t?.cancel();
     super.dispose();
+  }
+
+  void _sair() {
+    _t?.cancel();
+    setState(() => escolha = null);
   }
 
   void jogar(String e) {
@@ -56,7 +62,9 @@ class _ForcaState extends State<Forca> {
       if (simples.split('').every((c) => c == ' ' || tentadas.contains(c))) {
         fim = true;
         Recompensas.registrar('forca_palavra');
+        Diario.palavra(palavra);
         final est = erros <= 1 ? 3 : erros <= 3 ? 2 : 1;
+        Store.addEstrelas(est); // guarda já, mesmo que ela volte antes da janela
         _t = Timer(const Duration(milliseconds: 700), () => _resultado(tr('acertou'), tr('palavra_era', {'p': palavraMostrada(original)}), est, true));
       }
     } else {
@@ -71,19 +79,20 @@ class _ForcaState extends State<Forca> {
 
   Future<void> _resultado(String titulo, String msg, int est, bool vit) async {
     if (!mounted) return;
-    final deNovo = await mostrarResultado(context, titulo: titulo, msg: msg, estrelas: est, vitoria: vit);
+    final deNovo = await mostrarResultado(context, titulo: titulo, msg: msg, estrelas: est, ganhar: 0, vitoria: vit);
     if (!mounted) return;
-    deNovo ? jogar(escolha!) : setState(() => escolha = null);
+    deNovo ? jogar(escolha!) : _sair();
   }
 
   @override
   Widget build(BuildContext context) => PopScope(
         canPop: escolha == null,
         onPopInvokedWithResult: (pop, _) {
-          if (!pop) setState(() => escolha = null);
+          if (!pop) _sair();
         },
         child: TelaJogo(
           titulo: '🌷 ${tr('forca')}',
+          fala: escolha == null ? tr('como_forca') : tr('dica_t', {'t': tr(tema)}),
           child: escolha == null
               ? Escolha<String>(
                   titulo: tr('escolha_tema'),

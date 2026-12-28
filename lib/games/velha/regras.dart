@@ -16,6 +16,10 @@ const _linhas = [
   [0, 4, 8], [2, 4, 6], // diagonais
 ];
 
+/// No difícil, com que frequência o computador se distrai. Sem isso ele nunca
+/// perderia; assim, quem joga muito bem vence perto de metade das vezes em que começa.
+const distracaoDificil = .4;
+
 /// Tabuleiro 3x3, com as casas numeradas de 0 a 8.
 class TabuleiroVelha {
   final List<Marca?> casas;
@@ -51,7 +55,7 @@ class TabuleiroVelha {
   }
 
   /// Jogada do computador. Fácil joga ao acaso; médio ganha ou defende
-  /// quando dá; difícil nunca perde.
+  /// quando dá; difícil joga perfeito, mas às vezes se distrai e joga como o médio.
   int jogadaComputador(Marca eu, NivelVelha nivel, Random rng) {
     final l = livres;
     int acaso(List<int> op) => op[rng.nextInt(op.length)];
@@ -61,6 +65,7 @@ class TabuleiroVelha {
       case NivelVelha.medio:
         return _fecha(eu) ?? _fecha(eu.outra) ?? acaso(l);
       case NivelVelha.dificil:
+        if (rng.nextDouble() < distracaoDificil) return jogadaComputador(eu, NivelVelha.medio, rng);
         if (l.length == 9) return acaso(const [0, 2, 4, 6, 8]);
         var melhor = -100;
         var opcoes = <int>[];

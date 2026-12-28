@@ -5,9 +5,13 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'conforto.dart';
+import 'dados.dart';
+import 'familia/perfis.dart';
 import 'i18n.dart';
 import 'recompensas/recompensas.dart';
 import 'recompensas/telas.dart';
+import 'voz.dart';
 
 final rng = Random();
 int rand(int a, int b) => a + rng.nextInt(b - a + 1);
@@ -44,15 +48,31 @@ class Cores {
 TextStyle fonte(double size, {FontWeight w = FontWeight.w600, Color color = Cores.ink}) =>
     TextStyle(fontFamily: 'Fredoka', fontSize: size, fontWeight: w, color: color);
 
-/// Dados salvos no celular (estrelas, recordes, pinturas)
+/// Dados salvos no celular (estrelas, recordes, pinturas) de quem está jogando
 class Store {
-  static late SharedPreferences prefs;
+  static late Dados prefs;
+
+  /// Muda quando outra criança passa a jogar: o app inteiro é refeito.
+  static final trocas = ValueNotifier<int>(0);
   static final estrelas = ValueNotifier<int>(0);
   static int vida = 0; // estrelas ganhas desde sempre (definem o nível)
   static bool som = true;
 
   static Future<void> init() async {
-    prefs = await SharedPreferences.getInstance();
+    Perfis.iniciar(await SharedPreferences.getInstance());
+    _carregar();
+  }
+
+  /// Passa a vez para a criança [id].
+  static void trocar(int id) {
+    Voz.parar();
+    Perfis.escolher(id);
+    _carregar();
+    trocas.value++;
+  }
+
+  static void _carregar() {
+    prefs = Perfis.dadosDe(Perfis.atual.id);
     estrelas.value = prefs.getInt('estrelas') ?? 0;
     vida = prefs.getInt('estrelas_vida') ?? estrelas.value;
     som = prefs.getBool('som') ?? true;
@@ -109,9 +129,17 @@ class Sfx {
   }
 
   static void tap() => _play('tap');
-  static void ok() => _play('ok');
+  static void ok() {
+    _play('ok');
+    Conforto.acerto();
+  }
+
   static void bad() => _play('bad');
-  static void win() => _play('win');
+  static void win() {
+    _play('win');
+    Conforto.vitoria();
+  }
+
   static void jump() => _play('jump');
   static void coin() => _play('coin');
   static void pop() => _play('pop');
@@ -144,6 +172,7 @@ class BotaoFofo extends StatefulWidget {
   final double raio;
   final EdgeInsets padding;
   final bool somAoTocar;
+  final String? nome; // lido pelos leitores de tela quando o botão só tem desenho
   const BotaoFofo({
     super.key,
     required this.child,
@@ -154,6 +183,7 @@ class BotaoFofo extends StatefulWidget {
     this.raio = 22,
     this.padding = const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
     this.somAoTocar = true,
+    this.nome,
   });
   @override
   State<BotaoFofo> createState() => _BotaoFofoState();
@@ -164,7 +194,7 @@ class _BotaoFofoState extends State<BotaoFofo> {
   @override
   Widget build(BuildContext context) {
     const h = 5.0;
-    return GestureDetector(
+    final botao = GestureDetector(
       onTapDown: (_) => setState(() => down = true),
       onTapCancel: () => setState(() => down = false),
       onTapUp: (_) => setState(() => down = false),
@@ -187,6 +217,7 @@ class _BotaoFofoState extends State<BotaoFofo> {
         child: widget.child,
       ),
     );
+    return Semantics(button: true, enabled: widget.onTap != null, label: widget.nome, child: botao);
   }
 }
 
@@ -225,16 +256,54 @@ class Hud extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(color: Colors.white.withValues(alpha: .8), borderRadius: BorderRadius.circular(18)),
-        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: children),
+        // encolhe um pouco quando os textos não cabem; quem já usa Flexible se ajusta sozinho
+        child: children.any((c) => c is Flexible)
+            ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: children)
+            : LayoutBuilder(
+                builder: (_, box) => FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minWidth: box.maxWidth),
+                        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, spacing: 8, children: children),
+                      ),
+                    )),
       );
 }
 
-/// Tela base de cada jogo: botão voltar, título e estrelas
-class TelaJogo extends StatelessWidget {
+/// Tela base de cada jogo: botão voltar, título, voz e estrelas
+class TelaJogo extends StatefulWidget {
   final String titulo;
   final Widget child;
   final VoidCallback? onVoltar;
-  const TelaJogo({super.key, required this.titulo, required this.child, this.onVoltar});
+
+  /// O que o botão de voz lê. Quem prefere ouvir nem precisa tocar.
+  final String? fala;
+  final bool estrelas;
+  const TelaJogo({super.key, required this.titulo, required this.child, this.onVoltar, this.fala, this.estrelas = true});
+  @override
+  State<TelaJogo> createState() => _TelaJogoState();
+}
+
+class _TelaJogoState extends State<TelaJogo> {
+  @override
+  void initState() {
+    super.initState();
+    Voz.lerSozinha(widget.fala);
+  }
+
+  @override
+  void didUpdateWidget(TelaJogo antes) {
+    super.didUpdateWidget(antes);
+    if (widget.fala == antes.fala) return;
+    widget.fala == null ? Voz.parar() : Voz.lerSozinha(widget.fala);
+  }
+
+  @override
+  void dispose() {
+    Voz.parar();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         body: FundoBonito(
@@ -244,24 +313,30 @@ class TelaJogo extends StatelessWidget {
               child: Column(children: [
                 Row(children: [
                   BotaoFofo(
+                    nome: tr('voltar'),
                     raio: 99,
                     padding: const EdgeInsets.all(10),
-                    onTap: onVoltar ?? () => Navigator.of(context).maybePop(),
+                    onTap: widget.onVoltar ?? () => Navigator.of(context).maybePop(),
                     child: const Icon(Icons.arrow_back_rounded, color: Cores.ink, size: 26),
                   ),
                   Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Text(titulo, style: fonte(24)),
+                    child: LayoutBuilder(
+                      // com pouco espaço, o título quebra em duas linhas em vez de encolher muito
+                      builder: (_, b) => FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Container(
+                          constraints: BoxConstraints(maxWidth: b.maxWidth < 200 ? 190 : double.infinity),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Text(widget.titulo, textAlign: TextAlign.center, style: fonte(b.maxWidth < 200 ? 20 : 24).copyWith(height: 1.1)),
+                        ),
                       ),
                     ),
                   ),
-                  const SeloEstrelas(tamanho: 17),
+                  if (widget.fala case final f?) ...[BotaoVoz(f), const SizedBox(width: 8)],
+                  if (widget.estrelas) const SeloEstrelas(tamanho: 17),
                 ]),
                 const SizedBox(height: 12),
-                Expanded(child: child),
+                Expanded(child: widget.child),
               ]),
             ),
           ),
@@ -321,7 +396,7 @@ class Escolha<T> extends StatelessWidget {
             child: Column(children: [
               Text(o.icone, style: fonte(32, w: FontWeight.w700, color: corIcone ?? Cores.ink)),
               Text(o.rotulo, style: fonte(18), textAlign: TextAlign.center),
-              if (o.sub != null) Text(o.sub!, style: fonte(14, w: FontWeight.w400, color: Cores.ink2)),
+              if (o.sub != null) Text(o.sub!, textAlign: TextAlign.center, style: fonte(14, w: FontWeight.w400, color: Cores.ink2)),
             ]),
           ),
         ),
@@ -344,6 +419,10 @@ class _EntradaState extends State<Entrada> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    if (Conforto.calmo) {
+      _c.value = 1; // já aparece no lugar
+      return;
+    }
     Future.delayed(Duration(milliseconds: widget.atraso), () {
       if (mounted) _c.forward();
     });
@@ -380,11 +459,12 @@ Future<bool> mostrarResultado(
     Sfx.bad();
   }
   Store.addEstrelas(ganhar ?? estrelas);
+  Voz.lerSozinha('$titulo. $msg');
   final r = await showGeneralDialog<bool>(
     context: context,
     barrierDismissible: false,
     barrierColor: Cores.ink.withValues(alpha: .45),
-    transitionDuration: const Duration(milliseconds: 350),
+    transitionDuration: Duration(milliseconds: Conforto.calmo ? 0 : 350),
     transitionBuilder: (_, a, _, child) =>
         ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), child: child),
     pageBuilder: (ctx, _, _) => Stack(children: [
@@ -430,6 +510,7 @@ Future<bool> mostrarResultado(
       ),
     ]),
   );
+  Voz.parar();
   if (context.mounted) await mostrarNovidades(context);
   return r ?? false;
 }
@@ -474,7 +555,8 @@ class _ConfeteState extends State<Confete> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => CustomPaint(painter: _ConfetePainter(_p, _el.inMilliseconds / 1000));
+  Widget build(BuildContext context) =>
+      Conforto.calmo ? const SizedBox.shrink() : CustomPaint(painter: _ConfetePainter(_p, _el.inMilliseconds / 1000));
 }
 
 class _ConfetePainter extends CustomPainter {

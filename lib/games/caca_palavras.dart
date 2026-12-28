@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,9 @@ import '../common.dart';
 import '../recompensas/recompensas.dart';
 import '../i18n.dart';
 import '../palavras.dart';
+
+/// Conta só as tentativas erradas, nunca o tempo: ler devagar não tira estrela.
+int estrelasCaca(int erros) => erros <= 6 ? 3 : erros <= 12 ? 2 : 1;
 
 class CacaPalavras extends StatefulWidget {
   const CacaPalavras({super.key});
@@ -26,7 +30,19 @@ class _CacaPalavrasState extends State<CacaPalavras> {
   List<int> selecao = [];
   int? inicio, atual;
   bool arrastando = false;
-  late DateTime t0;
+  int erros = 0;
+  Timer? _timer;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _sair() {
+    _timer?.cancel();
+    setState(() => tema = null);
+  }
 
   void jogar(String t) {
     final g = List.generate(n, (_) => List.filled(n, ''));
@@ -72,7 +88,7 @@ class _CacaPalavrasState extends State<CacaPalavras> {
       corCelula.clear();
       selecao = [];
       inicio = atual = null;
-      t0 = DateTime.now();
+      erros = 0;
     });
   }
 
@@ -90,12 +106,13 @@ class _CacaPalavrasState extends State<CacaPalavras> {
       selecao = [];
       inicio = null;
     });
-    if (l == null || l.length < 2) return;
+    if (l == null || l.length < 2 || achadas.length == palavras.length) return;
     final s = l.map((i) => grade[i ~/ n][i % n]).join();
     final rs = s.split('').reversed.join();
     final w = palavras.where((w) => !achadas.contains(w) && (w == s || w == rs)).firstOrNull;
     if (w == null) {
       Sfx.bad();
+      erros++;
       return;
     }
     Sfx.ok();
@@ -108,14 +125,14 @@ class _CacaPalavrasState extends State<CacaPalavras> {
       }
     });
     if (achadas.length == palavras.length) {
-      final secs = DateTime.now().difference(t0).inSeconds;
-      final est = secs < 120 ? 3 : secs < 240 ? 2 : 1;
-      Future.delayed(const Duration(milliseconds: 600), () async {
+      final est = estrelasCaca(erros);
+      Store.addEstrelas(est); // guarda já, mesmo que ela volte antes da janela
+      _timer = Timer(const Duration(milliseconds: 600), () async {
         if (!mounted) return;
         final deNovo = await mostrarResultado(context,
-            titulo: tr('caca_fim'), msg: tr('caca_fim_msg', {'m': secs ~/ 60, 's': secs % 60}), estrelas: est);
+            titulo: tr('caca_fim'), msg: tr('caca_fim_msg', {'n': palavras.length}), estrelas: est, ganhar: 0);
         if (!mounted) return;
-        deNovo ? jogar(tema!) : setState(() => tema = null);
+        deNovo ? jogar(tema!) : _sair();
       });
     }
   }
@@ -162,10 +179,11 @@ class _CacaPalavrasState extends State<CacaPalavras> {
   Widget build(BuildContext context) => PopScope(
         canPop: tema == null,
         onPopInvokedWithResult: (pop, _) {
-          if (!pop) setState(() => tema = null);
+          if (!pop) _sair();
         },
         child: TelaJogo(
           titulo: '🔍 ${tr('caca')}',
+          fala: tr(tema == null ? 'como_caca' : 'caca_dica'),
           child: tema == null
               ? Escolha<String>(
                   titulo: tr('escolha_tema'),

@@ -126,7 +126,8 @@ class _PinturaState extends State<Pintura> {
     Color(0xFF48DBFB), Color(0xFF0984E3), Color(0xFF8B7CF6), Color(0xFFA29BFE),
     Color(0xFFE056FD), Color(0xFF8D6E63), Color(0xFFFFFFFF), Color(0xFF2D3436),
   ];
-  static const branco = 0xFFFFFFFF;
+  static const branco = 0xFFFFFFFF; // parte ainda sem pintar
+  static const brancoPintado = 0xFFFFFFFE; // igual aos olhos, mas ela escolheu o branco
   String? id;
   Color cor = paleta[0];
   List<int> cores = [];
@@ -147,7 +148,8 @@ class _PinturaState extends State<Pintura> {
     for (var i = d.areas.length - 1; i >= 0; i--) {
       if (d.areas[i].path.contains(p)) {
         Sfx.pop();
-        setState(() => cores[i] = cor.toARGB32());
+        final c = cor.toARGB32();
+        setState(() => cores[i] = c == branco ? brancoPintado : c);
         _salvar();
         return;
       }
@@ -199,13 +201,14 @@ class _PinturaState extends State<Pintura> {
         },
         child: TelaJogo(
           titulo: '🎨 ${tr('pintura')}',
+          fala: tr('como_pintura'),
           child: id == null
               ? Escolha<String>(
                   titulo: tr('o_que_pintar'),
                   opcoes: [
                     for (final e in desenhos.entries)
                       Opcao(tr(e.value.nome), e.value.icone, e.key,
-                          sub: (Store.prefs.getBool('pint_done_${e.key}') ?? false) ? '⭐ já pintou' : null),
+                          sub: (Store.prefs.getBool('pint_done_${e.key}') ?? false) ? '⭐ ${tr('ja_pintou')}' : null),
                   ],
                   onEscolha: abrir,
                 )

@@ -21,6 +21,8 @@ class _JogoDaVelhaState extends State<JogoDaVelha> with Dupla {
   @override
   String get titulo => '⭕ ${tr('velha')}';
   @override
+  String get comoJogar => 'como_velha';
+  @override
   String get evento => 'velha_partida';
   @override
   String get textoEmpate => tr('velha_empate');
@@ -35,15 +37,22 @@ class _JogoDaVelhaState extends State<JogoDaVelha> with Dupla {
   @override
   Widget simbolo(Marca m) => CustomPaint(painter: _MarcaPainter(m, 1));
 
+  @override
+  String get jogoDistante => 'velha';
+  @override
+  void receber(int lance) {
+    if (lance >= 0 && lance < t.casas.length) _marcar(lance);
+  }
+
   void _tocar(int i) {
-    if (!vezDoComputador) _marcar(i);
+    if (podeJogar) _marcar(i);
   }
 
   void _marcar(int i) {
     if (t.acabou || t.casas[i] != null) return;
     vez == Marca.x ? Sfx.tap() : Sfx.pop();
     t.casas[i] = vez;
-    jogou();
+    jogou(i);
   }
 
   @override

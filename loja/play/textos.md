@@ -7,7 +7,7 @@ Jogos da Julia
 14 jogos fofos para crianças: memória, tabuada, labirinto, pizzaria e mais!
 
 ## Descrição completa
-Jogos da Julia é uma coleção de 14 jogos coloridos e divertidos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e funciona sem internet. Disponível em português, inglês, espanhol, italiano e chinês.
+Jogos da Julia é uma coleção de 14 jogos coloridos e divertidos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e quase tudo funciona sem internet. Disponível em português, inglês, espanhol, italiano e chinês.
 
 🃏 MEMÓRIA MÁGICA
 Vire as cartas e encontre os pares de bichinhos. Três níveis: fácil, médio e difícil.
@@ -34,7 +34,7 @@ Troque as flores de lugar e junte 3 ou mais iguais. São 20 fases em 3 mundos, c
 Corra pela fazenda, pela floresta e pela praia, encha a cesta de frutas e alimente os bichinhos.
 
 ⭕ JOGO DA VELHA
-Jogue com outra pessoa no mesmo aparelho ou contra o computador, em três níveis.
+Jogue com outra pessoa no mesmo aparelho, contra o computador em três níveis ou à distância: um cria a partida e fala o código, o outro digita no celular dele. Sem conversa e sem cadastro.
 
 🔴 QUATRO EM LINHA
 Solte as fichas e junte quatro na horizontal, na vertical ou na diagonal. Para dois no mesmo aparelho ou contra o computador, em três níveis.
@@ -60,9 +60,12 @@ Para as brincadeiras fora da tela: marque os pontos de dois jogadores com os bot
 🎯 MISSÕES, NÍVEIS E ÁLBUM
 Três missões novas por dia, níveis para subir e 48 figurinhas para colecionar, tudo ganho só brincando.
 
+👨‍👩‍👧 PARA A FAMÍLIA
+Até seis crianças no mesmo aparelho, cada uma com seu nome, rosto e progresso. No Espaço dos pais, protegido por uma conta, veja o tempo de jogo e o que vale treinar na tabuada, e guarde uma cópia de segurança. O app também lê as instruções em voz alta e tem opção de menos movimento.
+
 ✨ POR QUE OS PAIS GOSTAM
 • Sem anúncios e sem compras dentro do app
-• Funciona sem internet
+• Funciona sem internet (só a partida à distância precisa dela)
 • Não coleta nenhum dado pessoal (só estatísticas anônimas, que podem ser desligadas)
 • Ajuda na matemática, leitura, ortografia, memória e coordenação
 • Ganha estrelas a cada jogo, para incentivar a criança

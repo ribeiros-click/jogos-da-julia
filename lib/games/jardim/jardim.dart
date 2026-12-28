@@ -28,12 +28,13 @@ class _JardimEncantadoState extends State<JardimEncantado> {
     setState(() {
       fase = f;
       rodada++;
-      jogo = JardimGame(
+      late final JardimGame g;
+      g = jogo = JardimGame(
         fase: f,
         onMudou: () {
           if (mounted) setState(() {});
         },
-        onFim: _fim,
+        onFim: (venceu, estrelas) => _fim(g, venceu, estrelas),
       );
     });
   }
@@ -43,22 +44,27 @@ class _JardimEncantadoState extends State<JardimEncantado> {
         jogo = null;
       });
 
-  Future<void> _fim(bool venceu, int estrelas) async {
-    final f = fase!;
-    if (!mounted) return;
+  /// A fase vem do próprio jogo [g]: as últimas peças podem terminar de cair
+  /// depois que ela voltou ao mapa ou abriu outra fase.
+  Future<void> _fim(JardimGame g, bool venceu, int estrelas) async {
+    final f = g.fase;
     if (venceu) {
       final antes = estrelasDaFase(f.numero);
-      if (estrelas > antes) await Store.prefs.setInt('jardim_${f.numero}', estrelas);
+      if (estrelas > antes) Store.prefs.setInt('jardim_${f.numero}', estrelas);
+      Store.addEstrelas(max(0, estrelas - antes));
       Recompensas.registrar('jardim_fase');
+    }
+    if (!mounted) return;
+    if (jogo != g) return setState(() {}); // o mapa mostra a fase vencida
+    if (venceu) {
       final temProxima = f.numero < fases.length;
-      if (!mounted) return;
-      final sobrou = jogo!.jogadas;
+      final sobrou = g.jogadas;
       final continuar = await mostrarResultado(
         context,
         titulo: tr('fase_completa', {'n': f.numero}),
         msg: sobrou == 1 ? tr('sobrou_1') : tr('sobraram_n', {'n': sobrou}),
         estrelas: estrelas,
-        ganhar: max(0, estrelas - antes),
+        ganhar: 0,
         textoDeNovo: temProxima ? tr('proxima_fase') : tr('jogar_de_novo'),
       );
       if (!mounted) return;
@@ -88,6 +94,7 @@ class _JardimEncantadoState extends State<JardimEncantado> {
         },
         child: TelaJogo(
           titulo: fase == null ? '🌻 ${tr('jardim')}' : tr('fase_n', {'n': fase!.numero}),
+          fala: tr('como_jardim'),
           onVoltar: fase == null ? null : sair,
           child: fase == null ? _MapaFases(onEscolha: comecar) : _partida(),
         ),

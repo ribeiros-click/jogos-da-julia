@@ -22,11 +22,12 @@ Future<void> abrirPrivacidade(BuildContext context) async {
 }
 
 /// Continha que evita a criança sair do app sem querer; true se acertou.
-Future<bool?> pedirAdulto(BuildContext context) =>
-    showDialog<bool>(context: context, builder: (_) => const _PortaoAdulto());
+Future<bool?> pedirAdulto(BuildContext context, {String motivo = 'so_adultos_sub'}) =>
+    showDialog<bool>(context: context, builder: (_) => _PortaoAdulto(motivo));
 
 class _PortaoAdulto extends StatefulWidget {
-  const _PortaoAdulto();
+  final String motivo;
+  const _PortaoAdulto(this.motivo);
   @override
   State<_PortaoAdulto> createState() => _PortaoAdultoState();
 }
@@ -69,7 +70,7 @@ class _PortaoAdultoState extends State<_PortaoAdulto> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(tr('so_adultos'), style: fonte(22)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(tr('so_adultos_sub'), style: fonte(17, w: FontWeight.w400, color: Cores.ink2)),
+          Text(tr(widget.motivo), style: fonte(17, w: FontWeight.w400, color: Cores.ink2)),
           const SizedBox(height: 14),
           Text('$_a × $_b = ?', key: const Key('continha'), style: fonte(30, w: FontWeight.w700, color: Cores.purpleDark)),
           TextField(

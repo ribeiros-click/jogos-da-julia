@@ -16,6 +16,9 @@ import UIKit
     if let r = engineBridge.pluginRegistry.registrar(forPlugin: "NotasPiano") {
       NotasPiano.register(with: r)
     }
+    if let r = engineBridge.pluginRegistry.registrar(forPlugin: "VozDoApp") {
+      VozDoApp.register(with: r)
+    }
   }
 }
 
@@ -104,5 +107,32 @@ class NotasPiano: NSObject, FlutterPlugin {
     motor = nil
     vozes = []
     notas = []
+  }
+}
+
+/// Lê as instruções com a voz do próprio aparelho.
+/// O lado Dart está em lib/voz_nativa.dart.
+class VozDoApp: NSObject, FlutterPlugin {
+  private let leitor = AVSpeechSynthesizer()
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let canal = FlutterMethodChannel(name: "jogosdajulia/voz", binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(VozDoApp(), channel: canal)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    let a = call.arguments as? [String: String] ?? [:]
+    switch call.method {
+    case "tem": return result(AVSpeechSynthesisVoice(language: a["lingua"]) != nil)
+    case "falar":
+      leitor.stopSpeaking(at: .immediate)
+      let fala = AVSpeechUtterance(string: a["texto"] ?? "")
+      fala.voice = AVSpeechSynthesisVoice(language: a["lingua"])
+      fala.rate = AVSpeechUtteranceDefaultSpeechRate * 0.9  // um pouco mais devagar, para criança
+      leitor.speak(fala)
+    case "parar": leitor.stopSpeaking(at: .immediate)
+    default: return result(FlutterMethodNotImplemented)
+    }
+    result(nil)
   }
 }

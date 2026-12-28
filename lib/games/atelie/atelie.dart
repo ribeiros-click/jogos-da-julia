@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common.dart';
+import '../../familia/rosto.dart';
 import '../../i18n.dart';
 import '../../recompensas/recompensas.dart';
 import 'boneca.dart';
@@ -143,6 +144,12 @@ class AtelieDeModaState extends State<AtelieDeModa> {
         },
         child: TelaJogo(
           titulo: '👗 ${tr('moda')}',
+          fala: switch (_tela) {
+            _Tela.menu => tr('como_moda'),
+            _Tela.desafios => tr('moda_onde'),
+            _Tela.editor => desafio == null ? tr('moda_livre_sub') : tr('moda_d_${desafio!.id}'),
+            _Tela.looks => tr('moda_looks'),
+          },
           onVoltar: _voltar,
           child: switch (_tela) {
             _Tela.menu => _menu(),
@@ -265,7 +272,7 @@ class AtelieDeModaState extends State<AtelieDeModa> {
                     Sfx.pop();
                     _mudar(look.trocarQuem(q));
                   },
-                  child: ClipOval(child: CustomPaint(size: Size.infinite, painter: _RostoPainter(q))),
+                  child: ClipOval(child: CustomPaint(size: Size.infinite, painter: RostoPainter(q))),
                 ),
               ),
             Expanded(
@@ -568,19 +575,4 @@ class AtelieDeModaState extends State<AtelieDeModa> {
         setState(() {});
     }
   }
-}
-
-class _RostoPainter extends CustomPainter {
-  final Personagem q;
-  const _RostoPainter(this.q);
-  @override
-  void paint(Canvas c, Size s) {
-    c.drawRect(Offset.zero & s, Paint()..color = const Color(0xFFFFE4F1));
-    c.scale(s.width / 104);
-    c.translate(52, 28);
-    pintarBoneca(c, Look(q, const {}));
-  }
-
-  @override
-  bool shouldRepaint(_RostoPainter o) => o.q != q;
 }

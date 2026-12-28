@@ -1,8 +1,13 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
+import 'conforto.dart';
 import 'estatisticas.dart';
+import 'familia/pais.dart';
 import 'i18n.dart';
+import 'sobre.dart' show versaoApp;
+import 'voz.dart';
 
 /// Idioma, sons e estatísticas anônimas.
 class Configuracoes extends StatefulWidget {
@@ -18,6 +23,10 @@ class _ConfiguracoesState extends State<Configuracoes> {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 24),
           children: [
+            Text(tr('versao', {'v': versaoApp}),
+                key: const Key('versao_app'),
+                textAlign: TextAlign.center,
+                style: fonte(16, w: FontWeight.w500, color: Cores.ink2)),
             _titulo('🌍 ${tr('idioma')}'),
             for (final i in Idioma.values)
               Padding(
@@ -47,12 +56,51 @@ class _ConfiguracoesState extends State<Configuracoes> {
               mudar: (v) => setState(() => Store.setSom(v)),
             ),
             const SizedBox(height: 12),
+            if (Voz.pronta.value) ...[
+              _cartao(
+                icone: '🗣️',
+                titulo: tr('voz_ler'),
+                sub: tr('voz_ler_sub'),
+                valor: Voz.automatica,
+                mudar: (v) => setState(() {
+                  Voz.automatica = v;
+                  v ? Voz.lerSozinha(tr('voz_ler_sub')) : Voz.parar();
+                }),
+              ),
+              const SizedBox(height: 12),
+            ],
+            _cartao(
+              icone: '🍃',
+              titulo: tr('calmo'),
+              sub: tr('calmo_sub'),
+              valor: Conforto.calmo,
+              mudar: (v) => setState(() => Conforto.calmo = v),
+            ),
+            const SizedBox(height: 12),
+            if (!kIsWeb) ...[
+              _cartao(
+                icone: '📳',
+                titulo: tr('vibrar'),
+                valor: Conforto.vibrar,
+                mudar: (v) => setState(() {
+                  Conforto.vibrar = v;
+                  Conforto.acerto();
+                }),
+              ),
+              const SizedBox(height: 12),
+            ],
             _cartao(
               icone: '📊',
               titulo: tr('estat'),
               sub: tr('estat_sub'),
               valor: Estatisticas.ativo,
               mudar: (v) => setState(() => Estatisticas.ativo = v),
+            ),
+            const SizedBox(height: 18),
+            BotaoFofo(
+              key: const Key('abrir_pais'),
+              onTap: () => abrirEspacoDosPais(context),
+              child: Center(child: Text('🔒 ${tr('pais')}', style: fonte(19))),
             ),
           ],
         ),

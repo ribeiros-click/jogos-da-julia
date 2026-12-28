@@ -29,6 +29,8 @@ class _QuatroEmLinhaState extends State<QuatroEmLinha> with SingleTickerProvider
   @override
   String get titulo => '🔴 ${tr('quatro')}';
   @override
+  String get comoJogar => 'como_quatro';
+  @override
   String get evento => 'quatro_partida';
   @override
   String get textoEmpate => tr('quatro_empate');
@@ -54,7 +56,7 @@ class _QuatroEmLinhaState extends State<QuatroEmLinha> with SingleTickerProvider
   Widget simbolo(Marca m) => CustomPaint(painter: _FichaPainter(m));
 
   void _tocar(int c) {
-    if (!vezDoComputador) _soltar(c);
+    if (podeJogar) _soltar(c);
   }
 
   void _soltar(int c) {
@@ -64,7 +66,7 @@ class _QuatroEmLinhaState extends State<QuatroEmLinha> with SingleTickerProvider
     t.casas[i] = vez;
     _ultima = i;
     _queda.forward(from: 0);
-    jogou();
+    jogou(c);
   }
 
   @override

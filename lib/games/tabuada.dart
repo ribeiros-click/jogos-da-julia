@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../common.dart';
+import '../familia/diario.dart';
 import '../recompensas/recompensas.dart';
 import '../i18n.dart';
 
@@ -34,34 +35,48 @@ class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
   List<_Fruta> fs = [];
   int vidas = 3, acertos = 0, resp = 0, a = 0, b = 0;
   bool fim = false, esperando = false;
+  bool _errou = false; // já errou esta conta
   final timers = <Timer>[];
 
   @override
   void dispose() {
     _ticker.dispose();
-    for (final t in timers) {
-      t.cancel();
-    }
+    _pararTimers();
     super.dispose();
   }
 
-  void jogar(int t) {
-    for (final x in timers) {
-      x.cancel();
+  void _pararTimers() {
+    for (final t in timers) {
+      t.cancel();
     }
+    timers.clear();
+  }
+
+  void _sair() {
+    _pararTimers();
+    _ticker.stop();
+    setState(() => tab = null);
+  }
+
+  void jogar(int t) {
+    _pararTimers();
     setState(() {
       tab = t;
       vidas = 3;
-      acertos = 0;
+      acertos = resp = 0;
       fim = false;
       fs = [];
     });
-    timers.add(Timer(const Duration(milliseconds: 80), () {
-      if (!mounted) return;
-      novaConta();
-      if (!_ticker.isActive) _ticker.start();
-    }));
+    _iniciar();
   }
+
+  /// Num celular lento a tela pode ainda não ter tamanho: espera mais um pouco.
+  void _iniciar() => timers.add(Timer(const Duration(milliseconds: 80), () {
+        if (!mounted) return;
+        if (area == Size.zero) return _iniciar();
+        novaConta();
+        if (!_ticker.isActive) _ticker.start();
+      }));
 
   void novaConta() {
     if (area == Size.zero) return;
@@ -80,7 +95,7 @@ class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
       for (final (i, v) in shuffled(op).indexed)
         _Fruta(v, pick(frutas), slot * i + slot / 2 - 42, area.height + 20 + rand(0, 160), vel * (.85 + rng.nextDouble() * .3)),
     ];
-    esperando = false;
+    esperando = _errou = false;
     setState(() {});
   }
 
@@ -100,12 +115,15 @@ class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
   }
 
   bool perderVida() {
+    if (!_errou) Diario.conta(a, b, false);
+    _errou = true;
     vidas--;
     Sfx.bad();
     setState(() {});
     if (vidas <= 0) {
       fim = true;
       final bom = acertos >= 5;
+      if (bom) Store.addEstrelas(1);
       timers.add(Timer(const Duration(milliseconds: 600), () => _fim(
             titulo: bom ? tr('muito_bem') : tr('sem_vidas'),
             msg: tr('tabuada_msg', {'n': acertos, 'a': a, 'b': b, 'r': resp}),
@@ -122,6 +140,7 @@ class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
     if (f.v == resp) {
       Sfx.ok();
       Recompensas.registrar('tabuada_conta');
+      if (!_errou) Diario.conta(a, b, true);
       setState(() {
         f.cortada = true;
         acertos++;
@@ -129,6 +148,7 @@ class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
       });
       if (acertos >= meta) {
         fim = true;
+        Store.addEstrelas(vidas); // guarda já, mesmo que ela volte antes da janela
         timers.add(Timer(const Duration(milliseconds: 600),
             () => _fim(titulo: tr('tabuada_ninja'), msg: tr('tabuada_ninja_msg', {'n': meta}), estrelas: vidas)));
       } else {
@@ -144,13 +164,12 @@ class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
 
   Future<void> _fim({required String titulo, required String msg, required int estrelas, bool vitoria = true}) async {
     if (!mounted) return;
-    final deNovo = await mostrarResultado(context, titulo: titulo, msg: msg, estrelas: estrelas, vitoria: vitoria);
+    final deNovo = await mostrarResultado(context, titulo: titulo, msg: msg, estrelas: estrelas, ganhar: 0, vitoria: vitoria);
     if (!mounted) return;
     if (deNovo) {
       jogar(tab!);
     } else {
-      _ticker.stop();
-      setState(() => tab = null);
+      _sair();
     }
   }
 
@@ -158,13 +177,11 @@ class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) => PopScope(
         canPop: tab == null,
         onPopInvokedWithResult: (pop, _) {
-          if (!pop) {
-            _ticker.stop();
-            setState(() => tab = null);
-          }
+          if (!pop) _sair();
         },
         child: TelaJogo(
           titulo: '🍉 ${tr('tabuada')}',
+          fala: tab == null ? tr('como_tabuada') : (resp == 0 ? null : '$a × $b'),
           child: tab == null
               ? Escolha<int>(
                   titulo: tr('qual_tabuada'),

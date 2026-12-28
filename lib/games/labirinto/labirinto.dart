@@ -68,9 +68,10 @@ class _LabirintoDoGatinhoState extends State<LabirintoDoGatinho> {
   Future<void> _fim(Labirinto j) async {
     final f = j.fase, est = j.estrelas, antes = LabirintoDoGatinho.estrelas(f.numero);
     if (est > antes) Store.prefs.setInt('lab_${f.numero}', est);
+    Store.addEstrelas(max(0, est - antes));
     Recompensas.registrar('lab_fase');
     await Future<void>.delayed(const Duration(milliseconds: 450));
-    if (!mounted) return;
+    if (!mounted || jogo != j) return; // voltou ao mapa: já está guardado
     final temProxima = f.numero < fasesLabirinto.length;
     final continuar = await mostrarResultado(
       context,
@@ -81,7 +82,7 @@ class _LabirintoDoGatinhoState extends State<LabirintoDoGatinho> {
         _ => tr('lab_passos_n', {'n': j.passos}),
       },
       estrelas: est,
-      ganhar: max(0, est - antes),
+      ganhar: 0,
       textoDeNovo: temProxima ? tr('proxima_fase') : tr('jogar_de_novo'),
     );
     if (!mounted || jogo != j) return;
@@ -98,21 +99,23 @@ class _LabirintoDoGatinhoState extends State<LabirintoDoGatinho> {
       },
       child: TelaJogo(
         titulo: j == null ? '🐱 ${tr('lab')}' : tr('lab_fase_n', {'n': j.fase.numero}),
+        fala: tr(j == null ? 'como_lab' : _ajuda(j.fase)),
         onVoltar: j == null ? null : _sair,
         child: j == null ? _mapa() : _partida(j),
       ),
     );
   }
 
+  static String _ajuda(FaseLabirinto f) => f.numero <= 2
+      ? 'lab_ajuda'
+      : f.casas.contains('o')
+          ? 'lab_ajuda_botao'
+          : f.casas.contains('k')
+              ? 'lab_ajuda_chave'
+              : 'lab_ajuda_peixe';
+
   Widget _partida(Labirinto j) {
     final f = j.fase;
-    final texto = f.numero <= 2
-        ? 'lab_ajuda'
-        : f.casas.contains('o')
-            ? 'lab_ajuda_botao'
-            : f.casas.contains('k')
-                ? 'lab_ajuda_chave'
-                : 'lab_ajuda_peixe';
     return Column(children: [
       Hud(children: [
         Text('🐟 ${j.peixes}/${f.peixes.length}', key: const Key('lab_peixes'), style: fonte(18)),
@@ -123,7 +126,7 @@ class _LabirintoDoGatinhoState extends State<LabirintoDoGatinho> {
       SizedBox(
         height: 42,
         child: Center(
-          child: Text(tr(texto), textAlign: TextAlign.center, maxLines: 2, style: fonte(15, w: FontWeight.w500, color: Cores.ink2)),
+          child: Text(tr(_ajuda(f)), textAlign: TextAlign.center, maxLines: 2, style: fonte(15, w: FontWeight.w500, color: Cores.ink2)),
         ),
       ),
       const SizedBox(height: 6),

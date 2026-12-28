@@ -38,23 +38,36 @@ void main() {
     }
   });
 
-  test('difícil nunca perde, contra todas as jogadas possíveis', () {
-    final rng = Random(7);
-    void explorar(TabuleiroVelha t, Marca vez) {
-      if (t.acabou) {
-        expect(t.vencedor, isNot(Marca.x), reason: '${t.casas}');
-        return;
-      }
-      if (vez == Marca.o) {
-        explorar(TabuleiroVelha([...t.casas])..casas[t.jogadaComputador(Marca.o, NivelVelha.dificil, rng)] = Marca.o, Marca.x);
-      } else {
-        for (final i in t.livres) {
-          explorar(TabuleiroVelha([...t.casas])..casas[i] = Marca.x, Marca.o);
-        }
-      }
+  test('difícil dá trabalho, mas quem joga muito bem consegue vencer', () {
+    final rng = Random(7), perfeito = Random(8);
+    // Melhor jogada possível para o X, sem distração.
+    int valor(TabuleiroVelha t, Marca vez) {
+      if (t.vencedor != null) return -(t.livres.length + 1);
+      if (t.livres.isEmpty) return 0;
+      return t.livres.map((i) => -valor(TabuleiroVelha([...t.casas])..casas[i] = vez, vez.outra)).reduce(max);
     }
 
-    explorar(TabuleiroVelha(), Marca.x);
-    explorar(TabuleiroVelha(), Marca.o);
+    var ganhou = 0, perdeu = 0;
+    const partidas = 300;
+    for (var n = 0; n < partidas; n++) {
+      final t = TabuleiroVelha();
+      t.casas[const [0, 2, 6, 8][perfeito.nextInt(4)]] = Marca.x; // canto
+      var vez = Marca.o;
+      while (!t.acabou) {
+        if (vez == Marca.o) {
+          t.casas[t.jogadaComputador(Marca.o, NivelVelha.dificil, rng)] = Marca.o;
+        } else {
+          final notas = {for (final i in t.livres) i: -valor(TabuleiroVelha([...t.casas])..casas[i] = Marca.x, Marca.o)};
+          final melhor = notas.values.reduce(max);
+          final op = [for (final e in notas.entries) if (e.value == melhor) e.key];
+          t.casas[op[perfeito.nextInt(op.length)]] = Marca.x;
+        }
+        vez = vez.outra;
+      }
+      if (t.vencedor == Marca.x) ganhou++;
+      if (t.vencedor == Marca.o) perdeu++;
+    }
+    expect(perdeu, 0);
+    expect(ganhou / partidas, inInclusiveRange(.15, .6));
   });
 }

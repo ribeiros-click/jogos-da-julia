@@ -110,6 +110,7 @@ class _PianinhoState extends State<Pianinho> {
     if (modo == _Modo.musica) {
       setState(() => certo ? feitas++ : erros++);
       if (feitas == notas.length) {
+        Store.addEstrelas(estrelasMusica(erros)); // guarda já, mesmo que ela volte antes da janela
         Recompensas.registrar('piano_musica');
         _timer = Timer(const Duration(milliseconds: 900), _fimMusica);
       }
@@ -119,6 +120,7 @@ class _PianinhoState extends State<Pianinho> {
       setState(() => feitas++);
       if (feitas < notas.length) return;
       maior = notas.length;
+      if (maior >= metaNotas) _guardarMelodia();
       errou = false;
       Recompensas.registrar('piano_melodia');
       setState(() => ouvindo = true); // espera a próxima melodia
@@ -128,16 +130,23 @@ class _PianinhoState extends State<Pianinho> {
       _timer = Timer(const Duration(milliseconds: 500), _mostrar);
       setState(() => ouvindo = true);
     } else {
+      _guardarMelodia();
       setState(() => ouvindo = true);
       _timer = Timer(const Duration(milliseconds: 700), _fimRepita);
     }
   }
 
+  bool _recorde = false;
+
+  void _guardarMelodia() {
+    _recorde = maior > (Store.prefs.getInt('piano_recorde') ?? 0);
+    if (_recorde) Store.prefs.setInt('piano_recorde', maior);
+    Store.addEstrelas(estrelasMelodia(maior));
+  }
+
   Future<void> _fimRepita() async {
-    final recorde = Store.prefs.getInt('piano_recorde') ?? 0;
-    if (maior > recorde) Store.prefs.setInt('piano_recorde', maior);
     final e = estrelasMelodia(maior);
-    await _resultado(tr(maior > recorde && maior > 0 ? 'novo_recorde' : e > 0 ? 'muito_bem_estrela' : 'piano_quase'),
+    await _resultado(tr(_recorde ? 'novo_recorde' : e > 0 ? 'muito_bem_estrela' : 'piano_quase'),
         tr('piano_repetiu', {'n': maior}), e);
   }
 
@@ -145,7 +154,7 @@ class _PianinhoState extends State<Pianinho> {
       _resultado(tr('muito_bem_estrela'), tr('musica_$musica'), estrelasMusica(erros));
 
   Future<void> _resultado(String titulo, String msg, int estrelas) async {
-    final deNovo = await mostrarResultado(context, titulo: titulo, msg: msg, estrelas: estrelas, vitoria: estrelas > 0);
+    final deNovo = await mostrarResultado(context, titulo: titulo, msg: msg, estrelas: estrelas, ganhar: 0, vitoria: estrelas > 0);
     if (!mounted) return;
     if (deNovo) {
       _ir(modo, nome: musica);
@@ -165,6 +174,12 @@ class _PianinhoState extends State<Pianinho> {
         },
         child: TelaJogo(
           titulo: '🎹 ${tr('piano')}',
+          fala: switch (modo) {
+            _Modo.repita => null, // a voz atrapalharia a melodia
+            _Modo.musica => tr('piano_siga'),
+            _Modo.livre => tr('piano_livre_sub'),
+            _ => tr('como_piano'),
+          },
           child: switch (modo) {
             _Modo.menu => _menu(),
             _Modo.musicas => _escolherMusica(),

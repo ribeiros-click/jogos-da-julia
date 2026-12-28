@@ -71,7 +71,7 @@ E para as brincadeiras fora do celular, o 🏆 **Contador de Pontos** marca o pl
 ## Feito para criança
 
 - **Sem anúncios e sem compras.** Nada de botão que leva para a loja.
-- **Funciona sem internet.**
+- **Funciona sem internet** (só a partida à distância precisa dela).
 - **Sem dados pessoais.** O app só conta, de forma anônima, quantas vezes cada jogo foi aberto
   (sem identificador e sem IP), e dá para desligar nas Configurações.
   Detalhes na [política de privacidade](https://juju.ribeiros.click/privacidade.html).

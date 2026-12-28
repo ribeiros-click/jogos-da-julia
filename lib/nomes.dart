@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
+import 'familia/perfis.dart';
 import 'i18n.dart';
 
 /// Os dois jogadores (Papai Zé e Filhinha Julia), usados no contador de
@@ -10,7 +11,10 @@ class Jogadores {
   static const cores = [Cores.purple, Cores.pink];
   static const sombras = [Cores.purpleDark, Cores.pinkDark];
 
-  static String nome(int i) => Store.prefs.getString('jogador_$i') ?? tr('jogador_$i');
+  /// Sem nome trocado, a filha do contador é quem está jogando.
+  static String _padrao(int i) => i == 0 || Perfis.atual.nome == 'Julia' ? tr('jogador_$i') : Perfis.atual.nome;
+
+  static String nome(int i) => Store.prefs.getString('jogador_$i') ?? _padrao(i);
 
   /// Só os nomes trocados; null é o original.
   static List<String?> get trocados => [for (var i = 0; i < 2; i++) Store.prefs.getString('jogador_$i')];
@@ -23,7 +27,7 @@ class Jogadores {
   /// Nome vazio volta ao original.
   static void setNome(int i, String nome) {
     final n = nome.trim();
-    n.isEmpty || n == tr('jogador_$i') ? Store.prefs.remove('jogador_$i') : Store.prefs.setString('jogador_$i', n);
+    n.isEmpty || n == _padrao(i) ? Store.prefs.remove('jogador_$i') : Store.prefs.setString('jogador_$i', n);
   }
 }
 

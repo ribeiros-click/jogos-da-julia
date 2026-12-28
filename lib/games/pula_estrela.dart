@@ -47,7 +47,10 @@ class _PulaEstrelaState extends State<PulaEstrela> with SingleTickerProviderStat
   final m = _Mundo();
   Size tam = Size.zero;
   bool jogando = false;
-  int dir = 0;
+  /// Dedos na tela e setas apertadas, na ordem: vale o mais recente. Soltar um
+  /// dedo devolve o comando ao que continua na tela.
+  final _toques = <Object, int>{};
+  int get dir => _toques.isEmpty ? 0 : _toques.values.last;
   int recorde = 0;
 
   @override
@@ -68,9 +71,9 @@ class _PulaEstrelaState extends State<PulaEstrela> with SingleTickerProviderStat
     final k = e.logicalKey;
     if (k != LogicalKeyboardKey.arrowLeft && k != LogicalKeyboardKey.arrowRight) return false;
     if (e is KeyUpEvent) {
-      dir = 0;
+      _toques.remove(k);
     } else {
-      dir = k == LogicalKeyboardKey.arrowLeft ? -1 : 1;
+      _toques[k] = k == LogicalKeyboardKey.arrowLeft ? -1 : 1;
     }
     return true;
   }
@@ -168,22 +171,33 @@ class _PulaEstrelaState extends State<PulaEstrela> with SingleTickerProviderStat
     setState(() {});
   }
 
-  Future<void> _fim() async {
+  int get _estrelas => m.altura >= 400 ? 3 : m.altura >= 200 ? 2 : m.altura >= 60 ? 1 : 0;
+
+  /// Encerra a subida e guarda recorde, corações e estrelas, caindo ou saindo no
+  /// meio. Devolve se foi recorde.
+  bool _guardar() {
     jogando = false;
     _ticker.stop();
-    dir = 0;
+    _toques.clear();
     final novo = m.altura > recorde;
     if (novo) {
       recorde = m.altura;
       Store.prefs.setInt('pula_recorde', recorde);
     }
     Recompensas.registrar('pula_coracao', m.pegos);
+    Store.addEstrelas(_estrelas);
+    return novo;
+  }
+
+  Future<void> _fim() async {
+    final novo = _guardar();
     setState(() {});
-    final n = m.altura >= 400 ? 3 : m.altura >= 200 ? 2 : m.altura >= 60 ? 1 : 0;
+    final n = _estrelas;
     final deNovo = await mostrarResultado(context,
         titulo: novo ? tr('novo_recorde') : (n > 0 ? tr('muito_bem_estrela') : tr('caiu')),
         msg: tr('pula_msg', {'a': m.altura, 'c': m.pegos}),
         estrelas: n,
+        ganhar: 0,
         vitoria: n > 0);
     if (!mounted) return;
     if (deNovo) {
@@ -194,8 +208,18 @@ class _PulaEstrelaState extends State<PulaEstrela> with SingleTickerProviderStat
   }
 
   @override
-  Widget build(BuildContext context) => TelaJogo(
+  Widget build(BuildContext context) => PopScope(
+        onPopInvokedWithResult: (pop, _) {
+          if (pop && jogando) _guardar();
+        },
+        child: _tela(),
+      );
+
+  int _lado(PointerEvent e) => e.localPosition.dx < tam.width / 2 ? -1 : 1;
+
+  Widget _tela() => TelaJogo(
         titulo: '⭐ ${tr('pula')}',
+        fala: tr('pula_instr'),
         child: Column(children: [
           Hud(children: [
             Text('💖 ${m.pegos}', style: fonte(17, w: FontWeight.w500)),
@@ -208,10 +232,12 @@ class _PulaEstrelaState extends State<PulaEstrela> with SingleTickerProviderStat
               child: LayoutBuilder(builder: (_, box) {
                 tam = box.biggest;
                 return Listener(
-                  onPointerDown: (e) => dir = e.localPosition.dx < tam.width / 2 ? -1 : 1,
-                  onPointerMove: (e) => dir = e.localPosition.dx < tam.width / 2 ? -1 : 1,
-                  onPointerUp: (_) => dir = 0,
-                  onPointerCancel: (_) => dir = 0,
+                  onPointerDown: (e) => _toques[e.pointer] = _lado(e),
+                  onPointerMove: (e) {
+                    if (_toques.containsKey(e.pointer)) _toques[e.pointer] = _lado(e);
+                  },
+                  onPointerUp: (e) => _toques.remove(e.pointer),
+                  onPointerCancel: (e) => _toques.remove(e.pointer),
                   child: Stack(children: [
                     Positioned.fill(child: CustomPaint(painter: _CeuPainter(m, jogando))),
                     if (!jogando && m.nuvens.isEmpty) Positioned.fill(child: _inicio()),
@@ -225,9 +251,11 @@ class _PulaEstrelaState extends State<PulaEstrela> with SingleTickerProviderStat
 
   Widget _inicio() => Container(
         color: Colors.white.withValues(alpha: .55),
-        padding: const EdgeInsets.all(20),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Text('⭐', style: TextStyle(fontSize: 80)),
+        alignment: Alignment.center,
+        child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('⭐', style: TextStyle(fontSize: tam.height < 460 ? 44 : 80)),
           const SizedBox(height: 10),
           Text(tr('pula_instr'),
               textAlign: TextAlign.center, style: fonte(19, w: FontWeight.w500)),
@@ -238,7 +266,7 @@ class _PulaEstrelaState extends State<PulaEstrela> with SingleTickerProviderStat
             onTap: comecar,
             child: Text(tr('comecar'), style: fonte(20, color: Colors.white)),
           ),
-        ]),
+        ])),
       );
 }
 

@@ -7,6 +7,9 @@ import '../common.dart';
 import '../recompensas/recompensas.dart';
 import '../i18n.dart';
 
+/// 3 estrelas até o dobro de jogadas do número de pares: quem lembra bem consegue.
+int estrelasMemoria(int jogadas, int pares) => jogadas <= pares * 2 ? 3 : jogadas <= pares * 3 ? 2 : 1;
+
 class Memoria extends StatefulWidget {
   const Memoria({super.key});
   @override
@@ -30,16 +33,24 @@ class _MemoriaState extends State<Memoria> {
 
   @override
   void dispose() {
-    for (final t in timers) {
-      t.cancel();
-    }
+    _pararTimers();
     super.dispose();
   }
 
-  void comecar(int p) {
+  void _pararTimers() {
     for (final t in timers) {
       t.cancel();
     }
+    timers.clear();
+  }
+
+  void _sair() {
+    _pararTimers();
+    setState(() => pares = null);
+  }
+
+  void comecar(int p) {
+    _pararTimers();
     setState(() {
       pares = p;
       cartas = shuffled(shuffled(bichos).take(p).expand((e) => [_Carta(e), _Carta(e)]));
@@ -71,14 +82,16 @@ class _MemoriaState extends State<Memoria> {
         setState(() => a.achada = c.achada = true);
       }));
       if (achados == pares) {
-        final n = jogadas <= pares! + 3 ? 3 : jogadas <= pares! * 2 ? 2 : 1;
+        final n = estrelasMemoria(jogadas, pares!);
+        // Guarda já: quem volta antes da janela não perde a vitória.
+        Store.addEstrelas(n);
+        Recompensas.registrar('memoria_fim');
         timers.add(Timer(const Duration(milliseconds: 900), () async {
           if (!mounted) return;
-          Recompensas.registrar('memoria_fim');
           final deNovo = await mostrarResultado(context,
-              titulo: tr('memoria_fim'), msg: tr('memoria_fim_msg', {'n': jogadas}), estrelas: n);
+              titulo: tr('memoria_fim'), msg: tr('memoria_fim_msg', {'n': jogadas}), estrelas: n, ganhar: 0);
           if (!mounted) return;
-          deNovo ? comecar(pares!) : setState(() => pares = null);
+          deNovo ? comecar(pares!) : _sair();
         }));
       }
     } else {
@@ -97,10 +110,11 @@ class _MemoriaState extends State<Memoria> {
   Widget build(BuildContext context) => PopScope(
         canPop: pares == null,
         onPopInvokedWithResult: (pop, _) {
-          if (!pop) setState(() => pares = null);
+          if (!pop) _sair();
         },
         child: TelaJogo(
           titulo: '🃏 ${tr('memoria')}',
+          fala: tr('como_memoria'),
           child: pares == null
               ? Escolha<int>(
                   titulo: tr('escolha_nivel'),
@@ -138,6 +152,7 @@ class _MemoriaState extends State<Memoria> {
                     key: ValueKey('$rodada-$i'),
                     atraso: i * 25,
                     child: SizedBox(
+                      key: Key('carta_$i'),
                       width: w,
                       height: w / .75,
                       child: _CartaVirando(carta: cartas[i], onTap: () => virar(cartas[i])),

@@ -151,6 +151,7 @@ void main() {
 
   testWidgets('computador responde sozinho e sair no meio não quebra', (t) async {
     await abrir(t, const JogoDaVelha());
+    await t.ensureVisible(find.text('Difícil'));
     await t.tap(find.text('Difícil'));
     await t.pump();
     await t.tap(find.byKey(const Key('casa_4')));

@@ -6,7 +6,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
 import 'configuracoes.dart';
+import 'conforto.dart';
 import 'estatisticas.dart';
+import 'familia/diario.dart';
+import 'familia/perfis.dart';
+import 'familia/quem_joga.dart';
+import 'familia/rosto.dart';
 import 'i18n.dart';
 import 'games/atelie/atelie.dart';
 import 'games/caca_palavras.dart';
@@ -27,6 +32,8 @@ import 'quartinho/quartinho.dart';
 import 'recompensas/recompensas.dart';
 import 'recompensas/telas.dart';
 import 'sobre.dart';
+import 'voz.dart';
+import 'voz_nativa.dart' if (dart.library.js_interop) 'voz_web.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,6 +48,7 @@ Future<void> main() async {
   });
   await Store.init();
   await Sfx.init();
+  Voz.iniciar(VozDoAparelho());
   Estatisticas.appAberto();
   runApp(const JogosDaJulia());
 }
@@ -48,15 +56,15 @@ Future<void> main() async {
 class JogosDaJulia extends StatelessWidget {
   const JogosDaJulia({super.key});
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<Idioma>(
-        valueListenable: I18n.atual,
-        builder: (_, idioma, _) => MaterialApp(
-          key: ValueKey(idioma), // refaz todas as telas no idioma novo
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Listenable.merge([I18n.atual, Store.trocas]),
+        builder: (_, _) => MaterialApp(
+          key: ValueKey((idioma, Store.trocas.value)), // refaz todas as telas no idioma e com os dados novos
           title: 'Jogos da Julia',
           debugShowCheckedModeBanner: false,
           locale: Locale(idioma.name),
           theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Cores.pink)),
-          home: const Inicio(),
+          home: Perfis.perguntar ? const QuemJoga(aoAbrir: true) : const Inicio(),
         ),
       );
 }
@@ -98,13 +106,25 @@ class Inicio extends StatefulWidget {
 }
 
 class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
-  late final AnimationController _anim = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
+  late final AnimationController _anim = AnimationController(vsync: this, duration: const Duration(seconds: 3));
+
+  /// Balança o logo e os ícones, a não ser com "menos movimento".
+  void _balancar() {
+    if (Conforto.calmo) {
+      _anim
+        ..stop()
+        ..value = 0;
+    } else if (!_anim.isAnimating) {
+      _anim.repeat();
+    }
+  }
 
   int _aba = 0;
 
   @override
   void initState() {
     super.initState();
+    _balancar();
     WidgetsBinding.instance.addPostFrameCallback((_) => _novidades());
   }
 
@@ -135,7 +155,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
         child: Scaffold(
           body: FundoBonito(
             child: Stack(children: [
-              const Positioned.fill(child: IgnorePointer(child: Enfeites())),
+              if (!Conforto.calmo) const Positioned.fill(child: ExcludeSemantics(child: IgnorePointer(child: Enfeites()))),
               SafeArea(
                 bottom: false,
                 child: Column(children: [
@@ -201,11 +221,12 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
         final grupos = [for (final g in Grupo.values) (g, jogos.where((j) => j.grupo == g).toList())];
         final linhas = grupos.fold(0, (t, g) => t + (g.$2.length / _colunas(g.$2.length)).ceil());
         // o que sobra da tela é dividido entre as linhas de cartões
-        final altura = ((box.maxHeight - 200 - grupos.length * 30) / linhas - 12).clamp(66.0, 128.0);
+        final altura = ((box.maxHeight - 238 - grupos.length * 30) / linhas - 12).clamp(65.0, 128.0);
         var i = 0;
-        return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), children: [
+        return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 20), children: [
           Row(children: [
             BotaoFofo(
+              nome: tr('sons'),
               raio: 99,
               padding: const EdgeInsets.all(10),
               onTap: () => setState(() => Store.setSom(!Store.som)),
@@ -213,6 +234,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
             ),
             const SizedBox(width: 10),
             BotaoFofo(
+              nome: tr('sobre'),
               raio: 99,
               padding: const EdgeInsets.all(10),
               onTap: _abrirSobre,
@@ -220,24 +242,22 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
             ),
             const SizedBox(width: 10),
             BotaoFofo(
+              nome: tr('config'),
               raio: 99,
               padding: const EdgeInsets.all(10),
-              onTap: () => Navigator.of(context)
-                  .push(MaterialPageRoute(builder: (_) => const Configuracoes()))
-                  .then((_) => setState(() {})),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Configuracoes())).then((_) {
+                if (mounted) setState(_balancar);
+              }),
               child: const Icon(Icons.settings_rounded, color: Cores.purple, size: 26),
             ),
             const SizedBox(width: 10),
-            Semantics(
-              button: true,
-              label: tr('placar'),
-              child: BotaoFofo(
-                key: const Key('abrir_placar'),
-                raio: 99,
-                padding: const EdgeInsets.all(10),
-                onTap: _abrirPlacar,
-                child: const Icon(Icons.emoji_events_rounded, color: Cores.goldDark, size: 26),
-              ),
+            BotaoFofo(
+              nome: tr('placar'),
+              key: const Key('abrir_placar'),
+              raio: 99,
+              padding: const EdgeInsets.all(10),
+              onTap: _abrirPlacar,
+              child: const Icon(Icons.emoji_events_rounded, color: Cores.goldDark, size: 26),
             ),
             const SizedBox(width: 10),
             const Expanded(
@@ -247,10 +267,9 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
               ),
             ),
           ]),
-          const SizedBox(height: 10),
-          Center(child: SizedBox(height: 58, child: _logo())),
-          Text(tr('convite', {'s': saudacao}),
-              textAlign: TextAlign.center, style: fonte(17, w: FontWeight.w400, color: Cores.ink2)),
+          const SizedBox(height: 6),
+          Center(child: SizedBox(height: 54, child: _logo())),
+          _quemJoga(),
           for (final (g, lista) in grupos) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
@@ -274,6 +293,28 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
           ),
         ]);
       });
+
+  /// O rosto de quem está jogando; tocar troca de criança.
+  Widget _quemJoga() => Center(
+        child: BotaoFofo(
+          key: const Key('trocar_crianca'),
+          raio: 99,
+          padding: const EdgeInsets.fromLTRB(4, 3, 16, 3),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const QuemJoga())).then((_) {
+            if (mounted) setState(() {});
+          }),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Rosto(Perfis.atual.rosto, tamanho: 32),
+            const SizedBox(width: 9),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(tr('convite', {'s': saudacao, 'n': Perfis.atual.nome}), style: fonte(16, w: FontWeight.w500)),
+              ),
+            ),
+          ]),
+        ),
+      );
 
   void _abrirSobre() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Sobre()));
 
@@ -320,6 +361,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
   void _abrirJogo(Jogo j) {
     Estatisticas.jogoAberto(j.id);
     Recompensas.abriu(j.id);
+    Relogio.abrir(j.id);
     Navigator.of(context)
         .push(PageRouteBuilder(
           transitionDuration: const Duration(milliseconds: 350),
@@ -329,7 +371,10 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
             child: SlideTransition(position: Tween(begin: const Offset(0, .05), end: Offset.zero).animate(a), child: c),
           ),
         ))
-        .then((_) => _novidades());
+        .then((_) {
+          Relogio.fechar();
+          _novidades();
+        });
   }
 
   Widget _cartao(Jogo j, int i, double altura, int colunas) {

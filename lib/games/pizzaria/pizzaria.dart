@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common.dart';
+import '../../familia/diario.dart';
 import '../../i18n.dart';
 import '../../recompensas/recompensas.dart';
 import 'regras.dart';
@@ -112,6 +113,9 @@ class PizzariaDaJuliaState extends State<PizzariaDaJulia> {
     Sfx.win();
     if (!_errouPizza && !_errouTroco) dePrimeira++;
     Recompensas.registrar('pizza_cliente');
+    Diario.pedido(pedido, pizza: !_errouPizza, troco: !_errouTroco);
+    // No último cliente, guarda já: sair antes da janela não perde as estrelas.
+    if (cliente + 1 == clientesPorPartida) Store.addEstrelas(estrelasDaPartida(dePrimeira));
     setState(() => _etapa = _Etapa.tchau);
     _timer = Timer(const Duration(milliseconds: 1300), () {
       if (cliente + 1 < clientesPorPartida) {
@@ -130,6 +134,7 @@ class PizzariaDaJuliaState extends State<PizzariaDaJulia> {
       titulo: tr('pizza_fim'),
       msg: tr('pizza_primeira', {'a': dePrimeira, 'b': clientesPorPartida}),
       estrelas: estrelasDaPartida(dePrimeira),
+      ganhar: 0,
     );
     if (!mounted) return;
     deNovo ? _comecar(n) : _sair();
@@ -143,6 +148,7 @@ class PizzariaDaJuliaState extends State<PizzariaDaJulia> {
         },
         child: TelaJogo(
           titulo: '🍕 ${tr('pizza')}',
+          fala: nivel == null ? tr('como_pizza') : _fala,
           onVoltar: nivel == null ? null : _sair,
           child: nivel == null
               ? Escolha<NivelPizza>(
@@ -185,6 +191,15 @@ class PizzariaDaJuliaState extends State<PizzariaDaJulia> {
           ),
         ),
       ]);
+
+  /// O que o cliente está dizendo, para ler em voz alta.
+  String get _fala => switch (_etapa) {
+        _Etapa.tchau => tr('pizza_obrigado'),
+        _Etapa.troco => tr(_errouTroco ? 'pizza_ajuda_troco' : 'pizza_conta', {'a': pedido.preco, 'b': pedido.pago, 'n': pedido.troco}),
+        _Etapa.pizza when _faltou => tr('pizza_falta'),
+        _Etapa.pizza => '${tr(_errouPizza ? 'pizza_ajuda' : 'pizza_quero')} '
+            '${[for (final (g, f) in pedido.itens) tr('voz_fatia', {'f': tr(f.chave), 'i': tr('ing_${g.name}')})].join(', ')}',
+      };
 
   Widget _balao() {
     final Widget fala = switch (_etapa) {
