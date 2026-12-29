@@ -92,6 +92,8 @@ Principal: Educação · Secundária: Jogos (Família)
 ## Privacidade do app (App Privacy)
 Dados de uso → Interação com o produto: coletado, NÃO vinculado ao usuário, NÃO usado para rastreamento; finalidade: Analytics. (Contagem anônima de jogos abertos.)
 
+Conteúdo de usuário → Conteúdos de jogos (desde a 2.0): coletado, NÃO vinculado ao usuário, NÃO usado para rastreamento; finalidade: Funcionalidade do app. (Jogadas da partida à distância.)
+
 ## Preço
 Gratuito
 

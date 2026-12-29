@@ -31,9 +31,11 @@ sem envio para revisão.
 ## Segurança dos dados
 - Coleta dados? **Sim**: Atividade no app > Interações no app
   (só "o app abriu" e "tal jogo abriu", com idioma, versão e sistema).
+- Desde a 2.0 (salvo em 28/12/2026): também **Outras ações**, que são as jogadas da partida à distância.
+  Coletado, não compartilhado, não efêmero (fica em arquivo no servidor durante a partida), opcional; finalidade: **Funcionalidade do app**.
 - Compartilha com terceiros? **Não**.
 - Obrigatório ou opcional? **Opcional**: desliga em Configurações > Estatísticas anônimas.
-- Finalidade: **Análise**.
+- Finalidade das interações: **Análise**.
 - Criptografado no envio? **Sim** (HTTPS).
 - Dá para pedir exclusão? **Não**: só guardamos totais por dia, sem saber de quem são.
 - Nomes dos jogadores, estrelas, missões e figurinhas ficam só no aparelho e não contam como coleta.
