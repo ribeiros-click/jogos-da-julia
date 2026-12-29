@@ -42,9 +42,9 @@ roda direto no navegador.
 | | Jogo | Como brinca |
 |---|---|---|
 | 🃏 | **Memória Mágica** | Vire as cartas e encontre os pares de bichinhos. Fácil, médio e difícil. |
-| 🍉 | **Tabuada Ninja** | As frutas sobem pela tela; corte a que tem o resultado certo. Tabuada do 2 ao 10. |
-| 🔍 | **Caça-Palavras** | Arraste o dedo sobre as palavras escondidas: animais, frutas, cores e escola. |
-| 🌷 | **Forca da Flor** | Adivinhe a palavra letra por letra. A cada erro, uma pétala cai. |
+| 🍉 | **Tabuada Ninja** | No jeito calmo não há pressa: se errar, as frutas aparecem em fileiras para mostrar a conta, e ela volta mais tarde. No rápido, as frutas sobem pela tela. Tabuada do 2 ao 10, e cada conta aprendida vira flor na Horta da Tabuada. |
+| 🔍 | **Caça-Palavras** | Encontre palavras escondidas sobre animais, frutas, cores, escola e casa. São três tamanhos, e a dica mostra por onde começar. |
+| 🌷 | **Forca da Flor** | Adivinhe a palavra letra por letra. A cada erro uma pétala cai. Se estiver difícil, peça para ver o desenho ou ganhe uma letra. |
 | 🎨 | **Estúdio de Pintura** | Pinte desenhos com 16 cores. A pintura fica salva para continuar depois. |
 | ⭐ | **Pula Estrela** | Ajude a estrelinha a subir de nuvem em nuvem pegando corações. |
 | 🌸 | **Jardim Encantado** | Junte 3 flores, frutas ou cristais iguais. São 20 fases mágicas. |
@@ -53,7 +53,8 @@ roda direto no navegador.
 | 🔴 | **Quatro em Linha** | Solte as fichas e junte quatro. Para dois ou contra o computador, em três níveis. |
 | 🎹 | **Pianinho Mágico** | Ouça a melodia e repita, toque músicas conhecidas seguindo as teclas que brilham ou invente a sua. |
 | 🐱 | **Labirinto do Gatinho** | Arraste o gatinho até a mamãe. São 24 fases no quintal, nos telhados e na floresta, com peixinhos, chaves e botões que abrem portões. |
-| 🍕 | **Pizzaria da Julia** | Os bichinhos pedem pizzas em frações: metade queijo, um quarto tomate... Monte, sirva e dê o troco em moedas, em três níveis. |
+| 🍕 | **Pizzaria da Julia** | Os bichinhos pedem pizzas em frações: metade queijo, um quarto tomate... Monte, sirva, dê o troco em moedas e descubra que 2/4 e 1/2 são a mesma quantidade. |
+| 🦉 | **Relógio da Coruja** | A coruja tem hora marcada em cada lugar! Gire os ponteiros até a hora certa e veja ela voar. Horas cheias, meias horas e minutos de 5 em 5. |
 | 👗 | **Ateliê de Moda** | Vista a Luna, a Maya e a Sofi com 43 roupas e acessórios, 12 cores e 5 estampas. Cumpra 10 desafios, como o dia de chuva e a festa, e guarde seus looks preferidos. |
 
 As estrelas ganhas em todos os jogos decoram o 🛏️ **Quartinho**. Troque as estrelas dos jogos por móveis, enfeites e bichinhos, e arraste tudo para arrumar do seu jeito. São 37 itens, e gastar estrelas não faz o nível cair.

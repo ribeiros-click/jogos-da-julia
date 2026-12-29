@@ -15,6 +15,7 @@ const _iconesJogo = {
   'caca': '🔍',
   'forca': '🌷',
   'pizza': '🍕',
+  'relogio': '🦉',
   'pintura': '🎨',
   'piano': '🎹',
   'moda': '👗',

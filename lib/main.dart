@@ -26,6 +26,7 @@ import 'games/pizzaria/pizzaria.dart';
 import 'games/placar.dart';
 import 'games/pula_estrela.dart';
 import 'games/quatro/quatro.dart';
+import 'games/relogio/relogio.dart';
 import 'games/tabuada.dart';
 import 'games/velha/velha.dart';
 import 'quartinho/quartinho.dart';
@@ -96,7 +97,8 @@ final jogos = [
   Jogo(Grupo.pensar, 'quatro', '🔴', const [Color(0xFFFFA3A3), Color(0xFFF0626E), Color(0xFFC23F4C)], () => const QuatroEmLinha()),
   Jogo(Grupo.criar, 'piano', '🎹', const [Color(0xFFA5B4FF), Color(0xFF5B6FE0), Color(0xFF4252B5)], () => const Pianinho()),
   Jogo(Grupo.aprender, 'pizza', '🍕', const [Color(0xFFFFB08F), Color(0xFFD9592B), Color(0xFFAB3F18)], () => const PizzariaDaJulia()),
-  Jogo(Grupo.criar, 'moda', '👗', const [Color(0xFFF3A6DD), Color(0xFFD24FB0), Color(0xFFA2378A)], () => const AtelieDeModa(), novo: true),
+  Jogo(Grupo.criar, 'moda', '👗', const [Color(0xFFF3A6DD), Color(0xFFD24FB0), Color(0xFFA2378A)], () => const AtelieDeModa()),
+  Jogo(Grupo.aprender, 'relogio', '🦉', const [Color(0xFFA9A0F0), Color(0xFF6558C8), Color(0xFF463A9C)], () => const RelogioDaCoruja(), novo: true),
 ];
 
 class Inicio extends StatefulWidget {
@@ -214,14 +216,29 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
         ),
       );
 
-  /// Grupo de 3 fica em três colunas; de 2 ou 4, em duas; de 1, na largura toda.
-  static int _colunas(int n) => n == 1 ? 1 : (n % 3 == 0 ? 3 : 2);
+  /// Quantos cartões em cada linha do grupo: 3 = 3, 4 = 2+2, 5 = 3+2.
+  static List<int> _linhas(int n) => switch (n) {
+        <= 0 => const [],
+        1 => const [1],
+        2 || 4 => [2, ..._linhas(n - 2)],
+        _ => [3, ..._linhas(n - 3)],
+      };
+
+  static Iterable<List<Jogo>> _emLinhas(List<Jogo> l) sync* {
+    var k = 0;
+    for (final n in _linhas(l.length)) {
+      yield l.sublist(k, k += n);
+    }
+  }
 
   Widget _jogos() => LayoutBuilder(builder: (_, box) {
         final grupos = [for (final g in Grupo.values) (g, jogos.where((j) => j.grupo == g).toList())];
-        final linhas = grupos.fold(0, (t, g) => t + (g.$2.length / _colunas(g.$2.length)).ceil());
-        // o que sobra da tela é dividido entre as linhas de cartões
-        final altura = ((box.maxHeight - 238 - grupos.length * 30) / linhas - 12).clamp(65.0, 128.0);
+        final linhas = [for (final g in grupos) ..._linhas(g.$2.length)];
+        // o que sobra da tela é dividido entre as linhas de cartões;
+        // as de três precisam de 80 para o nome caber embaixo do desenho
+        final sobra = box.maxHeight - 238 - grupos.length * 30 - linhas.length * 12, tres = linhas.where((n) => n == 3).length;
+        final igual = sobra / linhas.length;
+        final altura = (igual >= 80 || tres == linhas.length ? igual : (sobra - tres * 80) / (linhas.length - tres)).clamp(65.0, 128.0);
         var i = 0;
         return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 20), children: [
           Row(children: [
@@ -275,14 +292,12 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
               padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
               child: Text(tr('grupo_${g.name}'), style: fonte(18)),
             ),
-            for (var k = 0; k < lista.length; k += _colunas(lista.length))
+            for (final linha in _emLinhas(lista))
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Row(children: [
-                  for (var c = k; c < k + _colunas(lista.length); c++) ...[
-                    if (c > k) const SizedBox(width: 10),
-                    Expanded(child: c < lista.length ? _cartao(lista[c], i++, _colunas(lista.length) == 3 ? max(88, altura) : altura, _colunas(lista.length)) : const SizedBox()),
-                  ],
+                child: Row(spacing: 10, children: [
+                  for (final j in linha)
+                    Expanded(child: _cartao(j, i++, linha.length == 3 ? max(80, altura) : altura, linha.length)),
                 ]),
               ),
           ],
@@ -384,7 +399,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
         offset: Offset(0, sin(_anim.value * 2 * pi + i) * 3),
         child: Transform.rotate(angle: sin(_anim.value * 2 * pi + i) * .06, child: c),
       ),
-      child: Text(j.icone, style: TextStyle(fontSize: colunas == 3 || MediaQuery.sizeOf(context).width < 360 ? 29 : 40, height: 1.15)),
+      child: Text(j.icone, style: TextStyle(fontSize: colunas == 3 ? 26 : (MediaQuery.sizeOf(context).width < 360 ? 29 : 40), height: 1.15)),
     );
     final nome = LayoutBuilder(
       builder: (_, b) => FittedBox(
@@ -426,12 +441,12 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
         if (j.novo)
           Positioned(
             right: 8,
-            top: -7,
+            top: -11,
             child: IgnorePointer(
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 1),
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
-                child: Text(tr('novo'), style: fonte(13, w: FontWeight.w700, color: j.cores[2])),
+                child: Text(tr('novo'), style: fonte(12, w: FontWeight.w700, color: j.cores[2])),
               ),
             ),
           ),

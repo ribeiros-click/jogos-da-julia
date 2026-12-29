@@ -69,6 +69,13 @@ class Diario {
     _salvar('ap_pizza', m);
   }
 
+  /// Uma hora posta no relógio; [nivel] é cheias, meias ou cinco.
+  static void hora(String nivel, bool dePrimeira) {
+    final m = _ler(Store.prefs, 'ap_relogio');
+    _anotar(m, nivel, dePrimeira);
+    _salvar('ap_relogio', m);
+  }
+
   static void palavra(String p) {
     final m = _ler(Store.prefs, 'ap_palavras'), hoje = dia(Recompensas.agora());
     m[hoje] = {...((m[hoje] ?? []) as List).cast<String>(), p}.toList();
@@ -108,6 +115,11 @@ class Diario {
   static Map<String, Dominio> pizzaria(Dados d) {
     final m = _ler(d, 'ap_pizza');
     return {for (final k in const ['2', '4', '8', 'troco']) k: _dominio(m[k])};
+  }
+
+  static Map<String, Dominio> relogio(Dados d) {
+    final m = _ler(d, 'ap_relogio');
+    return {for (final k in const ['cheias', 'meias', 'cinco']) k: _dominio(m[k])};
   }
 
   static Set<String> palavrasDaSemana(Dados d) {

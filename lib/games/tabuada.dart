@@ -8,6 +8,8 @@ import '../common.dart';
 import '../familia/diario.dart';
 import '../recompensas/recompensas.dart';
 import '../i18n.dart';
+import 'horta.dart';
+import 'tabuada_calma.dart';
 
 class Tabuada extends StatefulWidget {
   const Tabuada({super.key});
@@ -26,7 +28,6 @@ class _Fruta {
 }
 
 class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
-  static const frutas = ['🍉', '🍎', '🍊', '🍋', '🍓', '🍑', '🍍', '🥝', '🍇', '🍒', '🍐', '🥭'];
   static const meta = 10;
   int? tab; // null = escolhendo; 0 = misturada
   late final Ticker _ticker = createTicker(_tick);
@@ -37,6 +38,9 @@ class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
   bool fim = false, esperando = false;
   bool _errou = false; // já errou esta conta
   final timers = <Timer>[];
+
+  /// Sem pressa é o padrão; quem gosta de correr escolhe a rápida.
+  static bool get rapida => Store.prefs.getBool('tabuada_rapida') ?? false;
 
   @override
   void dispose() {
@@ -60,6 +64,7 @@ class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
 
   void jogar(int t) {
     _pararTimers();
+    if (!rapida) return setState(() => tab = t);
     setState(() {
       tab = t;
       vidas = 3;
@@ -83,16 +88,10 @@ class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
     a = tab == 0 ? rand(2, 10) : tab!;
     b = rand(1, 10);
     resp = a * b;
-    final op = <int>{resp};
-    var guarda = 0;
-    while (op.length < 4 && guarda++ < 100) {
-      final c = pick([resp + rand(-3, 3), a * (b + pick([-1, 1])), (a + pick([-1, 1])) * b, resp + pick([-10, 10])]);
-      if (c > 0) op.add(c.toInt());
-    }
     final slot = area.width / 4;
     final vel = area.height / (7.5 - min(acertos, 8) * .45);
     fs = [
-      for (final (i, v) in shuffled(op).indexed)
+      for (final (i, v) in opcoesDaConta(a, b).indexed)
         _Fruta(v, pick(frutas), slot * i + slot / 2 - 42, area.height + 20 + rand(0, 160), vel * (.85 + rng.nextDouble() * .3)),
     ];
     esperando = _errou = false;
@@ -179,11 +178,36 @@ class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
         onPopInvokedWithResult: (pop, _) {
           if (!pop) _sair();
         },
-        child: TelaJogo(
+        child: tab != null && !rapida ? TabuadaCalma(tab: tab!, onSair: _sair) : TelaJogo(
           titulo: '🍉 ${tr('tabuada')}',
           fala: tab == null ? tr('como_tabuada') : (resp == 0 ? null : '$a × $b'),
           child: tab == null
               ? Escolha<int>(
+                  topo: Column(children: [
+                    Seletor<bool>(
+                      opcoes: [(false, '🐢 ${tr('tab_calma')}'), (true, '🐇 ${tr('tab_rapida')}')],
+                      valor: rapida,
+                      onMudar: (v) => setState(() => Store.prefs.setBool('tabuada_rapida', v)),
+                    ),
+                    BotaoFofo(
+                      key: const Key('abrir_horta'),
+                      sombra: const Color(0xFF6BCB77),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      onTap: _abrirHorta,
+                      child: Row(children: [
+                        const Text('🌻', style: TextStyle(fontSize: 30)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(tr('horta'), style: fonte(18)),
+                            Text(tr('horta_n', {'n': Horta.floridas}), style: fonte(14, w: FontWeight.w400, color: Cores.ink2)),
+                          ]),
+                        ),
+                        const Icon(Icons.chevron_right_rounded, color: Cores.ink2),
+                      ]),
+                    ),
+                    const SizedBox(height: 8),
+                  ]),
                   titulo: tr('qual_tabuada'),
                   corIcone: const Color(0xFFE8590C),
                   opcoes: [
@@ -195,6 +219,13 @@ class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
               : _jogo(),
         ),
       );
+
+  /// Tocar num canteiro da horta já abre a tabuada dele.
+  Future<void> _abrirHorta() async {
+    final t = await Navigator.of(context).push<int>(MaterialPageRoute(builder: (_) => const Horta()));
+    if (!mounted) return;
+    t == null ? setState(() {}) : jogar(t);
+  }
 
   Widget _jogo() => Column(children: [
         Hud(children: [
@@ -230,7 +261,7 @@ class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTapDown: (_) => tocar(f),
-                        child: _FrutaView(f: f),
+                        child: FrutaNumero(f.e, f.v, cortada: f.cortada, erro: f.erro),
                       ),
                     ),
                 ]);
@@ -239,48 +270,4 @@ class _TabuadaState extends State<Tabuada> with SingleTickerProviderStateMixin {
           ),
         ),
       ]);
-}
-
-class _FrutaView extends StatelessWidget {
-  final _Fruta f;
-  const _FrutaView({required this.f});
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        key: ValueKey(f.erro),
-        tween: Tween(begin: f.erro > 0 ? 1 : 0, end: 0),
-        duration: const Duration(milliseconds: 400),
-        builder: (_, s, child) => Transform.translate(offset: Offset(sin(s * pi * 4) * 10, 0), child: child),
-        child: SizedBox(
-          width: 84,
-          height: 90,
-          child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
-            AnimatedScale(
-              scale: f.cortada ? 1.5 : 1,
-              duration: const Duration(milliseconds: 300),
-              child: AnimatedOpacity(
-                opacity: f.cortada ? 0 : 1,
-                duration: const Duration(milliseconds: 300),
-                child: AnimatedRotation(
-                  turns: f.cortada ? .12 : 0,
-                  duration: const Duration(milliseconds: 300),
-                  child: Text(f.e, style: const TextStyle(fontSize: 60)),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 0,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
-                decoration: BoxDecoration(
-                  color: f.cortada ? Cores.green : (f.erro > 0 ? Cores.red : Colors.white),
-                  borderRadius: BorderRadius.circular(99),
-                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .12), offset: const Offset(0, 3))],
-                ),
-                child: Text('${f.v}',
-                    style: fonte(22, w: FontWeight.w700, color: (f.cortada || f.erro > 0) ? Colors.white : Cores.ink)),
-              ),
-            ),
-          ]),
-        ),
-      );
 }

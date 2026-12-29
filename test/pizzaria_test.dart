@@ -56,6 +56,15 @@ void main() {
     }
   });
 
+  test('a fração errada pode ser pedida de novo', () {
+    final r = Random(2);
+    for (var k = 0; k < 200; k++) {
+      expect(novoPedido(NivelPizza.cozinheira, r, com: 'fr_3_8').tem('fr_3_8'), isTrue);
+      expect(novoPedido(NivelPizza.chef, r, com: 'fr_2_4').tem('fr_2_4'), isTrue);
+      expect(novoPedido(NivelPizza.aprendiz, r, com: 'fr_7_8').fatias, 4); // não existe no nível
+    }
+  });
+
   test('estrelas da partida', () => expect([0, 3, 4, 5, 6].map(estrelasDaPartida), [1, 1, 2, 2, 3]));
 
   Future<PizzariaDaJuliaState> abrir(WidgetTester t, String nivel, [Size tela = const Size(375, 667)]) async {
@@ -100,6 +109,8 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     expect(find.text('De primeira: 6 de 6'), findsOneWidget);
     expect(Recompensas.progresso('pizza'), 6);
+    expect(PizzariaDaJuliaState.melhor(NivelPizza.aprendiz), 3);
+    expect(Store.prefs.getStringList('pizza_rever'), isEmpty);
     expect(Store.estrelas.value, greaterThanOrEqualTo(3));
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 3));
@@ -146,6 +157,9 @@ void main() {
     await t.pump(const Duration(milliseconds: 1400));
     expect(find.text('Cliente 2 de 6'), findsOneWidget);
     expect(find.text('👍 0'), findsOneWidget);
+    final rever = Store.prefs.getStringList('pizza_rever')!;
+    expect(rever, isNotEmpty);
+    expect(rever.every(p.tem), isTrue);
 
     await montar(t, s.pedido); // sair no meio não quebra
     await t.binding.handlePopRoute();
@@ -171,6 +185,13 @@ void main() {
         await fatia(t, 0, 8, p.modelo[0]);
         await t.tap(find.byKey(const Key('servir')));
         await t.pump();
+        // chef: na primeira vez, 2/4 e 1/2 aparecem lado a lado
+        if (i == Idioma.pt && tela.width == 320) expect(find.byKey(const Key('igual')), findsOneWidget);
+        if (find.byKey(const Key('igual')).evaluate().isNotEmpty) {
+          expect(t.takeException(), isNull, reason: 'comparação ${i.name} $tela');
+          await t.tap(find.byKey(const Key('servir')));
+          await t.pump();
+        }
         for (var k = 0; k < 13; k++) {
           await t.tap(find.byKey(const Key('moeda_20')));
           await t.pump();

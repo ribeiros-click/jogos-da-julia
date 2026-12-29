@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/gestures.dart' show EagerGestureRecognizer;
 import 'package:material_ui/material_ui.dart';
 
 import '../common.dart';
@@ -11,6 +12,20 @@ import '../palavras.dart';
 /// Conta só as tentativas erradas, nunca o tempo: ler devagar não tira estrela.
 int estrelasCaca(int erros) => erros <= 6 ? 3 : erros <= 12 ? 2 : 1;
 
+/// Lado da grade, quantas palavras e em que direções elas ficam.
+enum TamanhoCaca {
+  pequena(7, 5, [(0, 1), (1, 0)]),
+  media(9, 6, [(0, 1), (1, 0), (1, 1)]),
+  grande(10, 9, [(0, 1), (1, 0), (1, 1)]);
+
+  final int lado, palavras;
+  final List<(int, int)> direcoes;
+  const TamanhoCaca(this.lado, this.palavras, this.direcoes);
+}
+
+/// Cada dica pesa como três tentativas erradas: duas ainda dão 3 estrelas.
+const pesoDaDica = 3;
+
 class CacaPalavras extends StatefulWidget {
   const CacaPalavras({super.key});
   @override
@@ -18,10 +33,16 @@ class CacaPalavras extends StatefulWidget {
 }
 
 class _CacaPalavrasState extends State<CacaPalavras> {
-  static const n = 9;
-  static const coresPalavras = [Cores.pink, Cores.purple, Cores.green, Color(0xFFFF9F43), Color(0xFF48A9F0), Color(0xFFE056FD)];
+  static const coresPalavras = [Cores.pink, Cores.purple, Cores.green, Color(0xFFFF9F43), Color(0xFF48A9F0), Color(0xFFE056FD), Color(0xFFB8860B), Color(0xFF1F9A7C), Color(0xFFD9592B)];
 
   String? tema;
+  int n = 9;
+  final _comeco = <String, int>{}; // onde está a primeira letra de cada palavra
+  final _comAcento = <String, String>{}; // como a palavra aparece na lista
+  String? _dica; // palavra com a primeira letra acesa
+
+  static TamanhoCaca get tamanho =>
+      TamanhoCaca.values[(Store.prefs.getInt('caca_tamanho') ?? 1).clamp(0, TamanhoCaca.values.length - 1)];
   late List<List<String>> grade;
   late List<String> palavras;
   final extras = <String, String>{}; // em chinês: PINGGUO → 苹果
@@ -45,15 +66,18 @@ class _CacaPalavrasState extends State<CacaPalavras> {
   }
 
   void jogar(String t) {
+    final tam = tamanho;
+    n = tam.lado;
     final g = List.generate(n, (_) => List.filled(n, ''));
     final colocadas = <String>[];
-    const dirs = [(0, 1), (1, 0), (1, 1)];
     extras.clear();
+    _comeco.clear();
+    _comAcento.clear();
     for (final original in shuffled(temasCaca[t]!)) {
-      final w = palavraBase(original);
-      if (colocadas.length == 6) break;
+      final w = palavraSimples(original);
+      if (colocadas.length == tam.palavras) break;
       for (var tent = 0; tent < 300; tent++) {
-        final (dr, dc) = pick(dirs);
+        final (dr, dc) = pick(tam.direcoes);
         final maxR = n - 1 - dr * (w.length - 1), maxC = n - 1 - dc * (w.length - 1);
         if (maxR < 0 || maxC < 0) break;
         final r = rand(0, maxR), c = rand(0, maxC);
@@ -70,6 +94,8 @@ class _CacaPalavrasState extends State<CacaPalavras> {
           g[r + dr * i][c + dc * i] = w[i];
         }
         colocadas.add(w);
+        _comeco[w] = r * n + c;
+        _comAcento[w] = palavraBase(original);
         if (palavraExtra(original) case final e?) extras[w] = e;
         break;
       }
@@ -89,6 +115,17 @@ class _CacaPalavrasState extends State<CacaPalavras> {
       selecao = [];
       inicio = atual = null;
       erros = 0;
+      _dica = null;
+    });
+  }
+
+  /// Acende a primeira letra de uma palavra que falta.
+  void _darDica() {
+    if (_dica != null || achadas.length == palavras.length) return;
+    Sfx.pop();
+    setState(() {
+      _dica = pick(palavras.where((w) => !achadas.contains(w)).toList());
+      erros += pesoDaDica;
     });
   }
 
@@ -119,6 +156,7 @@ class _CacaPalavrasState extends State<CacaPalavras> {
     Recompensas.registrar('caca_palavra');
     setState(() {
       achadas.add(w);
+      if (_dica == w) _dica = null;
       final cor = coresPalavras[(achadas.length - 1) % coresPalavras.length];
       for (final i in l) {
         corCelula[i] = cor;
@@ -186,6 +224,11 @@ class _CacaPalavrasState extends State<CacaPalavras> {
           fala: tr(tema == null ? 'como_caca' : 'caca_dica'),
           child: tema == null
               ? Escolha<String>(
+                  topo: Seletor<TamanhoCaca>(
+                    opcoes: [for (final t in TamanhoCaca.values) (t, tr('caca_${t.name}'))],
+                    valor: tamanho,
+                    onMudar: (t) => setState(() => Store.prefs.setInt('caca_tamanho', t.index)),
+                  ),
                   titulo: tr('escolha_tema'),
                   opcoes: [for (final t in temasCaca.keys) Opcao(tr(t), iconesTemas[t]!, t)],
                   onEscolha: jogar,
@@ -199,12 +242,24 @@ class _CacaPalavrasState extends State<CacaPalavras> {
           Hud(children: [
             Text('${iconesTemas[tema]} ${tr(tema!)}', style: fonte(17, w: FontWeight.w500)),
             Text(tr('achadas_n', {'a': achadas.length, 'b': palavras.length}), style: fonte(17, w: FontWeight.w500)),
+            BotaoFofo(
+              key: const Key('dica'),
+              raio: 16,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              onTap: _dica == null ? _darDica : null,
+              child: Text('💡 ${tr('dica')}', style: fonte(16)),
+            ),
           ]),
           LayoutBuilder(builder: (_, box) {
             final tam = min(box.maxWidth, 440.0);
             final lado = tam / n;
             return Center(
-              child: Listener(
+              // arrastar na grade não rola a tela
+              child: RawGestureDetector(
+                gestures: {
+                  EagerGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(EagerGestureRecognizer.new, (_) {}),
+                },
+                child: Listener(
                 onPointerDown: (e) => _down(celula(e.localPosition, lado)),
                 onPointerMove: (e) => _move(celula(e.localPosition, lado)),
                 onPointerUp: (_) => _up(),
@@ -216,6 +271,7 @@ class _CacaPalavrasState extends State<CacaPalavras> {
                     for (var i = 0; i < n * n; i++) _celula(i, lado),
                   ]),
                 ),
+              ),
               ),
             );
           }),
@@ -230,7 +286,7 @@ class _CacaPalavrasState extends State<CacaPalavras> {
                   borderRadius: BorderRadius.circular(99),
                   boxShadow: const [BoxShadow(color: Color(0xFFECDCF3), offset: Offset(0, 3))],
                 ),
-                child: Text(extras[w] == null ? w : '${extras[w]} $w',
+                child: Text(extras[w] == null ? _comAcento[w]! : '${extras[w]} $w',
                     style: fonte(17, color: achadas.contains(w) ? Colors.white : Cores.ink).copyWith(
                       decoration: achadas.contains(w) ? TextDecoration.lineThrough : null,
                       decorationColor: Colors.white,
@@ -246,7 +302,7 @@ class _CacaPalavrasState extends State<CacaPalavras> {
 
   Widget _celula(int i, double lado) {
     final sel = selecao.contains(i);
-    final cor = corCelula[i];
+    final cor = corCelula[i], dica = _dica != null && _comeco[_dica] == i;
     return SizedBox(
       width: lado,
       height: lado,
@@ -259,12 +315,13 @@ class _CacaPalavrasState extends State<CacaPalavras> {
             duration: const Duration(milliseconds: 200),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: sel ? const Color(0xFFFFE08A) : (cor ?? Colors.white),
+              color: sel || dica ? const Color(0xFFFFE08A) : (cor ?? Colors.white),
+              border: dica ? Border.all(color: Cores.pinkDark, width: 3) : null,
               borderRadius: BorderRadius.circular(10),
               boxShadow: const [BoxShadow(color: Color(0xFFECDCF3), offset: Offset(0, 3))],
             ),
             child: Text(grade[i ~/ n][i % n],
-                style: fonte(lado * .5, color: cor != null && !sel ? Colors.white : Cores.ink)),
+                style: fonte(lado * .5, color: cor != null && !sel && !dica ? Colors.white : Cores.ink)),
           ),
         ),
       ),

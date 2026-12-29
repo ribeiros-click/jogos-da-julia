@@ -47,7 +47,7 @@ class _EspacoDosPaisState extends State<EspacoDosPais> {
         if (Perfis.lista.length > 1) _quem(p),
         _semana(p, d),
         _tabuada(d),
-        _pizzaEForca(d),
+        _outros(d),
         _criancas(),
         _copia(),
       ]),
@@ -175,18 +175,23 @@ class _EspacoDosPaisState extends State<EspacoDosPais> {
         child: Text(t, style: fonte(14, w: FontWeight.w500)),
       );
 
-  Widget _pizzaEForca(Dados d) {
+  Widget _linha(String nome, Dominio x) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(children: [
+          Expanded(child: Text(nome, style: fonte(17, w: FontWeight.w500))),
+          const SizedBox(width: 8),
+          _selo(tr('dom_${x.name}'), x),
+        ]),
+      );
+
+  Widget _outros(Dados d) {
     final palavras = Diario.palavrasDaSemana(d).length;
     return _caixa('🍕 ${tr('pizza')}', [
-      for (final e in Diario.pizzaria(d).entries)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Row(children: [
-            Expanded(child: Text(tr('pz_${e.key}'), style: fonte(17, w: FontWeight.w500))),
-            const SizedBox(width: 8),
-            _selo(tr('dom_${e.value.name}'), e.value),
-          ]),
-        ),
+      for (final e in Diario.pizzaria(d).entries) _linha(tr('pz_${e.key}'), e.value),
+      const SizedBox(height: 10),
+      Text('🦉 ${tr('relogio')}', style: fonte(20)),
+      const SizedBox(height: 4),
+      for (final e in Diario.relogio(d).entries) _linha(tr('rel_${e.key}'), e.value),
       const SizedBox(height: 10),
       Text('🌷 ${tr('forca')}', style: fonte(20)),
       const SizedBox(height: 4),

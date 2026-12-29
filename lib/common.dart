@@ -344,6 +344,9 @@ class _TelaJogoState extends State<TelaJogo> {
       );
 }
 
+/// "⭐⭐☆": o melhor resultado num nível.
+String estrelinhas(int n) => '⭐' * n.clamp(0, 3) + '☆' * (3 - n.clamp(0, 3));
+
 class Opcao<T> {
   final String rotulo;
   final String icone;
@@ -359,7 +362,8 @@ class Escolha<T> extends StatelessWidget {
   final List<Opcao<T>> opcoes;
   final ValueChanged<T> onEscolha;
   final Color? corIcone;
-  const Escolha({super.key, required this.titulo, required this.opcoes, required this.onEscolha, this.corIcone});
+  final Widget? topo; // ajustes do jogo, acima do título
+  const Escolha({super.key, required this.titulo, required this.opcoes, required this.onEscolha, this.corIcone, this.topo});
   @override
   Widget build(BuildContext context) {
     final linhas = <Widget>[];
@@ -380,7 +384,8 @@ class Escolha<T> extends StatelessWidget {
     }
     return SingleChildScrollView(
       child: Column(children: [
-        Padding(padding: const EdgeInsets.only(bottom: 14, top: 4), child: Text(titulo, style: fonte(24))),
+        ?topo,
+        Padding(padding: const EdgeInsets.only(bottom: 14, top: 4), child: Text(titulo, textAlign: TextAlign.center, style: fonte(24))),
         for (final l in linhas) Padding(padding: const EdgeInsets.only(bottom: 12), child: l),
       ]),
     );
@@ -400,6 +405,50 @@ class Escolha<T> extends StatelessWidget {
             ]),
           ),
         ),
+      );
+}
+
+/// Escolha de uma opção entre poucas, lado a lado.
+class Seletor<T> extends StatelessWidget {
+  final List<(T, String)> opcoes;
+  final T valor;
+  final ValueChanged<T> onMudar;
+  const Seletor({super.key, required this.opcoes, required this.valor, required this.onMudar});
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+        child: Row(children: [
+          for (final (v, texto) in opcoes)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: v == valor,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (v == valor) return;
+                    Sfx.tap();
+                    onMudar(v);
+                  },
+                  child: Container(
+                    height: 46,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    decoration: BoxDecoration(
+                      color: v == valor ? Cores.purpleDark : Colors.transparent,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(texto, style: fonte(17, color: v == valor ? Colors.white : Cores.ink)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ]),
       );
 }
 

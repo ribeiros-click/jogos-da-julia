@@ -4,22 +4,22 @@
 Jogos da Julia
 
 ## Descrição curta (máx. 80 caracteres)
-14 jogos fofos para crianças: memória, tabuada, labirinto, pizzaria e mais!
+15 jogos fofos para crianças: memória, tabuada, relógio, pizzaria e mais!
 
 ## Descrição completa
-Jogos da Julia é uma coleção de 14 jogos coloridos e divertidos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e quase tudo funciona sem internet. Disponível em português, inglês, espanhol, italiano e chinês.
+Jogos da Julia é uma coleção de 15 jogos coloridos e divertidos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e quase tudo funciona sem internet. Disponível em português, inglês, espanhol, italiano e chinês.
 
 🃏 MEMÓRIA MÁGICA
 Vire as cartas e encontre os pares de bichinhos. Três níveis: fácil, médio e difícil.
 
 🍉 TABUADA NINJA
-As frutas sobem pela tela e você toca na que tem o resultado certo. Escolha a tabuada do 2 ao 10 ou jogue com todas misturadas.
+No jeito calmo não há pressa: se errar, as frutas aparecem em fileiras para mostrar a conta, e ela volta mais tarde. No rápido, as frutas sobem pela tela. Tabuada do 2 ao 10, e cada conta aprendida vira flor na Horta da Tabuada.
 
 🔍 CAÇA-PALAVRAS
-Encontre palavras escondidas sobre animais, frutas, cores e escola. É só arrastar o dedo sobre a palavra.
+Encontre palavras escondidas sobre animais, frutas, cores, escola e casa. São três tamanhos, e a dica mostra por onde começar.
 
 🌷 FORCA DA FLOR
-Adivinhe a palavra letra por letra. A cada erro uma pétala cai: será que a florzinha continua sorrindo?
+Adivinhe a palavra letra por letra. A cada erro uma pétala cai. Se estiver difícil, peça para ver o desenho ou ganhe uma letra.
 
 🎨 ESTÚDIO DE PINTURA
 Pinte uma flor, uma casinha, um peixinho e uma borboleta com 16 cores. A pintura fica salva para continuar depois.
@@ -46,7 +46,10 @@ Ouça a melodia e repita, toque músicas conhecidas seguindo as teclas que brilh
 Arraste o gatinho até a mamãe. São 24 fases no quintal, nos telhados e na floresta, com peixinhos, chaves e botões que abrem portões.
 
 🍕 PIZZARIA DA JULIA
-Os bichinhos pedem pizzas em frações: metade queijo, um quarto tomate... Monte, sirva e dê o troco em moedas, em três níveis.
+Os bichinhos pedem pizzas em frações: metade queijo, um quarto tomate... Monte, sirva, dê o troco em moedas e descubra que 2/4 e 1/2 são a mesma quantidade.
+
+🦉 RELÓGIO DA CORUJA
+A coruja tem hora marcada em cada lugar! Gire os ponteiros até a hora certa e veja ela voar. Horas cheias, meias horas e minutos de 5 em 5.
 
 👗 ATELIÊ DE MODA
 Vista a Luna, a Maya e a Sofi com 43 roupas e acessórios, 12 cores e 5 estampas. Cumpra 10 desafios, como o dia de chuva e a festa, e guarde seus looks preferidos.
@@ -58,10 +61,10 @@ Troque as estrelas dos jogos por móveis, enfeites e bichinhos, e arraste tudo p
 Para as brincadeiras fora da tela: marque os pontos de dois jogadores com os botões de mais e menos. Dê um nome a cada jogo, como "No restaurante", e continue depois de onde parou.
 
 🎯 MISSÕES, NÍVEIS E ÁLBUM
-Três missões novas por dia, níveis para subir e 48 figurinhas para colecionar, tudo ganho só brincando.
+Três missões novas por dia, níveis para subir e 51 figurinhas para colecionar, tudo ganho só brincando.
 
 👨‍👩‍👧 PARA A FAMÍLIA
-Até seis crianças no mesmo aparelho, cada uma com seu nome, rosto e progresso. No Espaço dos pais, protegido por uma conta, veja o tempo de jogo e o que vale treinar na tabuada, e guarde uma cópia de segurança. O app também lê as instruções em voz alta e tem opção de menos movimento.
+Até seis crianças no mesmo aparelho, cada uma com seu nome, rosto e progresso. No Espaço dos pais, protegido por uma conta, veja o tempo de jogo e o que vale treinar na tabuada e nas horas, e guarde uma cópia de segurança. O app também lê as instruções em voz alta e tem opção de menos movimento.
 
 ✨ POR QUE OS PAIS GOSTAM
 • Sem anúncios e sem compras dentro do app

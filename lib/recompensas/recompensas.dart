@@ -30,6 +30,7 @@ const metasFigurinha = <String, List<int>>{
   'caca': [6, 30, 90],
   'forca': [3, 10, 30],
   'pizza': [6, 30, 90],
+  'relogio': [6, 30, 90],
   'pintura': [1, 2, 4],
   'piano': [1, 4, 12],
   'moda': [1, 5, 10],
@@ -46,7 +47,7 @@ const especiais = <String, (String, int)>{
   'nivel10': ('👑', 10),
   'dia': ('🎯', 1),
   'missoes': ('🏅', 20),
-  'todos': ('🎪', 14),
+  'todos': ('🎪', 15),
 };
 
 final todasFigurinhas = [
@@ -70,6 +71,7 @@ const defsMissao = [
   DefMissao('caca', 'caca_palavra', 6),
   DefMissao('forca', 'forca_palavra', 2),
   DefMissao('pizza', 'pizza_cliente', 4),
+  DefMissao('relogio', 'relogio_hora', 4),
   DefMissao('pintura', 'pintura_desenho', 1),
   DefMissao('piano', 'piano_melodia', 4),
   DefMissao('moda', 'moda_look', 1),
@@ -210,6 +212,7 @@ class Recompensas {
       'caca' => _cont('caca_palavra'),
       'forca' => _cont('forca_palavra'),
       'pizza' => _cont('pizza_cliente'),
+      'relogio' => _cont('relogio_hora'),
       'pintura' => p.getKeys().where((k) => k.startsWith('pint_done_') && p.get(k) == true).length,
       'moda' => Atelie.feitos,
       'pula' => p.getInt('pula_recorde') ?? 0,

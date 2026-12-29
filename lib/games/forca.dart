@@ -19,10 +19,11 @@ class _ForcaState extends State<Forca> {
   static const maxErros = 6;
 
   String? escolha; // tema escolhido ou '*'
-  late String tema, original, palavra, simples; // original pode ter '|caracteres'
+  late String tema, original, palavra, simples, desenho; // original pode ter '|caracteres'
   final tentadas = <String>{};
   int erros = 0;
   bool fim = false, perdeu = false;
+  bool comDesenho = false, ajudou = false; // ajudas já usadas nesta palavra
   Timer? _t;
 
   @override
@@ -36,22 +37,48 @@ class _ForcaState extends State<Forca> {
     setState(() => escolha = null);
   }
 
+  /// Sorteia entre as que ela ainda não viu. Quando acabam, recomeça.
+  static (String, String) sortear(String escolha) {
+    final temas = temasForca;
+    final todas = [
+      for (final t in escolha == '*' ? temas.keys : [escolha])
+        for (final p in temas[t]!.keys) (t, p),
+    ];
+    String marca((String, String) x) => '${idioma.name}:${x.$1}:${x.$2}';
+    var vistas = Store.prefs.getStringList('forca_vistas') ?? [];
+    var novas = todas.where((x) => !vistas.contains(marca(x))).toList();
+    if (novas.isEmpty) {
+      final ultima = vistas.lastOrNull, marcas = todas.map(marca).toSet();
+      vistas = vistas.where((v) => !marcas.contains(v)).toList();
+      novas = todas.where((x) => marca(x) != ultima).toList();
+    }
+    final x = pick(novas);
+    Store.prefs.setStringList('forca_vistas', [...vistas, marca(x)]);
+    return x;
+  }
+
   void jogar(String e) {
     _t?.cancel();
-    final temas = temasForca;
-    final t = e == '*' ? pick(temas.keys.toList()) : e;
-    final o = pick(temas[t]!);
+    final (t, o) = sortear(e);
     final p = palavraBase(o);
     setState(() {
       escolha = e;
       tema = t;
       original = o;
+      desenho = temasForca[t]![o]!;
       palavra = p;
       simples = semAcento(p);
       tentadas.clear();
       erros = 0;
-      fim = perdeu = false;
+      fim = perdeu = comDesenho = ajudou = false;
     });
+  }
+
+  /// Uma letra certa de presente, uma vez por palavra.
+  void _ajudar() {
+    if (fim || ajudou) return;
+    setState(() => ajudou = true);
+    chutar(pick(simples.split('').where((c) => c != ' ' && !tentadas.contains(c)).toList()));
   }
 
   void chutar(String l) {
@@ -63,7 +90,8 @@ class _ForcaState extends State<Forca> {
         fim = true;
         Recompensas.registrar('forca_palavra');
         Diario.palavra(palavra);
-        final est = erros <= 1 ? 3 : erros <= 3 ? 2 : 1;
+        final usadas = erros + (ajudou ? 1 : 0); // a letra de ajuda vale um erro
+        final est = usadas <= 1 ? 3 : usadas <= 3 ? 2 : 1;
         Store.addEstrelas(est); // guarda já, mesmo que ela volte antes da janela
         _t = Timer(const Duration(milliseconds: 700), () => _resultado(tr('acertou'), tr('palavra_era', {'p': palavraMostrada(original)}), est, true));
       }
@@ -116,33 +144,37 @@ class _ForcaState extends State<Forca> {
           ),
         ]),
         Expanded(
-          child: Center(
-            child: AspectRatio(aspectRatio: 200 / 250, child: _Flor(caidas: erros, triste: perdeu)),
-          ),
+          child: Row(children: [
+            SizedBox(
+              width: 76,
+              child: _Ajuda(
+                key: const Key('ajuda_desenho'),
+                icone: comDesenho || perdeu ? desenho : '👀',
+                nome: tr('forca_desenho'),
+                usada: comDesenho || perdeu,
+                onTap: () => setState(() => comDesenho = true),
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: AspectRatio(aspectRatio: 200 / 250, child: _Flor(caidas: erros, triste: perdeu)),
+              ),
+            ),
+            SizedBox(
+              width: 76,
+              child: _Ajuda(key: const Key('ajuda_letra'), icone: '💡', nome: tr('forca_letra'), usada: ajudou, apagar: true, onTap: _ajudar),
+            ),
+          ]),
         ),
         const SizedBox(height: 8),
-        Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
-          for (var i = 0; i < palavra.length; i++)
-            if (palavra[i] == ' ')
-              const SizedBox(width: 14)
-            else
-              Builder(builder: (_) {
-                final mostra = tentadas.contains(simples[i]);
-                final revela = mostra || perdeu;
-                return Container(
-                  width: 32,
-                  height: 44,
-                  alignment: Alignment.bottomCenter,
-                  decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Cores.purple, width: 4))),
-                  child: AnimatedScale(
-                    scale: revela ? 1 : 0,
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOutBack,
-                    child: Text(palavra[i], style: fonte(28, w: FontWeight.w700, color: mostra ? Cores.ink : Cores.red)),
-                  ),
-                );
-              }),
-        ]),
+        // sempre numa linha só: palavra comprida encolhe em vez de quebrar
+        FittedBox(
+          key: const Key('palavra'),
+          fit: BoxFit.scaleDown,
+          child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
+            for (var i = 0; i < palavra.length; i++) _letra(i),
+          ]),
+        ),
         const SizedBox(height: 14),
         LayoutBuilder(builder: (_, box) {
           const cols = 7, gap = 6.0;
@@ -160,6 +192,48 @@ class _ForcaState extends State<Forca> {
           ]);
         }),
       ]);
+
+  Widget _letra(int i) {
+    if (palavra[i] == ' ') return const SizedBox(width: 14);
+    final mostra = tentadas.contains(simples[i]);
+    return Container(
+      width: 32,
+      height: 44,
+      alignment: Alignment.bottomCenter,
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Cores.purple, width: 4))),
+      child: AnimatedScale(
+        scale: mostra || perdeu ? 1 : 0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutBack,
+        child: Text(palavra[i], style: fonte(28, w: FontWeight.w700, color: mostra ? Cores.ink : Cores.red)),
+      ),
+    );
+  }
+}
+
+/// Ajuda ao lado da flor; depois de usada mostra o desenho ou se apaga.
+class _Ajuda extends StatelessWidget {
+  final String icone, nome;
+  final bool usada, apagar;
+  final VoidCallback onTap;
+  const _Ajuda({super.key, required this.icone, required this.nome, required this.usada, required this.onTap, this.apagar = false});
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Opacity(
+          opacity: usada && apagar ? .4 : 1,
+          child: BotaoFofo(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            onTap: usada ? null : onTap,
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(icone, style: TextStyle(fontSize: usada && !apagar ? 38 : 28, height: 1.2)),
+                if (apagar || !usada) FittedBox(fit: BoxFit.scaleDown, child: Text(nome, style: fonte(15))),
+              ]),
+            ),
+          ),
+        ),
+      );
 }
 
 class _Tecla extends StatelessWidget {

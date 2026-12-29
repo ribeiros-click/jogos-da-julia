@@ -7,6 +7,7 @@ import 'package:jogos_da_julia/games/piano/piano.dart';
 import 'package:jogos_da_julia/games/pizzaria/pizzaria.dart';
 import 'package:jogos_da_julia/games/placar.dart';
 import 'package:jogos_da_julia/games/quatro/quatro.dart';
+import 'package:jogos_da_julia/games/relogio/relogio.dart';
 import 'package:jogos_da_julia/games/velha/velha.dart';
 import 'package:jogos_da_julia/i18n.dart';
 import 'package:jogos_da_julia/main.dart';
@@ -324,6 +325,8 @@ void main() {
           (const Pianinho(), ['piano_musicas', 'musica_brilha']),
           (const PizzariaDaJulia(), ['pizza_aprendiz']),
           (const PizzariaDaJulia(), ['pizza_chef']),
+          (const RelogioDaCoruja(), ['rel_cheias']),
+          (const RelogioDaCoruja(), ['rel_cinco']),
           (const AtelieDeModa(), ['moda_livre']),
           (const AtelieDeModa(), ['moda_desafios', 'moda_d_chuva']),
           (const AtelieDeModa(), ['moda_looks']),
@@ -349,7 +352,7 @@ void main() {
   testWidgets('telas cabem em todos os idiomas', (t) async {
     for (final i in Idioma.values) {
       I18n.atual.value = i;
-      for (final tela in [const Placar(), const JogoDaVelha(), const QuatroEmLinha(), const Pianinho(), const LabirintoDoGatinho(), const PizzariaDaJulia(), const AtelieDeModa()]) {
+      for (final tela in [const Placar(), const JogoDaVelha(), const QuatroEmLinha(), const Pianinho(), const LabirintoDoGatinho(), const PizzariaDaJulia(), const RelogioDaCoruja(), const AtelieDeModa()]) {
         await t.pumpWidget(const SizedBox());
         await abrir(t, tela);
         expect(t.takeException(), isNull, reason: i.name);

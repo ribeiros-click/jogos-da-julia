@@ -30,19 +30,22 @@ void main() {
     final soLetras = RegExp(r'^[A-Z]+$');
     for (final i in Idioma.values) {
       I18n.atual.value = i;
-      expect(temasCaca.keys.toSet(), {'animais', 'frutas', 'cores', 'escola'}, reason: i.name);
+      expect(temasCaca.keys.toSet(), {'animais', 'frutas', 'cores', 'escola', 'casa'}, reason: i.name);
       expect(temasForca.keys.toSet(), {'animais', 'frutas', 'escola', 'casa'}, reason: i.name);
       for (final lista in temasCaca.values) {
-        expect(lista.length, greaterThanOrEqualTo(6));
+        expect(lista.length, greaterThanOrEqualTo(20));
+        expect(lista.map(palavraSimples).toSet().length, lista.length);
         for (final p in lista) {
-          final w = palavraBase(p);
+          final w = palavraSimples(p);
           expect(soLetras.hasMatch(w), isTrue, reason: '${i.name}: $p');
           expect(w.length, lessThanOrEqualTo(9), reason: '${i.name}: $p');
           if (i == Idioma.zh) expect(palavraExtra(p), isNotNull, reason: p);
         }
       }
       for (final lista in temasForca.values) {
-        for (final p in lista) {
+        expect(lista.length, greaterThanOrEqualTo(15));
+        for (final p in lista.keys) {
+          expect(lista[p], isNotEmpty);
           expect(soLetras.hasMatch(semAcento(palavraBase(p))), isTrue, reason: '${i.name}: $p');
           if (i == Idioma.zh) expect(palavraExtra(p), isNotNull, reason: p);
         }

@@ -18,6 +18,9 @@ class Fracao {
     return Fracao(n ~/ m, d ~/ m);
   }
 
+  /// Dá para escrever de um jeito mais simples: 2/4 é o mesmo que 1/2.
+  bool get temIgual => n.gcd(d) > 1;
+
   String get chave => 'fr_${n}_$d';
 }
 
@@ -29,6 +32,7 @@ class Pedido {
 
   int get troco => pago - preco;
   bool get temTroco => pago > 0;
+  bool tem(String fracao) => itens.any((i) => i.$2.chave == fracao);
 
   bool confere(List<Ingrediente?> pizza) =>
       !pizza.contains(null) &&
@@ -51,7 +55,17 @@ List<int> moedasDe(NivelPizza n) => n == NivelPizza.chef ? const [1, 2, 5, 10, 2
 
 int _entre(Random r, int a, int b) => a + r.nextInt(b - a + 1);
 
-Pedido novoPedido(NivelPizza nivel, Random r) {
+/// Um pedido do nível. Com [com], procura um que tenha essa fração ('fr_3_8');
+/// se o nível não usa essa fração, vem um pedido qualquer.
+Pedido novoPedido(NivelPizza nivel, Random r, {String? com}) {
+  var p = _sortear(nivel, r);
+  for (var k = 0; com != null && !p.tem(com) && k < 200; k++) {
+    p = _sortear(nivel, r);
+  }
+  return p;
+}
+
+Pedido _sortear(NivelPizza nivel, Random r) {
   final total = nivel == NivelPizza.aprendiz ? 4 : 8;
   final divisoes = _divisoes[nivel]!;
   final partes = [...divisoes[r.nextInt(divisoes.length)]]..shuffle(r);

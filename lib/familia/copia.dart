@@ -34,11 +34,11 @@ class Copia {
 
   /// O que pode entrar por um arquivo, e de que tipo. O resto é ignorado.
   static final _tipos = <RegExp, bool Function(Object?)>{
-    RegExp(r'^(estrelas|estrelas_vida|nivel_visto|pula_recorde|piano_recorde|corrida_(moedas|fruta|fruta_usar|cesta|\d+)|(lab|jardim)_\d+|(cont|aberto)_\w+)$'):
+    RegExp(r'^(estrelas|estrelas_vida|nivel_visto|pula_recorde|piano_recorde|corrida_(moedas|fruta|fruta_usar|cesta|\d+)|(lab|jardim)_\d+|caca_tamanho|(pizza|relogio)_n_\w+|(cont|aberto)_\w+)$'):
         (v) => v is int && v >= 0,
-    RegExp(r'^(pint_done_\w+|moda_d_\w+|voz|calmo|vibrar)$'): (v) => v is bool,
+    RegExp(r'^(pint_done_\w+|moda_d_\w+|voz|calmo|vibrar|tabuada_rapida)$'): (v) => v is bool,
     RegExp(r'^(idioma|missoes|quarto|moda_(looks|livre|quarto)|ap_\w+)$'): (v) => v is String,
-    RegExp(r'^(figurinhas|quarto_itens|pint_(?!done_)\w+)$'): (v) => v is List && v.every((x) => x is String),
+    RegExp(r'^(figurinhas|quarto_itens|forca_vistas|pizza_(iguais|rever)|pint_(?!done_)\w+)$'): (v) => v is List && v.every((x) => x is String),
   };
 
   static bool aceita(String chave, Object? v) =>

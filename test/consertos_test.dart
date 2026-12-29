@@ -141,6 +141,7 @@ void main() {
   });
 
   testWidgets('tabuada: voltar logo depois da última conta', (t) async {
+    await Store.prefs.setBool('tabuada_rapida', true);
     await abrir(t, const Tabuada());
     await t.tap(find.text('Tabuada do 2'));
     await passar(t, 300);
@@ -163,7 +164,7 @@ void main() {
     await t.tap(find.text('Frutas'));
     await passar(t, 300);
     final letras = {
-      for (final e in find.descendant(of: find.byType(AnimatedScale), matching: find.byType(Text)).evaluate())
+      for (final e in find.descendant(of: find.byKey(const Key('palavra')), matching: find.byType(Text)).evaluate())
         semAcento((e.widget as Text).data!),
     }.where((l) => RegExp(r'^[A-Z]$').hasMatch(l));
     for (final l in letras.toList()) {
@@ -181,7 +182,7 @@ void main() {
     final g = [for (final e in celulas.evaluate()) (e.widget as Text).data!];
     expect(g.length, 81);
     final palavras = [
-      for (final e in find.descendant(of: find.byType(Wrap).last, matching: find.byType(Text)).evaluate()) (e.widget as Text).data!,
+      for (final e in find.descendant(of: find.byType(Wrap).last, matching: find.byType(Text)).evaluate()) semAcento((e.widget as Text).data!),
     ];
     expect(palavras, isNotEmpty);
     for (final p in palavras) {

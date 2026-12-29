@@ -25,7 +25,7 @@ class PizzariaDaJulia extends StatefulWidget {
   State<PizzariaDaJulia> createState() => PizzariaDaJuliaState();
 }
 
-enum _Etapa { pizza, troco, tchau }
+enum _Etapa { pizza, igual, troco, tchau }
 
 class PizzariaDaJuliaState extends State<PizzariaDaJulia> {
   NivelPizza? nivel;
@@ -38,6 +38,11 @@ class PizzariaDaJuliaState extends State<PizzariaDaJulia> {
   bool _errouPizza = false, _errouTroco = false, _faltou = false;
   List<int> bandeja = [];
   Timer? _timer;
+  Set<String> _erradas = {}, _antes = {}; // frações erradas neste cliente e no anterior
+  (Ingrediente, Fracao)? _igual; // fração mostrada ao lado da mais simples
+
+  static int melhor(NivelPizza n) => Store.prefs.getInt('pizza_n_${n.name}') ?? 0;
+  static List<String> get _rever => Store.prefs.getStringList('pizza_rever') ?? [];
 
   @override
   void dispose() {
@@ -54,8 +59,19 @@ class PizzariaDaJuliaState extends State<PizzariaDaJulia> {
     _chamar();
   }
 
+  /// Uma fração que ela errou volta, mas não logo no cliente seguinte.
+  Pedido _proximoPedido() {
+    for (final f in shuffled(_rever.where((f) => !_antes.contains(f)))) {
+      final p = novoPedido(nivel!, rng, com: f);
+      if (p.tem(f)) return p;
+    }
+    return novoPedido(nivel!, rng);
+  }
+
   void _chamar() => setState(() {
-        pedido = novoPedido(nivel!, rng);
+        _antes = _erradas;
+        _erradas = {};
+        pedido = _proximoPedido();
         pizza = List.filled(pedido.fatias, null);
         _etapa = _Etapa.pizza;
         _errouPizza = _errouTroco = _faltou = false;
@@ -85,9 +101,28 @@ class PizzariaDaJuliaState extends State<PizzariaDaJulia> {
     }
     if (!pedido.confere(pizza)) {
       Sfx.bad();
-      setState(() => _errouPizza = true);
+      setState(() {
+        _errouPizza = true;
+        for (final (g, f) in pedido.itens) {
+          if (pizza.where((x) => x == g).length != pedido.fatiasDe(g)) _erradas.add(f.chave);
+        }
+      });
       return;
     }
+    // 2/4 e 1/2 lado a lado: na primeira vez que aparece e quando ela erra.
+    final vistas = Store.prefs.getStringList('pizza_iguais') ?? [];
+    final mostrar = pedido.itens.where((i) => i.$2.temIgual && (_erradas.contains(i.$2.chave) || !vistas.contains(i.$2.chave))).firstOrNull;
+    if (mostrar == null) return _seguir();
+    Sfx.ok();
+    Store.prefs.setStringList('pizza_iguais', {...vistas, mostrar.$2.chave}.toList());
+    setState(() {
+      _igual = mostrar;
+      _etapa = _Etapa.igual;
+    });
+  }
+
+  /// Depois da pizza certa: o troco ou o próximo cliente.
+  void _seguir() {
     if (pedido.temTroco) {
       Sfx.ok();
       setState(() => _etapa = _Etapa.troco);
@@ -113,9 +148,17 @@ class PizzariaDaJuliaState extends State<PizzariaDaJulia> {
     Sfx.win();
     if (!_errouPizza && !_errouTroco) dePrimeira++;
     Recompensas.registrar('pizza_cliente');
+    Store.prefs.setStringList('pizza_rever', {
+      ..._rever.where((f) => _erradas.contains(f) || !pedido.tem(f)),
+      ..._erradas,
+    }.toList());
     Diario.pedido(pedido, pizza: !_errouPizza, troco: !_errouTroco);
     // No último cliente, guarda já: sair antes da janela não perde as estrelas.
-    if (cliente + 1 == clientesPorPartida) Store.addEstrelas(estrelasDaPartida(dePrimeira));
+    if (cliente + 1 == clientesPorPartida) {
+      final est = estrelasDaPartida(dePrimeira);
+      Store.addEstrelas(est);
+      if (est > melhor(nivel!)) Store.prefs.setInt('pizza_n_${nivel!.name}', est);
+    }
     setState(() => _etapa = _Etapa.tchau);
     _timer = Timer(const Duration(milliseconds: 1300), () {
       if (cliente + 1 < clientesPorPartida) {
@@ -155,9 +198,9 @@ class PizzariaDaJuliaState extends State<PizzariaDaJulia> {
                   titulo: tr('pizza_escolha'),
                   onEscolha: _comecar,
                   opcoes: [
-                    Opcao(tr('pizza_aprendiz'), '🍕', NivelPizza.aprendiz, sub: tr('pizza_aprendiz_sub'), larga: true),
-                    Opcao(tr('pizza_cozinheira'), '👩‍🍳', NivelPizza.cozinheira, sub: tr('pizza_cozinheira_sub'), larga: true),
-                    Opcao(tr('pizza_chef'), '⭐', NivelPizza.chef, sub: tr('pizza_chef_sub'), larga: true),
+                    Opcao(tr('pizza_aprendiz'), '🍕', NivelPizza.aprendiz, sub: '${tr('pizza_aprendiz_sub')}\n${estrelinhas(melhor(NivelPizza.aprendiz))}', larga: true),
+                    Opcao(tr('pizza_cozinheira'), '👩‍🍳', NivelPizza.cozinheira, sub: '${tr('pizza_cozinheira_sub')}\n${estrelinhas(melhor(NivelPizza.cozinheira))}', larga: true),
+                    Opcao(tr('pizza_chef'), '⭐', NivelPizza.chef, sub: '${tr('pizza_chef_sub')}\n${estrelinhas(melhor(NivelPizza.chef))}', larga: true),
                   ],
                 )
               : _atendimento(),
@@ -176,25 +219,44 @@ class PizzariaDaJuliaState extends State<PizzariaDaJulia> {
         ]),
         _balao(),
         const SizedBox(height: 8),
-        Expanded(child: _etapa == _Etapa.troco ? _caixa() : _forno()),
+        Expanded(
+          child: switch (_etapa) {
+            _Etapa.troco => _caixa(),
+            _Etapa.igual => _comparacao(),
+            _ => _forno(),
+          },
+        ),
         const SizedBox(height: 8),
-        if (_etapa == _Etapa.troco) _moedas() else _ingredientes(),
+        if (_etapa == _Etapa.troco) _moedas() else if (_etapa != _Etapa.igual) _ingredientes(),
         const SizedBox(height: 10),
         BotaoFofo(
           key: const Key('servir'),
           cor: Cores.pink,
           sombra: Cores.pinkDark,
           padding: const EdgeInsets.symmetric(vertical: 12),
-          onTap: _etapa == _Etapa.troco ? _darTroco : _servir,
+          onTap: switch (_etapa) {
+            _Etapa.troco => _darTroco,
+            _Etapa.igual => _seguir,
+            _ => _servir,
+          },
           child: Center(
-            child: Text(tr(_etapa == _Etapa.troco ? 'pizza_dar_troco' : 'pizza_servir'), style: fonte(20, color: Colors.white)),
+            child: Text(
+                tr(switch (_etapa) {
+                  _Etapa.troco => 'pizza_dar_troco',
+                  _Etapa.igual => 'entendi',
+                  _ => 'pizza_servir',
+                }),
+                style: fonte(20, color: Colors.white)),
           ),
         ),
       ]);
 
+  String get _textoIgual => tr('pizza_igual', {'a': tr(_igual!.$2.chave), 'b': tr(_igual!.$2.reduzida.chave)});
+
   /// O que o cliente está dizendo, para ler em voz alta.
   String get _fala => switch (_etapa) {
         _Etapa.tchau => tr('pizza_obrigado'),
+        _Etapa.igual => _textoIgual,
         _Etapa.troco => tr(_errouTroco ? 'pizza_ajuda_troco' : 'pizza_conta', {'a': pedido.preco, 'b': pedido.pago, 'n': pedido.troco}),
         _Etapa.pizza when _faltou => tr('pizza_falta'),
         _Etapa.pizza => '${tr(_errouPizza ? 'pizza_ajuda' : 'pizza_quero')} '
@@ -204,6 +266,7 @@ class PizzariaDaJuliaState extends State<PizzariaDaJulia> {
   Widget _balao() {
     final Widget fala = switch (_etapa) {
       _Etapa.tchau => Text(tr('pizza_obrigado'), style: fonte(20)),
+      _Etapa.igual => Text(_textoIgual, key: const Key('igual'), style: fonte(18)),
       _Etapa.troco => Text(
           _errouTroco
               ? tr('pizza_ajuda_troco', {'a': pedido.preco, 'b': pedido.pago, 'n': pedido.troco})
@@ -274,6 +337,31 @@ class PizzariaDaJuliaState extends State<PizzariaDaJulia> {
           ),
         );
       });
+
+  /// A mesma parte cortada de dois jeitos.
+  Widget _comparacao() {
+    final (g, f) = _igual!;
+    Widget lado(Fracao x) => Expanded(
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Flexible(
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: CustomPaint(painter: _PizzaPainter([for (var i = 0; i < x.d; i++) i < x.n ? g : null], null)),
+              ),
+            ),
+            const SizedBox(height: 6),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(children: [_FracaoTexto(x), const SizedBox(width: 8), Text(tr(x.chave), style: fonte(18))]),
+            ),
+          ]),
+        );
+    return Row(children: [
+      lado(f),
+      Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text('=', style: fonte(40, w: FontWeight.w700))),
+      lado(f.reduzida),
+    ]);
+  }
 
   Widget _ingredientes() => Row(children: [
         for (final g in Ingrediente.values)

@@ -199,6 +199,7 @@ void main() {
     });
 
     testWidgets('a Tabuada conta só a primeira resposta de cada conta', (t) async {
+      await Store.prefs.setBool('tabuada_rapida', true);
       tela(t, const Size(375, 667));
       await t.pumpWidget(const MaterialApp(home: Tabuada()));
       await passar(t);
