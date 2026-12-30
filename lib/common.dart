@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'conforto.dart';
 import 'dados.dart';
+import 'estatisticas.dart';
 import 'familia/perfis.dart';
 import 'i18n.dart';
 import 'recompensas/recompensas.dart';
@@ -507,6 +508,7 @@ Future<bool> mostrarResultado(
   } else {
     Sfx.bad();
   }
+  if (vitoria && estrelas > 0) Estatisticas.faseConcluida();
   Store.addEstrelas(ganhar ?? estrelas);
   Voz.lerSozinha('$titulo. $msg');
   final r = await showGeneralDialog<bool>(

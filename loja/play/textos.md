@@ -4,73 +4,94 @@
 Jogos da Julia
 
 ## Descrição curta (máx. 80 caracteres)
-15 jogos fofos para crianças: memória, tabuada, relógio, pizzaria e mais!
+22 jogos fofos para crianças: vila, detetive, blocos, tabuada, memória e mais!
 
 ## Descrição completa
-Jogos da Julia é uma coleção de 15 jogos coloridos e divertidos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e quase tudo funciona sem internet. Disponível em português, inglês, espanhol, italiano e chinês.
+Jogos da Julia é uma coleção de 22 jogos coloridos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e quase tudo funciona sem internet. Em português, inglês, espanhol, italiano e chinês.
 
 🃏 MEMÓRIA MÁGICA
-Vire as cartas e encontre os pares de bichinhos. Três níveis: fácil, médio e difícil.
-
-🍉 TABUADA NINJA
-No jeito calmo não há pressa: se errar, as frutas aparecem em fileiras para mostrar a conta, e ela volta mais tarde. No rápido, as frutas sobem pela tela. Tabuada do 2 ao 10, e cada conta aprendida vira flor na Horta da Tabuada.
-
-🔍 CAÇA-PALAVRAS
-Encontre palavras escondidas sobre animais, frutas, cores, escola e casa. São três tamanhos, e a dica mostra por onde começar.
-
-🌷 FORCA DA FLOR
-Adivinhe a palavra letra por letra. A cada erro uma pétala cai. Se estiver difícil, peça para ver o desenho ou ganhe uma letra.
-
-🎨 ESTÚDIO DE PINTURA
-Pinte uma flor, uma casinha, um peixinho e uma borboleta com 16 cores. A pintura fica salva para continuar depois.
-
-⭐ PULA ESTRELA
-Ajude a estrelinha a subir de nuvem em nuvem e pegue os corações. Quanto mais alto, mais bonito fica o céu!
-
-🌻 JARDIM ENCANTADO
-Troque as flores de lugar e junte 3 ou mais iguais. São 20 fases em 3 mundos, com foguetes, bombas e arco-íris para ajudar.
-
-🍅 CORRIDA DAS FRUTAS
-Corra pela fazenda, pela floresta e pela praia, encha a cesta de frutas e alimente os bichinhos.
+Vire as cartas e encontre os pares de bichinhos, em três níveis.
 
 ⭕ JOGO DA VELHA
-Jogue com outra pessoa no mesmo aparelho, contra o computador em três níveis ou à distância: um cria a partida e fala o código, o outro digita no celular dele. Sem conversa e sem cadastro.
+Para dois no mesmo aparelho, contra o computador ou à distância: um fala o código, o outro digita no celular dele. Sem conversa e sem cadastro.
 
 🔴 QUATRO EM LINHA
-Solte as fichas e junte quatro na horizontal, na vertical ou na diagonal. Para dois no mesmo aparelho ou contra o computador, em três níveis.
+Solte as fichas e junte quatro. Para dois ou contra o computador.
 
-🎹 PIANINHO MÁGICO
-Ouça a melodia e repita, toque músicas conhecidas seguindo as teclas que brilham ou invente a sua.
+💎 BLOCOS MÁGICOS
+Encaixe as peças e complete linhas e colunas. Tem fases e modo livre.
 
-🐱 LABIRINTO DO GATINHO
-Arraste o gatinho até a mamãe. São 24 fases no quintal, nos telhados e na floresta, com peixinhos, chaves e botões que abrem portões.
+🦋 SOLTA AS BORBOLETAS
+Descubra a ordem certa para todas saírem voando.
+
+🕵️ DETETIVE CORUJA
+São 30 casos: leia as pistas, risque quem não combina e resolva o mistério.
+
+🍉 TABUADA NINJA
+No jeito calmo, as frutas explicam a conta. No rápido, elas sobem pela tela. Cada conta aprendida vira flor na horta.
+
+🔍 CAÇA-PALAVRAS
+Animais, frutas, cores, escola e casa, em três tamanhos e com dica.
+
+🌷 FORCA DA FLOR
+Adivinhe a palavra antes que as pétalas caiam. Dá para pedir o desenho ou uma letra.
 
 🍕 PIZZARIA DA JULIA
-Os bichinhos pedem pizzas em frações: metade queijo, um quarto tomate... Monte, sirva, dê o troco em moedas e descubra que 2/4 e 1/2 são a mesma quantidade.
+Monte pizzas em frações, sirva os bichinhos e dê o troco em moedas.
 
 🦉 RELÓGIO DA CORUJA
-A coruja tem hora marcada em cada lugar! Gire os ponteiros até a hora certa e veja ela voar. Horas cheias, meias horas e minutos de 5 em 5.
+Gire os ponteiros até a hora certa e veja a coruja voar.
+
+🏡 VILA DA JULIA
+Construa a sua vila com 24 construções e atenda aos pedidos dos bichos.
+
+🎨 ESTÚDIO DE PINTURA
+Pinte desenhos com 16 cores e continue depois.
+
+🎹 PIANINHO MÁGICO
+Repita a melodia, toque músicas conhecidas ou invente a sua.
 
 👗 ATELIÊ DE MODA
-Vista a Luna, a Maya e a Sofi com 43 roupas e acessórios, 12 cores e 5 estampas. Cumpra 10 desafios, como o dia de chuva e a festa, e guarde seus looks preferidos.
+Vista a Luna, a Maya e a Sofi com 43 roupas e acessórios e cumpra 10 desafios.
+
+🏕️ ACAMPAMENTO DA LUNA
+De dia, junte lenha e comida. À noite, cuide da fogueira e receba os bichos. São 3 jornadas de 10 noites.
+
+🍬 CHUVA DE DOCES
+Gire e encaixe os doces que caem para completar as linhas, no ritmo calmo ou normal.
+
+🐛 LAGARTA COMILONA
+Guie a lagarta pelo jardim, coma as frutas e vire borboleta.
+
+🐱 LABIRINTO DO GATINHO
+Leve o gatinho até a mamãe em 24 fases com peixinhos, chaves e portões.
+
+⭐ PULA ESTRELA
+Suba de nuvem em nuvem e pegue os corações.
+
+🌻 JARDIM ENCANTADO
+Junte 3 ou mais flores iguais em 20 fases mágicas.
+
+🍅 CORRIDA DAS FRUTAS
+Corra pela fazenda, pela floresta e pela praia e alimente os bichinhos.
 
 🛏️ MEU QUARTINHO
-Troque as estrelas dos jogos por móveis, enfeites e bichinhos, e arraste tudo para arrumar do seu jeito. São 37 itens, e gastar estrelas não faz o nível cair.
+Troque estrelas por móveis, enfeites e bichinhos e arrume tudo do seu jeito.
 
 🏆 CONTADOR DE PONTOS
-Para as brincadeiras fora da tela: marque os pontos de dois jogadores com os botões de mais e menos. Dê um nome a cada jogo, como "No restaurante", e continue depois de onde parou.
+Para as brincadeiras fora da tela: marque o placar da família.
 
 🎯 MISSÕES, NÍVEIS E ÁLBUM
-Três missões novas por dia, níveis para subir e 51 figurinhas para colecionar, tudo ganho só brincando.
+Três missões por dia, níveis e 72 figurinhas, tudo ganho só brincando.
 
 👨‍👩‍👧 PARA A FAMÍLIA
-Até seis crianças no mesmo aparelho, cada uma com seu nome, rosto e progresso. No Espaço dos pais, protegido por uma conta, veja o tempo de jogo e o que vale treinar na tabuada e nas horas, e guarde uma cópia de segurança. O app também lê as instruções em voz alta e tem opção de menos movimento.
+Até seis crianças no mesmo aparelho, cada uma com seu progresso. No Espaço dos pais, protegido por uma conta, veja o tempo de jogo e o que vale treinar, e guarde uma cópia de segurança. O app também lê as instruções em voz alta e tem opção de menos movimento.
 
 ✨ POR QUE OS PAIS GOSTAM
 • Sem anúncios e sem compras dentro do app
 • Funciona sem internet (só a partida à distância precisa dela)
 • Não coleta nenhum dado pessoal (só estatísticas anônimas, que podem ser desligadas)
-• Ajuda na matemática, leitura, ortografia, memória e coordenação
+• Ajuda na matemática, leitura, raciocínio, memória e coordenação
 • Ganha estrelas a cada jogo, para incentivar a criança
 
 Feito com muito amor 💕

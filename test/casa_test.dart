@@ -32,13 +32,18 @@ void main() {
     }
   }
 
-  testWidgets('no celular comum os 15 jogos cabem sem rolar', (t) async {
+  testWidgets('no celular comum os jogos novos de pensar aparecem logo e rolando se chega a todos', (t) async {
     await abrirInicio(t, const Size(393, 852));
     final barra = t.getTopLeft(find.byKey(const Key('aba_jogos'))).dy;
-    for (final j in jogos) {
-      expect(t.getBottomLeft(find.byKey(Key('jogo_${j.id}'))).dy, lessThan(barra), reason: j.id);
-      final nome = find.text(j.nome); // o nome não encolhe para caber
-      expect(t.getRect(nome).height, closeTo(t.getSize(nome).height, .5), reason: j.id);
+    for (final j in jogos.where((j) => j.novo && j.grupo == Grupo.pensar)) {
+      expect(t.getBottomLeft(find.byKey(Key('jogo_${j.id}'))).dy, lessThanOrEqualTo(barra), reason: j.id);
+    }
+    for (final g in Grupo.values) {
+      for (final j in jogos.where((j) => j.grupo == g)) {
+        await t.scrollUntilVisible(find.byKey(Key('jogo_${j.id}')), 80, scrollable: find.byType(Scrollable).first);
+        final nome = find.text(j.nome); // o nome não encolhe para caber
+        expect(t.getRect(nome).height, closeTo(t.getSize(nome).height, .5), reason: j.id);
+      }
     }
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 2));

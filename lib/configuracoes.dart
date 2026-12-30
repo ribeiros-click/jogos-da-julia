@@ -96,6 +96,16 @@ class _ConfiguracoesState extends State<Configuracoes> {
               valor: Estatisticas.ativo,
               mudar: (v) => setState(() => Estatisticas.ativo = v),
             ),
+            if (Estatisticas.ativo) ...[
+              const SizedBox(height: 12),
+              _cartao(
+                icone: '🧪',
+                titulo: tr('estat_teste'),
+                sub: tr('estat_teste_sub'),
+                valor: Estatisticas.deTeste,
+                mudar: (v) => setState(() => Estatisticas.deTeste = v),
+              ),
+            ],
             const SizedBox(height: 18),
             BotaoFofo(
               key: const Key('abrir_pais'),

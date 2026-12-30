@@ -11,7 +11,7 @@ import '../i18n.dart';
 class PulaEstrela extends StatefulWidget {
   const PulaEstrela({super.key});
   @override
-  State<PulaEstrela> createState() => _PulaEstrelaState();
+  State<PulaEstrela> createState() => PulaEstrelaState();
 }
 
 class _Nuvem {
@@ -40,17 +40,46 @@ class _Mundo {
   int altura = 0, pegos = 0;
 }
 
-class _PulaEstrelaState extends State<PulaEstrela> with SingleTickerProviderStateMixin {
+class PulaEstrelaState extends State<PulaEstrela> with SingleTickerProviderStateMixin {
   static const g = 1500.0, pulo = -760.0, vel = 320.0;
   late final Ticker _ticker = createTicker(_tick);
   Duration _ultimo = Duration.zero;
   final m = _Mundo();
   Size tam = Size.zero;
+
+  @visibleForTesting
+  double get x => m.px;
+  @visibleForTesting
+  set x(double v) => m
+    ..px = v
+    ..vx = 0;
+  @visibleForTesting
+  int get altura => m.altura;
+
+  /// Meio da nuvem mais alta em que ainda dá para cair.
+  @visibleForTesting
+  double? proximaNuvem() {
+    final pico = m.vy < 0 ? m.py - m.vy * m.vy / (2 * g) : m.py;
+    final boas = m.nuvens.where((n) => n.y > pico + m.r + 8).toList()..sort((a, b) => a.y.compareTo(b.y));
+    return boas.isEmpty ? null : boas.first.x + boas.first.w / 2;
+  }
+
   bool jogando = false;
   /// Dedos na tela e setas apertadas, na ordem: vale o mais recente. Soltar um
   /// dedo devolve o comando ao que continua na tela.
-  final _toques = <Object, int>{};
-  int get dir => _toques.isEmpty ? 0 : _toques.values.last;
+  /// Guarda para onde ir: a posição do dedo, ou sem fim para as setas.
+  final _toques = <Object, double>{};
+
+  /// Velocidade pedida agora. A estrelinha vai até o dedo e para embaixo dele.
+  double get _querVx {
+    if (_toques.isEmpty) return 0;
+    final alvo = _toques.values.last;
+    if (alvo.isInfinite) return alvo.sign * vel;
+    final maxima = max(440.0, tam.width * .9);
+    return ((alvo.clamp(m.r, max(m.r, tam.width - m.r)) - m.px) * 10).clamp(-maxima, maxima);
+  }
+
+  int get dir => _querVx.sign.toInt();
   int recorde = 0;
 
   @override
@@ -73,7 +102,7 @@ class _PulaEstrelaState extends State<PulaEstrela> with SingleTickerProviderStat
     if (e is KeyUpEvent) {
       _toques.remove(k);
     } else {
-      _toques[k] = k == LogicalKeyboardKey.arrowLeft ? -1 : 1;
+      _toques[k] = k == LogicalKeyboardKey.arrowLeft ? double.negativeInfinity : double.infinity;
     }
     return true;
   }
@@ -82,7 +111,10 @@ class _PulaEstrelaState extends State<PulaEstrela> with SingleTickerProviderStat
     final w = rand(70, 95).toDouble();
     final alto = -y / 10;
     final vx = (alto > 150 && rng.nextDouble() < .35) ? pick([-1, 1]) * rand(40, 90).toDouble() : 0.0;
-    final n = _Nuvem(rand(10, max(10, (tam.width - w - 10).toInt())).toDouble(), y, w, vx);
+    // nunca longe demais da nuvem de baixo: no tablet não daria para alcançar
+    final fim = max(10.0, tam.width - w - 10), antes = m.nuvens.last.x;
+    final de = (antes - 250).clamp(10.0, fim), ate = (antes + 250).clamp(10.0, fim);
+    final n = _Nuvem(de + rng.nextDouble() * (ate - de), y, w, vx);
     m.nuvens.add(n);
     if (rng.nextDouble() < .3) m.coracoes.add(_Coracao(n.x + n.w / 2, y - 28, rng.nextDouble() * 6));
   }
@@ -116,10 +148,13 @@ class _PulaEstrelaState extends State<PulaEstrela> with SingleTickerProviderStat
     _ultimo = el;
     if (!jogando) return;
     final W = tam.width, H = tam.height;
-    m.vx += (dir * vel - m.vx) * min(1, dt * 10);
+    m.vx += (_querVx - m.vx) * min(1, dt * (_toques.isEmpty ? 10 : 18));
     m.px += m.vx * dt;
-    if (m.px < -m.r) m.px = W + m.r;
-    if (m.px > W + m.r) m.px = -m.r;
+    // para na borda: aparecer do outro lado confundia quem estava com o dedo na tela
+    if (m.px < m.r || m.px > W - m.r) {
+      m.px = m.px.clamp(m.r, max(m.r, W - m.r));
+      m.vx = 0;
+    }
     final baseAntes = m.py + m.r;
     m.vy += g * dt;
     m.py += m.vy * dt;
@@ -215,8 +250,6 @@ class _PulaEstrelaState extends State<PulaEstrela> with SingleTickerProviderStat
         child: _tela(),
       );
 
-  int _lado(PointerEvent e) => e.localPosition.dx < tam.width / 2 ? -1 : 1;
-
   Widget _tela() => TelaJogo(
         titulo: '⭐ ${tr('pula')}',
         fala: tr('pula_instr'),
@@ -232,9 +265,9 @@ class _PulaEstrelaState extends State<PulaEstrela> with SingleTickerProviderStat
               child: LayoutBuilder(builder: (_, box) {
                 tam = box.biggest;
                 return Listener(
-                  onPointerDown: (e) => _toques[e.pointer] = _lado(e),
+                  onPointerDown: (e) => _toques[e.pointer] = e.localPosition.dx,
                   onPointerMove: (e) {
-                    if (_toques.containsKey(e.pointer)) _toques[e.pointer] = _lado(e);
+                    if (_toques.containsKey(e.pointer)) _toques[e.pointer] = e.localPosition.dx;
                   },
                   onPointerUp: (e) => _toques.remove(e.pointer),
                   onPointerCancel: (e) => _toques.remove(e.pointer),

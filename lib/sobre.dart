@@ -4,7 +4,7 @@ import 'adulto.dart';
 import 'common.dart';
 import 'i18n.dart';
 
-const versaoApp = '2.1.0';
+const versaoApp = '3.0.0';
 
 /// Tela "Sobre" com as fotos da família
 class Sobre extends StatelessWidget {
@@ -17,9 +17,7 @@ class Sobre extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 24),
           children: [
             const SizedBox(height: 6),
-            Entrada(child: _Polaroid(n: 1, legenda: tr('legenda1'), giro: -.04)),
-            const SizedBox(height: 22),
-            Entrada(atraso: 150, child: _Polaroid(n: 2, legenda: tr('legenda2'), giro: .035)),
+            Entrada(child: _Polaroid(legenda: tr('legenda1'), giro: -.03)),
             const SizedBox(height: 26),
             Entrada(
               atraso: 300,
@@ -58,12 +56,11 @@ class Sobre extends StatelessWidget {
       );
 }
 
-/// Mostra a foto da família em desenho (as fotos reais não vão no app)
+/// Desenho da família, criado do zero (nenhuma foto vai no app)
 class _Polaroid extends StatelessWidget {
-  final int n;
   final String legenda;
   final double giro;
-  const _Polaroid({required this.n, required this.legenda, required this.giro});
+  const _Polaroid({required this.legenda, required this.giro});
 
   @override
   Widget build(BuildContext context) => Center(
@@ -81,8 +78,8 @@ class _Polaroid extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
                 child: AspectRatio(
-                  aspectRatio: 1,
-                  child: Image.asset('assets/fotos/desenho$n.jpg', fit: BoxFit.cover),
+                  aspectRatio: 5 / 4,
+                  child: Image.asset('assets/fotos/familia.jpg', fit: BoxFit.cover),
                 ),
               ),
               const SizedBox(height: 8),

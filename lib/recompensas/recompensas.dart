@@ -3,8 +3,11 @@ import 'dart:math';
 
 import '../common.dart';
 import '../games/atelie/pecas.dart' show Atelie;
+import '../games/borboletas/regras.dart' show fasesBorboletas;
 import '../games/corrida/fases.dart' show totalFases;
+import '../games/detetive/regras.dart' show casosDetetive;
 import '../games/jardim/fases.dart' show fases;
+import '../games/lagarta/regras.dart' show fasesLagarta;
 import '../games/labirinto/fases.dart' show mapasLabirinto;
 
 /// Estrelas ganhas na vida para chegar ao nível [n].
@@ -26,6 +29,13 @@ const metasFigurinha = <String, List<int>>{
   'memoria': [1, 5, 15],
   'velha': [3, 10, 25],
   'quatro': [3, 10, 25],
+  'blocos': [15, 80, 250],
+  'borboletas': [5, 20, 45],
+  'detetive': [3, 12, 25],
+  'doces': [15, 80, 250],
+  'lagarta': [3, 12, 25],
+  'vila': [5, 20, 40],
+  'acampamento': [3, 12, 30],
   'tabuada': [10, 50, 150],
   'caca': [6, 30, 90],
   'forca': [3, 10, 30],
@@ -47,7 +57,7 @@ const especiais = <String, (String, int)>{
   'nivel10': ('👑', 10),
   'dia': ('🎯', 1),
   'missoes': ('🏅', 20),
-  'todos': ('🎪', 15),
+  'todos': ('🎪', 22),
 };
 
 final todasFigurinhas = [
@@ -67,6 +77,13 @@ const defsMissao = [
   DefMissao('memoria', 'memoria_par', 6),
   DefMissao('velha', 'velha_partida', 2),
   DefMissao('quatro', 'quatro_partida', 2),
+  DefMissao('blocos', 'blocos_linha', 6),
+  DefMissao('borboletas', 'borboletas_solta', 12),
+  DefMissao('detetive', 'detetive_caso', 1),
+  DefMissao('doces', 'doces_linha', 5),
+  DefMissao('lagarta', 'lagarta_fruta', 10),
+  DefMissao('vila', 'vila_pedido', 2),
+  DefMissao('acampamento', 'acampamento_noite', 1),
   DefMissao('tabuada', 'tabuada_conta', 10),
   DefMissao('caca', 'caca_palavra', 6),
   DefMissao('forca', 'forca_palavra', 2),
@@ -208,6 +225,13 @@ class Recompensas {
       'velha' => _cont('velha_partida'),
       'quatro' => _cont('quatro_partida'),
       'piano' => _cont('piano_musica'),
+      'blocos' => _cont('blocos_linha'),
+      'borboletas' => comEstrela('borboletas', fasesBorboletas.length),
+      'detetive' => comEstrela('detetive', casosDetetive),
+      'doces' => _cont('doces_linha'),
+      'lagarta' => comEstrela('lagarta', fasesLagarta),
+      'vila' => _cont('vila_pedido'),
+      'acampamento' => _cont('acampamento_noite'),
       'tabuada' => _cont('tabuada_conta'),
       'caca' => _cont('caca_palavra'),
       'forca' => _cont('forca_palavra'),

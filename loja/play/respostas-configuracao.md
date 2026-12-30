@@ -30,7 +30,7 @@ sem envio para revisão.
 
 ## Segurança dos dados
 - Coleta dados? **Sim**: Atividade no app > Interações no app
-  (só "o app abriu" e "tal jogo abriu", com idioma, versão e sistema).
+  (só "o app abriu", "tal jogo abriu" e, desde a 3.0, "uma fase de tal jogo terminou", com idioma, versão, sistema e se é aparelho de teste). As fases são o mesmo tipo de dado: a resposta não muda.
 - Desde a 2.0 (salvo em 28/12/2026): também **Outras ações**, que são as jogadas da partida à distância.
   Coletado, não compartilhado, não efêmero (fica em arquivo no servidor durante a partida), opcional; finalidade: **Funcionalidade do app**.
 - Compartilha com terceiros? **Não**.

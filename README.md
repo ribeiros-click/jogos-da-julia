@@ -32,9 +32,8 @@ o mesmo código vira um app nativo de Android e de iPhone, e também a versão q
 roda direto no navegador.
 
 <p align="center">
-  <img src="assets/fotos/desenho1.jpg" width="240" alt="Desenho da família">
-  <img src="assets/fotos/desenho2.jpg" width="240" alt="Desenho da família">
-  <br><sub>A tela "Sobre" do app guarda dois desenhos da família.</sub>
+  <img src="assets/fotos/familia.jpg" width="360" alt="Desenho da família">
+  <br><sub>A tela "Sobre" do app guarda este desenho da família.</sub>
 </p>
 
 ## Os jogos
@@ -56,6 +55,13 @@ roda direto no navegador.
 | 🍕 | **Pizzaria da Julia** | Os bichinhos pedem pizzas em frações: metade queijo, um quarto tomate... Monte, sirva, dê o troco em moedas e descubra que 2/4 e 1/2 são a mesma quantidade. |
 | 🦉 | **Relógio da Coruja** | A coruja tem hora marcada em cada lugar! Gire os ponteiros até a hora certa e veja ela voar. Horas cheias, meias horas e minutos de 5 em 5. |
 | 👗 | **Ateliê de Moda** | Vista a Luna, a Maya e a Sofi com 43 roupas e acessórios, 12 cores e 5 estampas. Cumpra 10 desafios, como o dia de chuva e a festa, e guarde seus looks preferidos. |
+| 💎 | **Blocos Mágicos** | Encaixe as peças e complete linhas e colunas. Tem fases e modo livre. |
+| 🦋 | **Solta as Borboletas** | Descubra a ordem certa para todas saírem voando. |
+| 🕵️ | **Detetive Coruja** | São 30 casos: leia as pistas, risque quem não combina e resolva o mistério. |
+| 🏡 | **Vila da Julia** | Construa a sua vila com 24 construções e atenda aos pedidos dos bichos. |
+| 🏕️ | **Acampamento da Luna** | De dia, junte lenha e comida. À noite, cuide da fogueira e receba os bichos. São 3 jornadas de 10 noites. |
+| 🍬 | **Chuva de Doces** | Gire e encaixe os doces que caem para completar as linhas, no ritmo calmo ou normal. |
+| 🐛 | **Lagarta Comilona** | Guie a lagarta pelo jardim, coma as frutas e vire borboleta. |
 
 As estrelas ganhas em todos os jogos decoram o 🛏️ **Quartinho**. Troque as estrelas dos jogos por móveis, enfeites e bichinhos, e arraste tudo para arrumar do seu jeito. São 37 itens, e gastar estrelas não faz o nível cair.
 
@@ -74,6 +80,7 @@ E para as brincadeiras fora do celular, o 🏆 **Contador de Pontos** marca o pl
 - **Sem anúncios e sem compras.** Nada de botão que leva para a loja.
 - **Funciona sem internet** (só a partida à distância precisa dela).
 - **Sem dados pessoais.** O app só conta, de forma anônima, quantas vezes cada jogo foi aberto
+  e quantas fases foram concluídas
   (sem identificador e sem IP), e dá para desligar nas Configurações.
   Detalhes na [política de privacidade](https://juju.ribeiros.click/privacidade.html).
 - **5 idiomas:** português, inglês, espanhol, italiano e chinês.

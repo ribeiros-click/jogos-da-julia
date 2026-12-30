@@ -1,6 +1,7 @@
 <?php
 // Contador anônimo do app Jogos da Julia.
-// Recebe só {e: evento, j: jogo, l: idioma, v: versão, p: plataforma} e soma 1 no dia.
+// Recebe só {e: evento, j: jogo, l: idioma, v: versão, p: plataforma, t: aparelho de teste} e soma 1 no dia.
+// O que vem de aparelho de teste ganha o prefixo "teste:" e não se mistura com o resto.
 // Não guarda IP, identificador nem nada que diga quem é.
 header('Content-Type: application/json');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit('{}'); }
@@ -8,7 +9,7 @@ $corpo = file_get_contents('php://input', false, null, 0, 512);
 $d = json_decode($corpo, true);
 if (!is_array($d)) { http_response_code(400); exit('{}'); }
 
-$jogos = ['memoria', 'tabuada', 'caca', 'forca', 'pintura', 'pula', 'jardim', 'corrida', 'velha', 'quatro', 'piano', 'lab', 'pizza', 'relogio', 'moda', 'quarto', 'placar'];
+$jogos = ['memoria', 'tabuada', 'caca', 'forca', 'pintura', 'pula', 'jardim', 'corrida', 'velha', 'quatro', 'piano', 'lab', 'pizza', 'relogio', 'blocos', 'borboletas', 'detetive', 'doces', 'lagarta', 'vila', 'acampamento', 'moda', 'quarto', 'placar'];
 $idiomas = ['pt', 'en', 'es', 'it', 'zh'];
 $plataformas = ['android', 'iOS', 'web'];
 $e = $d['e'] ?? '';
@@ -19,11 +20,13 @@ if ($e === 'app') {
     if (in_array($d['p'] ?? '', $plataformas, true)) $chaves[] = 'plat:' . $d['p'];
     $v = $d['v'] ?? '';
     if (preg_match('/^\d+\.\d+\.\d+$/', $v)) $chaves[] = 'versao:' . $v;
-} elseif ($e === 'jogo' && in_array($d['j'] ?? '', $jogos, true)) {
-    $chaves[] = 'jogo:' . $d['j'];
+} elseif (($e === 'jogo' || $e === 'fase') && in_array($d['j'] ?? '', $jogos, true)) {
+    $chaves[] = $e . ':' . $d['j'];
 } else {
     http_response_code(400); exit('{}');
 }
+
+if (($d['t'] ?? 0) === 1) $chaves = array_map(fn($k) => 'teste:' . $k, $chaves);
 
 $arq = __DIR__ . '/dados/contagem.json';
 $f = fopen($arq, 'c+');
