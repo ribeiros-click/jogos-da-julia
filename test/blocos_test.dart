@@ -8,6 +8,8 @@ import 'package:jogos_da_julia/recompensas/recompensas.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'missoes_fixas.dart';
+
 /// Tabuleiro com as linhas de baixo desenhadas em texto.
 List<int> tabuleiro(List<String> l) =>
     [...List.filled((lado - l.length) * lado, 0), for (final x in l) for (final c in x.split('')) c == '#' ? 1 : 0];
@@ -16,10 +18,10 @@ Peca peca(List<int> linhas) => pecas.firstWhere((p) => '${p.linhas}' == '$linhas
 
 void main() {
   setUp(() async {
-    SharedPreferences.setMockInitialValues({'idioma': 'pt'});
+    Recompensas.agora = () => DateTime(2026, 12, 30, 10);
+    SharedPreferences.setMockInitialValues({'idioma': 'pt', 'missoes': missoesFixas()});
     await Store.init();
     I18n.atual.value = Idioma.pt;
-    Recompensas.agora = () => DateTime(2026, 12, 30, 10);
   });
   tearDown(() => Recompensas.agora = DateTime.now);
 

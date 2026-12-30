@@ -8,9 +8,11 @@ import 'package:jogos_da_julia/recompensas/recompensas.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'missoes_fixas.dart';
+
 void main() {
   setUp(() async {
-    SharedPreferences.setMockInitialValues({'idioma': 'pt'});
+    SharedPreferences.setMockInitialValues({'idioma': 'pt', 'missoes': missoesFixas()});
     await Store.init();
     I18n.atual.value = Idioma.pt;
   });

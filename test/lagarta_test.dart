@@ -6,6 +6,8 @@ import 'package:jogos_da_julia/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'missoes_fixas.dart';
+
 /// Direção do próximo passo: a fruta mais perto, sem se fechar num canto.
 /// [folga] é o espaço que ela exige além do próprio corpo.
 int? caminho(JogoLagarta j, [int folga = 4, int giro = 0]) {
@@ -40,7 +42,7 @@ int? caminho(JogoLagarta j, [int folga = 4, int giro = 0]) {
 
 void main() {
   setUp(() async {
-    SharedPreferences.setMockInitialValues({'idioma': 'pt'});
+    SharedPreferences.setMockInitialValues({'idioma': 'pt', 'missoes': missoesFixas()});
     await Store.init();
     I18n.atual.value = Idioma.pt;
   });
