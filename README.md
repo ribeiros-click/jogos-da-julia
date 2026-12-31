@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="loja/site/img/desenho-inicio.jpg" width="200" alt="Tela inicial">
+  <img src="loja/site/img/mapa.jpg" width="200" alt="Mapa da Julia, a tela inicial">
   <img src="loja/site/img/desenho-quatro.jpg" width="200" alt="Quatro em Linha">
   <img src="loja/site/img/desenho-piano.jpg" width="200" alt="Pianinho Mágico">
 </p>
@@ -62,8 +62,11 @@ roda direto no navegador.
 | 🏕️ | **Acampamento da Luna** | De dia, junte lenha e comida. À noite, cuide da fogueira e receba os bichos. São 3 jornadas de 10 noites. |
 | 🍬 | **Chuva de Doces** | Gire e encaixe os doces que caem para completar as linhas, no ritmo calmo ou normal. |
 | 🐛 | **Lagarta Comilona** | Guie a lagarta pelo jardim, coma as frutas e vire borboleta. |
+| 🐼 | **Junta Bichinhos** | Solte os bichinhos na caixa: dois iguais que se encostam viram um maior. Quem chega ao maior de todos ganha um presente para o Quartinho. |
 
-As estrelas ganhas em todos os jogos decoram o 🛏️ **Quartinho**. Troque as estrelas dos jogos por móveis, enfeites e bichinhos, e arraste tudo para arrumar do seu jeito. São 37 itens, e gastar estrelas não faz o nível cair.
+A tela inicial é o 🗺️ **Mapa da Julia**: um castelo, uma escola, um ateliê e um acampamento, cada um com os seus jogos. Quem prefere pode ver tudo em lista, e o app lembra a escolha.
+
+As estrelas ganhas em todos os jogos decoram o 🛏️ **Quartinho**. Troque as estrelas dos jogos por móveis, enfeites e bichinhos, e arraste tudo para arrumar do seu jeito. São 38 itens, e gastar estrelas não faz o nível cair.
 
 E para as brincadeiras fora do celular, o 🏆 **Contador de Pontos** marca o placar da família e guarda cada jogo com um nome, como "No restaurante".
 
@@ -77,15 +80,15 @@ E para as brincadeiras fora do celular, o 🏆 **Contador de Pontos** marca o pl
 
 ## Feito para criança
 
-- **Sem anúncios e sem compras.** Nada de botão que leva para a loja.
-- **Funciona sem internet** (só a partida à distância precisa dela).
+- **Sem anúncios e sem compras.** O convite para avaliar e o aviso de versão nova só abrem a loja depois de uma continha para adultos.
+- **Funciona sem internet** (só a partida à distância precisa dela; uma vez por semana o app pergunta se há versão nova).
 - **Sem dados pessoais.** O app só conta, de forma anônima, quantas vezes cada jogo foi aberto
   e quantas fases foram concluídas
   (sem identificador e sem IP), e dá para desligar nas Configurações.
   Detalhes na [política de privacidade](https://juju.ribeiros.click/privacidade.html).
 - **5 idiomas:** português, inglês, espanhol, italiano e chinês.
 - **Estrelas, níveis, missões do dia, álbum de figurinhas e quartinho,** para incentivar sem pressionar.
-- **Só adultos saem do app.** O único link, da política de privacidade, pede uma continha antes de abrir.
+- **Só adultos saem do app.** Todo link que sai do app pede uma continha antes de abrir.
 
 ## Onde jogar
 

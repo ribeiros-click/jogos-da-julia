@@ -16,7 +16,7 @@ void main() {
     await f.load();
   });
   setUp(() async {
-    SharedPreferences.setMockInitialValues({'idioma': 'pt'});
+    SharedPreferences.setMockInitialValues({'idioma': 'pt', 'inicio_lista': true});
     await Store.init();
     I18n.atual.value = Idioma.pt;
   });

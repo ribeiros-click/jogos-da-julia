@@ -6,6 +6,7 @@ import '../adulto.dart';
 import '../common.dart';
 import '../dados.dart';
 import '../i18n.dart';
+import '../loja.dart';
 import 'copia.dart';
 import 'diario.dart';
 import 'perfis.dart';
@@ -16,6 +17,7 @@ import 'rosto.dart';
 Future<void> abrirEspacoDosPais(BuildContext context) async {
   if (await pedirAdulto(context, motivo: 'so_adultos_pais') != true || !context.mounted) return;
   await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EspacoDosPais()));
+  await Loja.convidarNoIPhone(); // aqui é um adulto, não a criança
 }
 
 const _coresDominio = {

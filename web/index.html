@@ -25,12 +25,7 @@
     #carregando img { width: 110px; height: 110px; border-radius: 26px;
       box-shadow: 0 8px 24px rgba(138,79,168,.25); animation: pula 1.1s ease-in-out infinite; }
     #carregando p { margin: 0; font-size: 18px; font-weight: 600; }
-    #app { position: fixed; top: 0; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 520px; overflow: hidden; }
-    @media (min-width: 600px) {
-      #app { top: 16px; bottom: 16px; border-radius: 28px;
-        box-shadow: 0 12px 40px rgba(138,79,168,.25); background: #fff0f7; }
-    }
+    #app { position: fixed; inset: 0; overflow: hidden; }
     @keyframes pula { 50% { transform: translateY(-14px); } }
   </style>
 </head>

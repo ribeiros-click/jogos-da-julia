@@ -54,6 +54,7 @@ enum Item {
   coelho(Aba.bichos, Lugar.chao, 50, 3, Size(42, 54), Offset(100, 310)),
   gato(Aba.bichos, Lugar.chao, 60, 4, Size(52, 56), Offset(200, 318)),
   cachorro(Aba.bichos, Lugar.chao, 60, 5, Size(56, 58), Offset(56, 318)),
+  baleia(Aba.bichos, Lugar.chao, 0, 1, Size(74, 70), Offset(236, 316)),
   papelRosa(Aba.cores, Lugar.papel, 0, 1, Size(60, 60), Offset.zero),
   papelListras(Aba.cores, Lugar.papel, 10, 1, Size(60, 60), Offset.zero),
   papelFlores(Aba.cores, Lugar.papel, 20, 3, Size(60, 60), Offset.zero),
@@ -69,6 +70,8 @@ enum Item {
   final Offset inicio; // centro embaixo
   const Item(this.aba, this.lugar, this.preco, this.nivel, this.tam, this.inicio);
   String get chave => 'item_$name';
+  /// Não se compra: vem de presente do Junta Bichinhos.
+  bool get premio => this == baleia;
   bool get solto => lugar != Lugar.papel && lugar != Lugar.piso;
 }
 
@@ -108,7 +111,7 @@ class Quarto {
     final p = Store.prefs;
     final nomes = Item.values.asNameMap();
     final meus = {
-      for (final i in Item.values) if (i.preco == 0) i,
+      for (final i in Item.values) if (i.premio ? (p.getInt('junta_maior') ?? 0) >= 11 : i.preco == 0) i,
       for (final n in p.getStringList('quarto_itens') ?? const <String>[]) ?nomes[n],
     };
     var papel = Item.papelRosa, piso = Item.pisoMadeira, ela = _elaInicio;
@@ -147,7 +150,7 @@ class Quarto {
 
   Compra podeComprar(Item i, int nivel) => meus.contains(i)
       ? Compra.jaTem
-      : nivel < i.nivel
+      : i.premio || nivel < i.nivel
           ? Compra.semNivel
           : Store.estrelas.value < i.preco
               ? Compra.semEstrelas

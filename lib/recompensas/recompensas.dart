@@ -34,6 +34,7 @@ const metasFigurinha = <String, List<int>>{
   'detetive': [3, 12, 25],
   'doces': [15, 80, 250],
   'lagarta': [3, 12, 25],
+  'junta': [6, 8, 10],
   'vila': [5, 20, 40],
   'acampamento': [3, 12, 30],
   'tabuada': [10, 50, 150],
@@ -57,7 +58,7 @@ const especiais = <String, (String, int)>{
   'nivel10': ('👑', 10),
   'dia': ('🎯', 1),
   'missoes': ('🏅', 20),
-  'todos': ('🎪', 22),
+  'todos': ('🎪', 23),
 };
 
 final todasFigurinhas = [
@@ -82,6 +83,7 @@ const defsMissao = [
   DefMissao('detetive', 'detetive_caso', 1),
   DefMissao('doces', 'doces_linha', 5),
   DefMissao('lagarta', 'lagarta_fruta', 10),
+  DefMissao('junta', 'junta_une', 20),
   DefMissao('vila', 'vila_pedido', 2),
   DefMissao('acampamento', 'acampamento_noite', 1),
   DefMissao('tabuada', 'tabuada_conta', 10),
@@ -230,6 +232,7 @@ class Recompensas {
       'detetive' => comEstrela('detetive', casosDetetive),
       'doces' => _cont('doces_linha'),
       'lagarta' => comEstrela('lagarta', fasesLagarta),
+      'junta' => p.getInt('junta_maior') ?? 0,
       'vila' => _cont('vila_pedido'),
       'acampamento' => _cont('acampamento_noite'),
       'tabuada' => _cont('tabuada_conta'),

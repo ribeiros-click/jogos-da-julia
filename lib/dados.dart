@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// O que vale para o aparelho todo, seja quem for que esteja jogando.
 const chavesDoAparelho = {
   'som', 'estatisticas', 'aparelho_teste', 'jogador_0', 'jogador_1', 'placar_0', 'placar_1', 'placares', 'perfis', 'perfil_atual', //
+  'loja_inicio', 'loja_conferiu', 'loja_versao', 'loja_depois', 'loja_play_aberta', 'avaliar_convite', 'avaliou', //
 };
 
 /// Os dados de uma criança.

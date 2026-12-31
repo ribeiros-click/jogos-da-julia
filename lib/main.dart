@@ -23,6 +23,7 @@ import 'games/detetive/detetive.dart';
 import 'games/doces/doces.dart';
 import 'games/forca.dart';
 import 'games/jardim/jardim.dart';
+import 'games/junta/junta.dart';
 import 'games/labirinto/labirinto.dart';
 import 'games/lagarta/lagarta.dart';
 import 'games/memoria.dart';
@@ -37,11 +38,15 @@ import 'games/tabuada.dart';
 import 'games/velha/velha.dart';
 import 'games/vila/vila.dart';
 import 'quartinho/quartinho.dart';
+import 'loja.dart';
+import 'mapa.dart';
 import 'recompensas/recompensas.dart';
 import 'recompensas/telas.dart';
 import 'sobre.dart';
 import 'voz.dart';
 import 'voz_nativa.dart' if (dart.library.js_interop) 'voz_web.dart';
+
+export 'mapa.dart' show Grupo;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -58,6 +63,7 @@ Future<void> main() async {
   await Sfx.init();
   Voz.iniciar(VozDoAparelho());
   Estatisticas.appAberto();
+  Loja.iniciar();
   runApp(const JogosDaJulia());
 }
 
@@ -76,9 +82,6 @@ class JogosDaJulia extends StatelessWidget {
         ),
       );
 }
-
-/// Grupos da tela inicial, na ordem em que aparecem.
-enum Grupo { pensar, aprender, criar, aventura }
 
 class Jogo {
   final Grupo grupo;
@@ -100,6 +103,7 @@ final jogos = [
   Jogo(Grupo.aventura, 'acampamento', '🏕️', const [Color(0xFF8C86DC), Color(0xFF4A3F8C), Color(0xFF2C2766)], () => const AcampamentoDaLuna(), novo: true),
   Jogo(Grupo.aventura, 'doces', '🍬', const [Color(0xFFFFA9CF), Color(0xFFD9508F), Color(0xFFA83468)], () => const ChuvaDeDocesJogo(), novo: true),
   Jogo(Grupo.aventura, 'lagarta', '🐛', const [Color(0xFFA6DC7A), Color(0xFF4F9A35), Color(0xFF356F22)], () => const LagartaComilona(), novo: true),
+  Jogo(Grupo.aventura, 'junta', '🐼', const [Color(0xFFFFC98A), Color(0xFFE07B3C), Color(0xFFB2551E)], () => const JuntaBichinhosJogo(), novo: true),
   Jogo(Grupo.aventura, 'lab', '🐱', const [Color(0xFF8FE0E8), Color(0xFF2F9AA8), Color(0xFF1F7683)], () => const LabirintoDoGatinho()),
   Jogo(Grupo.aventura, 'pula', '⭐', const [Color(0xFF8FD3FF), Color(0xFF48A9F0), Color(0xFF2B82C9)], () => const PulaEstrela()),
   Jogo(Grupo.aventura, 'jardim', '🌻', const [Color(0xFFB8F2A0), Color(0xFF6BCB77), Color(0xFF3E9E4F)], () => const JardimEncantado()),
@@ -141,7 +145,12 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     _balancar();
+    Loja.mudou.addListener(_refazer);
     WidgetsBinding.instance.addPostFrameCallback((_) => _novidades());
+  }
+
+  void _refazer() {
+    if (mounted) setState(() {});
   }
 
   /// Mostra o que ela ganhou e atualiza a tela.
@@ -153,6 +162,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
+    Loja.mudou.removeListener(_refazer);
     _anim.dispose();
     super.dispose();
   }
@@ -171,16 +181,16 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
         child: Scaffold(
           body: FundoBonito(
             child: Stack(children: [
-              if (!Conforto.calmo) const Positioned.fill(child: ExcludeSemantics(child: IgnorePointer(child: Enfeites()))),
+              if (!Conforto.calmo && (_aba != 0 || _emLista)) const Positioned.fill(child: ExcludeSemantics(child: IgnorePointer(child: Enfeites()))),
               SafeArea(
                 bottom: false,
                 child: Column(children: [
                   Expanded(
                     child: switch (_aba) {
-                      0 => _jogos(),
-                      1 => const TelaMissoes(),
-                      2 => const TelaAlbum(),
-                      _ => const TelaQuarto(),
+                      0 => _emLista ? Proporcao(child: _jogos()) : _mapa(),
+                      1 => const Proporcao(child: TelaMissoes()),
+                      2 => const Proporcao(child: TelaAlbum()),
+                      _ => const Proporcao(child: TelaQuarto()),
                     },
                   ),
                   _barraDeBaixo(),
@@ -245,66 +255,142 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
     }
   }
 
+  // ----- mapa ou lista -----
+
+  bool get _emLista => Store.prefs.getBool('inicio_lista') ?? false;
+  void _mostrar({required bool lista}) {
+    Store.prefs.setBool('inicio_lista', lista);
+    _refazer();
+  }
+
+  List<Jogo> _doGrupo(Grupo g) => [for (final j in jogos) if (j.grupo == g) j];
+
+  /// O mapa é desenhado antes, para o céu passar por trás dos botões.
+  Widget _mapa() => Column(verticalDirection: VerticalDirection.up, children: [
+        Expanded(
+          child: MapaDaJulia(
+            abrir: _abrirArea,
+            verLista: () => _mostrar(lista: true),
+            quantos: (g) => _doGrupo(g).length,
+            // o selo some quando ela já abriu todos os novos dali
+            novidades: {for (final j in jogos) if (j.novo && Store.prefs.getInt('aberto_${j.id}') == null) j.grupo},
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Column(children: [
+            // deitado, o nome cabe entre os botões e sobra mais altura para o mapa
+            if (MediaQuery.sizeOf(context) case final t when t.width > t.height && t.width >= 760)
+              Stack(alignment: Alignment.center, children: [_botoes(), IgnorePointer(child: SizedBox(height: 50, child: _logo()))])
+            else ...[
+              _botoes(),
+              const SizedBox(height: 4),
+              SizedBox(height: 50, child: _logo()),
+            ],
+            _quemJoga(),
+            RecadoDaLoja(aoMudar: _refazer),
+          ]),
+        ),
+      ]);
+
+  void _abrirArea(Grupo g) => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => TelaJogo(titulo: tr('grupo_${g.name}'), child: _area(g))))
+      .then((_) => _refazer());
+
+  /// Os jogos de uma construção do mapa: dois por linha, ou mais com a tela deitada.
+  Widget _area(Grupo g) => LayoutBuilder(builder: (_, box) {
+        final lista = _doGrupo(g), n = box.maxWidth < box.maxHeight ? 2 : (box.maxWidth > 860 ? 4 : 3), linhas = (lista.length / n).ceil();
+        final altura = ((box.maxHeight - 118) / linhas - 16).clamp(92.0, 190.0);
+        return ListView(padding: const EdgeInsets.only(bottom: 12), children: [
+          SizedBox(
+            height: 100,
+            child: Center(child: SizedBox(width: 136, child: ExcludeSemantics(child: CustomPaint(size: const Size(136, 100), painter: PredioPainter(g))))),
+          ),
+          const SizedBox(height: 14),
+          for (var i = 0; i < lista.length; i += n)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Row(spacing: 12, children: [
+                for (var k = i; k < i + n; k++) Expanded(child: k < lista.length ? _cartao(lista[k], k, altura, 2, grande: true) : const SizedBox()),
+              ]),
+            ),
+        ]);
+      });
+
+  Widget _botoes() => Row(children: [
+        BotaoFofo(
+          nome: tr('sons'),
+          raio: 99,
+          padding: const EdgeInsets.all(10),
+          onTap: () => setState(() => Store.setSom(!Store.som)),
+          child: Icon(Store.som ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: Cores.ink, size: 26),
+        ),
+        const SizedBox(width: 10),
+        BotaoFofo(
+          nome: tr('sobre'),
+          raio: 99,
+          padding: const EdgeInsets.all(10),
+          onTap: _abrirSobre,
+          child: const Icon(Icons.favorite_rounded, color: Cores.pink, size: 26),
+        ),
+        const SizedBox(width: 10),
+        BotaoFofo(
+          nome: tr('config'),
+          raio: 99,
+          padding: const EdgeInsets.all(10),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Configuracoes())).then((_) {
+            if (mounted) setState(_balancar);
+          }),
+          child: const Icon(Icons.settings_rounded, color: Cores.purple, size: 26),
+        ),
+        const SizedBox(width: 10),
+        BotaoFofo(
+          nome: tr('placar'),
+          key: const Key('abrir_placar'),
+          raio: 99,
+          padding: const EdgeInsets.all(10),
+          onTap: _abrirPlacar,
+          child: const Icon(Icons.emoji_events_rounded, color: Cores.goldDark, size: 26),
+        ),
+        const SizedBox(width: 10),
+        const Expanded(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FittedBox(fit: BoxFit.scaleDown, child: SeloEstrelas()),
+          ),
+        ),
+      ]);
+
   Widget _jogos() => LayoutBuilder(builder: (_, box) {
         final grupos = [for (final g in Grupo.values) (g, jogos.where((j) => j.grupo == g).toList())];
         final linhas = [for (final g in grupos) ..._linhas(g.$2.length)];
         // o que sobra da tela é dividido entre as linhas de cartões;
         // as de três precisam de 80 para o nome caber embaixo do desenho
-        final sobra = box.maxHeight - 238 - grupos.length * 30 - linhas.length * 12, tres = linhas.where((n) => n == 3).length;
+        final sobra = box.maxHeight - 246 - grupos.length * 30 - linhas.length * 12, tres = linhas.where((n) => n == 3).length;
         final igual = sobra / linhas.length;
         final altura = (igual >= 80 || tres == linhas.length ? igual : (sobra - tres * 80) / (linhas.length - tres)).clamp(65.0, 128.0);
         var i = 0;
         return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 20), children: [
-          Row(children: [
-            BotaoFofo(
-              nome: tr('sons'),
-              raio: 99,
-              padding: const EdgeInsets.all(10),
-              onTap: () => setState(() => Store.setSom(!Store.som)),
-              child: Icon(Store.som ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: Cores.ink, size: 26),
-            ),
-            const SizedBox(width: 10),
-            BotaoFofo(
-              nome: tr('sobre'),
-              raio: 99,
-              padding: const EdgeInsets.all(10),
-              onTap: _abrirSobre,
-              child: const Icon(Icons.favorite_rounded, color: Cores.pink, size: 26),
-            ),
-            const SizedBox(width: 10),
-            BotaoFofo(
-              nome: tr('config'),
-              raio: 99,
-              padding: const EdgeInsets.all(10),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Configuracoes())).then((_) {
-                if (mounted) setState(_balancar);
-              }),
-              child: const Icon(Icons.settings_rounded, color: Cores.purple, size: 26),
-            ),
-            const SizedBox(width: 10),
-            BotaoFofo(
-              nome: tr('placar'),
-              key: const Key('abrir_placar'),
-              raio: 99,
-              padding: const EdgeInsets.all(10),
-              onTap: _abrirPlacar,
-              child: const Icon(Icons.emoji_events_rounded, color: Cores.goldDark, size: 26),
-            ),
-            const SizedBox(width: 10),
-            const Expanded(
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: FittedBox(fit: BoxFit.scaleDown, child: SeloEstrelas()),
-              ),
-            ),
-          ]),
+          _botoes(),
           const SizedBox(height: 6),
           Center(child: SizedBox(height: 54, child: _logo())),
           _quemJoga(),
+          RecadoDaLoja(aoMudar: _refazer),
           for (final (g, lista) in grupos) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
-              child: Text(tr('grupo_${g.name}'), style: fonte(18)),
+              child: g != Grupo.values.first
+                  ? Text(tr('grupo_${g.name}'), style: fonte(18))
+                  : Row(children: [
+                      Expanded(child: Text(tr('grupo_${g.name}'), style: fonte(18))),
+                      BotaoFofo(
+                        key: const Key('ver_mapa'),
+                        raio: 99,
+                        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 4),
+                        onTap: () => _mostrar(lista: false),
+                        child: Text('🗺️ ${tr('ver_mapa')}', style: fonte(15, w: FontWeight.w500)),
+                      ),
+                    ]),
             ),
             for (final linha in _emLinhas(lista))
               Padding(
@@ -406,14 +492,14 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
         });
   }
 
-  Widget _cartao(Jogo j, int i, double altura, int colunas) {
+  Widget _cartao(Jogo j, int i, double altura, int colunas, {bool grande = false}) {
     final icone = AnimatedBuilder(
       animation: _anim,
       builder: (_, c) => Transform.translate(
         offset: Offset(0, sin(_anim.value * 2 * pi + i) * 3),
         child: Transform.rotate(angle: sin(_anim.value * 2 * pi + i) * .06, child: c),
       ),
-      child: Text(j.icone, style: TextStyle(fontSize: colunas == 3 ? 26 : (MediaQuery.sizeOf(context).width < 360 ? 29 : 40), height: 1.15)),
+      child: Text(j.icone, style: TextStyle(fontSize: grande ? 42 : colunas == 3 ? 26 : (MediaQuery.sizeOf(context).width < 360 ? 29 : 40), height: 1.15)),
     );
     final nome = LayoutBuilder(
       builder: (_, b) => FittedBox(
@@ -422,7 +508,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
           constraints: BoxConstraints(maxWidth: b.maxWidth),
           child: Text(j.nome,
               textAlign: TextAlign.center,
-              style: fonte(colunas == 3 || b.maxWidth < 100 ? 15 : 19, color: Colors.white).copyWith(height: 1.1, shadows: [
+              style: fonte(!grande && (colunas == 3 || b.maxWidth < 100) ? 15 : 19, color: Colors.white).copyWith(height: 1.1, shadows: [
                 Shadow(color: Colors.black.withValues(alpha: .25), offset: const Offset(0, 1.5)),
               ])),
         ),
@@ -441,7 +527,9 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
           child: SizedBox(
             width: double.infinity,
             height: altura - 16,
-            child: colunas == 3
+            child: grande
+                ? Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 4, children: [icone, Flexible(child: nome)])
+                : colunas == 3
                 ? Column(children: [icone, Expanded(child: Center(child: nome))])
                 : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     const SizedBox(width: 4),

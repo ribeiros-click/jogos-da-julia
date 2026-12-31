@@ -12,13 +12,17 @@ final linkPrivacidade = Uri.parse('https://juju.ribeiros.click/privacidade.html'
 Future<bool> Function(Uri) abrirNoNavegador = (uri) => launchUrl(uri, mode: LaunchMode.externalApplication);
 
 /// Abre a política de privacidade depois da continha para adultos.
-Future<void> abrirPrivacidade(BuildContext context) async {
-  if (await pedirAdulto(context) != true) return;
+Future<void> abrirPrivacidade(BuildContext context) => abrirParaAdulto(context, linkPrivacidade);
+
+/// Sai do app só depois da continha; true se abriu mesmo.
+Future<bool> abrirParaAdulto(BuildContext context, Uri link) async {
+  if (await pedirAdulto(context) != true) return false;
   var abriu = false;
   try {
-    abriu = await abrirNoNavegador(linkPrivacidade);
+    abriu = await abrirNoNavegador(link);
   } catch (_) {}
   if (!abriu && context.mounted) avisar(context, tr('sem_navegador'));
+  return abriu;
 }
 
 /// Continha que evita a criança sair do app sem querer; true se acertou.

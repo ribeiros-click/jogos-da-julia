@@ -103,9 +103,12 @@ class _CorridaDasFrutasState extends State<CorridaDasFrutas> {
           onVoltar: fase == null ? null : sair,
           child: fase == null
               ? _MapaCorrida(onEscolha: comecar, onLoja: _abrirLoja)
-              : ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
-                  child: GameWidget(key: ValueKey(rodada), game: jogo!),
+              : Proporcao(
+                  vezes: 1, // numa pista larga demais, a menina cobriria o caminho
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: GameWidget(key: ValueKey(rodada), game: jogo!),
+                  ),
                 ),
         ),
       );

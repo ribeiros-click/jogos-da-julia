@@ -128,6 +128,13 @@ Gratuito
 E-mail: joserribeiro26@gmail.com
 Observação para o revisor: "App para crianças, sem login, sem anúncios e sem compras. Novidade da 2.0: Jogo da Velha > Outro jogador. Em um aparelho, toque em Criar partida; no outro, em Tenho um código e digite o código mostrado (2 letras e 2 números). Não há conversa, nomes nem perfis entre os jogadores: só as jogadas passam pelo nosso servidor. O Espaço dos pais fica no fim das Configurações (engrenagem), atrás de uma conta de multiplicar; a cópia de segurança fica lá dentro. O link de privacidade está em Sobre (coração), também atrás da conta."
 
+## Novidades da versão 3.1.0
+Conheça o Mapa da Julia!
+• Tela inicial nova: um mapa com castelo, escola, ateliê e acampamento, cada um com os seus jogos
+• Prefere como era? Toque em "Ver em lista" e o app lembra a sua escolha
+• Jogo novo: Junta Bichinhos. Dois iguais que se encostam viram um maior!
+• 3 figurinhas novas no álbum e um presente para o Quartinho
+
 ## Novidades da versão 3.0.0
 A maior novidade até agora: 7 jogos novos!
 • Vila da Julia: construa a sua vila e atenda aos pedidos dos bichos

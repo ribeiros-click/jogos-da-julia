@@ -16,6 +16,7 @@ const _iconesJogo = {
   'detetive': '🕵️',
   'doces': '🍬',
   'lagarta': '🐛',
+  'junta': '🐼',
   'vila': '🏡',
   'acampamento': '🏕️',
   'tabuada': '🍉',

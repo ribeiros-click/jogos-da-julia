@@ -6,6 +6,7 @@ import 'conforto.dart';
 import 'estatisticas.dart';
 import 'familia/pais.dart';
 import 'i18n.dart';
+import 'loja.dart';
 import 'sobre.dart' show versaoApp;
 import 'voz.dart';
 
@@ -107,6 +108,17 @@ class _ConfiguracoesState extends State<Configuracoes> {
               ),
             ],
             const SizedBox(height: 18),
+            if (Loja.podeAvaliar) ...[
+              BotaoFofo(
+                key: const Key('avaliar'),
+                onTap: () => Loja.avaliar(context),
+                child: Center(
+                  child: Text('⭐ ${tr(Loja.origem == Origem.apple ? 'loja_avaliar_apple' : 'loja_avaliar_play')}',
+                      textAlign: TextAlign.center, style: fonte(19)),
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
             BotaoFofo(
               key: const Key('abrir_pais'),
               onTap: () => abrirEspacoDosPais(context),

@@ -1,5 +1,6 @@
 package br.jogosdajulia.jogos_da_julia
 
+import android.os.Build
 import android.speech.tts.TextToSpeech
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -14,6 +15,22 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val v = Voz(this).also { voz = it }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "jogosdajulia/voz").setMethodCallHandler(v)
+        // o lado Dart está em lib/loja.dart
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "jogosdajulia/loja").setMethodCallHandler { call, result ->
+            if (call.method == "instalador") result.success(instalador()) else result.notImplemented()
+        }
+    }
+
+    /** Quem instalou o app: a Play Store ou o arquivo do site. */
+    @Suppress("DEPRECATION")
+    private fun instalador(): String? = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            packageManager.getInstallSourceInfo(packageName).installingPackageName
+        } else {
+            packageManager.getInstallerPackageName(packageName)
+        }
+    } catch (_: Exception) {
+        null
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

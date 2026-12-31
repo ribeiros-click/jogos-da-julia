@@ -358,6 +358,7 @@ void main() {
       Diario.tempo('corrida', 800);
       Diario.tempo('caca', 700);
       await Voz.iniciar(VozFalsa()..tenho = Voz.linguas.values.toSet());
+      Store.prefs.setBool('inicio_lista', true); // o mapa, que não rola, está em mapa_test
       for (final s in const [Size(320, 568), Size(1024, 1366)]) {
         tela(t, s);
         for (final i in Idioma.values) {

@@ -1,5 +1,6 @@
 import AVFoundation
 import Flutter
+import StoreKit
 import UIKit
 
 @main
@@ -18,6 +19,9 @@ import UIKit
     }
     if let r = engineBridge.pluginRegistry.registrar(forPlugin: "VozDoApp") {
       VozDoApp.register(with: r)
+    }
+    if let r = engineBridge.pluginRegistry.registrar(forPlugin: "LojaDoApp") {
+      LojaDoApp.register(with: r)
     }
   }
 }
@@ -132,6 +136,28 @@ class VozDoApp: NSObject, FlutterPlugin {
       leitor.speak(fala)
     case "parar": leitor.stopSpeaking(at: .immediate)
     default: return result(FlutterMethodNotImplemented)
+    }
+    result(nil)
+  }
+}
+
+/// Mostra a janela de estrelas da própria Apple.
+/// O lado Dart está em lib/loja.dart.
+class LojaDoApp: NSObject, FlutterPlugin {
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let canal = FlutterMethodChannel(name: "jogosdajulia/loja", binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(LojaDoApp(), channel: canal)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "avaliar" else { return result(FlutterMethodNotImplemented) }
+    let cenas = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    if let cena = cenas.first(where: { $0.activationState == .foregroundActive }) {
+      if #available(iOS 16.0, *) {
+        Task { @MainActor in AppStore.requestReview(in: cena) }
+      } else {
+        SKStoreReviewController.requestReview(in: cena)
+      }
     }
     result(nil)
   }

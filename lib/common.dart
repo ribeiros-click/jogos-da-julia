@@ -337,10 +337,24 @@ class _TelaJogoState extends State<TelaJogo> {
                   if (widget.estrelas) const SeloEstrelas(tamanho: 17),
                 ]),
                 const SizedBox(height: 12),
-                Expanded(child: widget.child),
+                Expanded(child: Proporcao(child: widget.child)),
               ]),
             ),
           ),
+        ),
+      );
+}
+
+/// No monitor, que é muito mais largo que alto, segura a largura do conteúdo
+/// para nada ficar esticado. No celular e no tablet não muda nada.
+class Proporcao extends StatelessWidget {
+  final double vezes; // largura máxima, em alturas
+  final Widget child;
+  const Proporcao({super.key, this.vezes = 1.5, required this.child});
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (_, b) => Center(
+          child: SizedBox(width: min(b.maxWidth, max(640, b.maxHeight * vezes)), height: b.maxHeight, child: child),
         ),
       );
 }

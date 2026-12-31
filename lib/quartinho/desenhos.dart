@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 
 import '../games/atelie/boneca.dart';
 import '../games/atelie/pecas.dart' show Look;
+import '../games/junta/bichos.dart' show desenharBicho;
 import 'itens.dart';
 
 const _b = Color(0xFFFFFFFF), _rosa = Color(0xFFFF9CC8), _rosaE = Color(0xFFD95A95), _lil = Color(0xFFB3A8FB);
@@ -423,6 +424,12 @@ void pintarItem(Canvas c, Item i) {
       o(19, 55.5, 6.5, pelo, 2.8);
       o(35, 55.5, 6.5, pelo, 2.8);
       lin([13, 57.6, 41, 57.6], esc.withValues(alpha: .35), 1);
+    case Item.baleia:
+      c.save();
+      c.translate(37, 41);
+      c.scale(28);
+      desenharBicho(c, 10);
+      c.restore();
     case Item.papelRosa || Item.papelListras || Item.papelFlores || Item.papelCeu:
       _papel(c, i, Offset.zero & i.tam);
     case Item.pisoMadeira || Item.pisoXadrez || Item.pisoCarpete:

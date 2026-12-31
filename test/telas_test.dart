@@ -423,7 +423,7 @@ void main() {
     await t.binding.handlePopRoute();
     await t.pump();
     expect(find.byType(TelaAlbum), findsNothing);
-    expect(find.byKey(const Key('jogo_memoria')), findsOneWidget);
+    expect(find.byKey(const Key('area_pensar')), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 3));
   });
