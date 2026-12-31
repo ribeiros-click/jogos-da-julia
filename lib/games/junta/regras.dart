@@ -252,7 +252,7 @@ class JuntaBichinhos {
       final d = jsonDecode(s ?? '') as Map<String, dynamic>;
       int n(String k, int ate) => (d[k] as int).clamp(0, ate);
       final j = JuntaBichinhos(Modo.values.byName(d['m'] as String), d['s'] as int)
-        ..pontos = n('p', 1 << 40)
+        ..pontos = n('p', 1 << 30)
         ..soltos = n('n', 1 << 30)
         ..maior = n('g', baleia)
         ..sacudidas = n('q', 3)

@@ -4,10 +4,10 @@
 Jogos da Julia
 
 ## Descrição curta (máx. 80 caracteres)
-22 jogos fofos para crianças: vila, detetive, blocos, tabuada, memória e mais!
+23 jogos fofos para crianças: vila, detetive, blocos, tabuada, memória e mais!
 
 ## Descrição completa
-Jogos da Julia é uma coleção de 22 jogos coloridos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e quase tudo funciona sem internet. Em português, inglês, espanhol, italiano e chinês.
+Jogos da Julia é uma coleção de 23 jogos coloridos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e quase tudo funciona sem internet. Em português, inglês, espanhol, italiano e chinês.
 
 🃏 MEMÓRIA MÁGICA
 Vire as cartas e encontre os pares de bichinhos, em três níveis.
@@ -57,6 +57,9 @@ Vista a Luna, a Maya e a Sofi com 43 roupas e acessórios e cumpra 10 desafios.
 🏕️ ACAMPAMENTO DA LUNA
 De dia, junte lenha e comida. À noite, cuide da fogueira e receba os bichos. São 3 jornadas de 10 noites.
 
+🐼 JUNTA BICHINHOS
+Solte os bichinhos na caixa: dois iguais que se encostam viram um maior. São 11 para descobrir, da joaninha à baleia.
+
 🍬 CHUVA DE DOCES
 Gire e encaixe os doces que caem para completar as linhas, no ritmo calmo ou normal.
 
@@ -82,7 +85,7 @@ Troque estrelas por móveis, enfeites e bichinhos e arrume tudo do seu jeito.
 Para as brincadeiras fora da tela: marque o placar da família.
 
 🎯 MISSÕES, NÍVEIS E ÁLBUM
-Três missões por dia, níveis e 72 figurinhas, tudo ganho só brincando.
+Três missões por dia, níveis e 75 figurinhas, tudo ganho só brincando.
 
 👨‍👩‍👧 PARA A FAMÍLIA
 Até seis crianças no mesmo aparelho, cada uma com seu progresso. No Espaço dos pais, protegido por uma conta, veja o tempo de jogo e o que vale treinar, e guarde uma cópia de segurança. O app também lê as instruções em voz alta e tem opção de menos movimento.
