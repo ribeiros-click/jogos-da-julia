@@ -29,17 +29,22 @@ class Mundo {
   final String nome, icone;
   final List<Especie> bichos;
   final List<String> enfeites;
-  final int ceu, chao, trilha, faixa; // cores
-  const Mundo(this.nome, this.icone, this.bichos, this.enfeites, this.ceu, this.chao, this.trilha, this.faixa);
+  final int ceu, chao, trilha, faixa, poca; // cores
+  final double vel; // cada mundo corre um pouco mais
+  const Mundo(this.nome, this.icone, this.bichos, this.enfeites, this.ceu, this.chao, this.trilha, this.faixa, this.poca, this.vel);
 }
 
 const mundosCorrida = [
   Mundo('corrida_mundo1', '🌾', [Especie('🐷', .5), Especie('🐐', .5), Especie('🐑', .55), Especie('🐄', .7)],
-      ['🌻', '🌳', '🌾', '🏡', '🌼', '🐓'], 0xFFBDE7FF, 0xFF8FD16A, 0xFFF3D9A4, 0xFFFFF4DC),
+      ['🌻', '🌳', '🌾', '🏡', '🌼', '🐓'], 0xFFBDE7FF, 0xFF8FD16A, 0xFFF3D9A4, 0xFFFFF4DC, 0xFF8A5A34, 5.5),
   Mundo('corrida_mundo2', '🌲', [Especie('🐰', .45), Especie('🦊', .5), Especie('🦌', .65), Especie('🐻', .75)],
-      ['🌲', '🍄', '🌳', '🌿', '🌲', '🦋'], 0xFFCDEFD8, 0xFF5FB36B, 0xFFD9B48A, 0xFFF1DFC6),
+      ['🌲', '🍄', '🌳', '🌿', '🌲', '🦋'], 0xFFCDEFD8, 0xFF5FB36B, 0xFFD9B48A, 0xFFF1DFC6, 0xFF6B4423, 5.8),
   Mundo('corrida_mundo3', '🏖️', [Especie('🦀', .45), Especie('🐢', .55), Especie('🦭', .7), Especie('🦛', .8)],
-      ['🌴', '🐚', '⛱️', '🌴', '🪸', '🦩'], 0xFFFFE3C2, 0xFF7FD3E8, 0xFFFFE8B0, 0xFFFFF6DA),
+      ['🌴', '🐚', '⛱️', '🌴', '🪸', '🦩'], 0xFFFFE3C2, 0xFF7FD3E8, 0xFFFFE8B0, 0xFFFFF6DA, 0xFF3FA9D8, 6.1),
+  Mundo('corrida_mundo4', '❄️', [Especie('🐧', .5), Especie('🐇', .5), Especie('🐺', .65), Especie('🐻', .75)],
+      ['🎄', '⛄', '🌲', '🎄', '❄️', '🌲'], 0xFFC9DDF7, 0xFFF4F9FF, 0xFFCFE0F2, 0xFFFFFFFF, 0xFF5FA8DC, 6.4),
+  Mundo('corrida_mundo5', '🦁', [Especie('🐒', .5), Especie('🦓', .6), Especie('🦁', .7), Especie('🦏', .8)],
+      ['🌴', '🌿', '🌵', '🌳', '🌺', '🌿'], 0xFFFFC58F, 0xFFDDB04E, 0xFFF0D6A0, 0xFFFFF0CF, 0xFF7A4A2B, 6.8),
 ];
 
 const bocao = Especie('🐘', 1.6);
@@ -90,6 +95,28 @@ class Fruteira extends Evento {
   const Fruteira(super.z, this.x, this.qtd);
 }
 
+/// Uma moeda na trilha: vale na loja.
+class Moeda extends Evento {
+  final double x;
+  const Moeda(super.z, this.x);
+}
+
+/// Poça parada ou abelha que vai e vem: quem encosta derruba algumas frutas.
+class Tropeco extends Evento {
+  final double x;
+  final bool abelha;
+  const Tropeco(super.z, this.x, {this.abelha = false});
+
+  static int perde(int cesta) => min(cesta, max(1, (cesta * .15).round()));
+}
+
+/// Puxa frutas e moedas por alguns segundos.
+class Ima extends Evento {
+  final double x;
+  const Ima(super.z, this.x);
+  static const dura = 6.0;
+}
+
 class FaseCorrida {
   final int numero;
   final Mundo mundo;
@@ -105,14 +132,14 @@ class FaseCorrida {
   int estrelas(int entregues) => entregues >= meta3 ? 3 : entregues >= meta2 ? 2 : 1;
 }
 
-const totalFases = 15;
+const totalFases = 25;
 const fasesPorMundo = 5;
 
 final List<FaseCorrida> fasesCorrida = [for (var n = 1; n <= totalFases; n++) gerarFase(n)];
 
 /// Monta a fase [n] sempre do mesmo jeito (a semente é o número da fase).
 FaseCorrida gerarFase(int n) {
-  final r = Random(n * 7919 + 13);
+  final r = Random(n * 7919 + 13), extra = Random(n * 104729 + 5);
   final mundoIdx = (n - 1) ~/ fasesPorMundo;
   final mundo = mundosCorrida[mundoIdx];
   final eventos = <Evento>[];
@@ -137,7 +164,13 @@ FaseCorrida gerarFase(int n) {
       eventos.add(Portais(z, op, null));
       f = op.aplicar(f); // quem joga bem pega o portal que anda
     } else {
-      final boa = opBoa(), ruim = opRuim();
+      var boa = opBoa(), ruim = opRuim();
+      if (mundoIdx >= 1 && f >= 4 && f <= 40 && extra.nextDouble() < .4) {
+        // os dois são bons: tem que fazer a conta com as frutas da cesta
+        final d = 1 + extra.nextInt(3);
+        boa = const Op(TipoOp.vezes, 2);
+        ruim = Op(TipoOp.soma, extra.nextBool() ? f + d : f - d);
+      }
       final esqBoa = r.nextBool();
       eventos.add(Portais(z, esqBoa ? boa : ruim, esqBoa ? ruim : boa));
       f = max(boa.aplicar(f), ruim.aplicar(f));
@@ -161,8 +194,21 @@ FaseCorrida gerarFase(int n) {
       eventos.add(Bicho(z, esp, anda ? 0 : _sorteia(r, lanes), fome, anda: anda));
       f -= fome;
     }
+
+    // entre o bichinho e o próximo portal: moedas, poças, abelhas e o ímã
+    final faixas = [...lanes]..shuffle(extra);
+    if (n >= 2 && extra.nextDouble() < .3 + n * .02) {
+      eventos.add(Tropeco(z + 3.5, faixas[0], abelha: mundoIdx >= 2 && extra.nextDouble() < .4));
+    }
+    if (extra.nextDouble() < .55) {
+      for (var k = 0; k < 3; k++) {
+        eventos.add(Moeda(z + 2.8 + k * .7, faixas[1]));
+      }
+    }
+    if (n >= 3 && b > 0 && b.isEven && extra.nextDouble() < .35) eventos.add(Ima(z + 3.5, faixas[2]));
     z += 7;
   }
+  eventos.sort((a, b) => a.z.compareTo(b.z));
   return FaseCorrida(n, mundo, z + 4, eventos, f);
 }
 

@@ -14,6 +14,8 @@ const _trechos = [
   TrechoMapa('🌸', 'bor_trecho2', 16, 30, Color(0xFFFDEAF3), Color(0xFFCB5590)),
   TrechoMapa('💤', 'bor_trecho3', 31, 45, Color(0xFFE9E5FB), Color(0xFF6658C8)),
   TrechoMapa('💨', 'bor_trecho4', 46, 60, Color(0xFFE1F1FB), Color(0xFF2F7FB8)),
+  TrechoMapa('🪨', 'bor_trecho5', 61, 75, Color(0xFFF1ECE4), Color(0xFF8A6D4B)),
+  TrechoMapa('🏆', 'bor_trecho6', 76, 90, Color(0xFFFFF3D0), Color(0xFFB77900)),
 ];
 
 const _asas = [
@@ -142,7 +144,9 @@ class SoltaAsBorboletasState extends State<SoltaAsBorboletas> {
     continuar ? _comecar(temProxima ? n + 1 : n) : _sair();
   }
 
-  static String _ajuda(FaseBorboletas f) => f.ventos.isNotEmpty
+  static String _ajuda(FaseBorboletas f) => f.casas.contains('#')
+      ? 'bor_ajuda_pedra'
+      : f.ventos.isNotEmpty
       ? 'bor_ajuda_vento'
       : f.casas.contains(RegExp('[nesw]'))
           ? 'bor_ajuda_sono'
@@ -341,6 +345,7 @@ class _ChaoPainter extends CustomPainter {
     for (var k = 0; k < f.casas.length; k++) {
       final o = Offset((k % f.lado + .5) * l, (k ~/ f.lado + .5) * l);
       c.drawCircle(o, l * .44, Paint()..color = (k % f.lado + k ~/ f.lado).isEven ? const Color(0xFFE4F2D9) : const Color(0xFFD8ECCD));
+      if (f.pedra(k)) _pedra(c, o, l);
       final flor = f.flor(k);
       if (flor < 0) continue;
       for (var i = 0; i < 6; i++) {
@@ -360,6 +365,15 @@ class _ChaoPainter extends CustomPainter {
       c.drawLine(Offset(0, -l * .13), Offset(l * .1, -l * .03), p);
       c.restore();
     }
+  }
+
+  void _pedra(Canvas c, Offset o, double l) {
+    Rect oval(double x, double y, double w, double h) => Rect.fromCenter(center: o + Offset(x * l, y * l), width: w * l, height: h * l);
+    c.drawOval(oval(0, .24, .84, .3), Paint()..color = const Color(0x33405030));
+    c.drawOval(oval(.16, .1, .5, .46), Paint()..color = const Color(0xFF857F8C));
+    c.drawOval(oval(-.07, .02, .66, .62), Paint()..color = const Color(0xFFA29CA9));
+    c.drawOval(oval(-.14, -.1, .34, .24), Paint()..color = const Color(0xFFC6C1CB));
+    c.drawOval(oval(-.24, .24, .2, .12), Paint()..color = const Color(0xFF7DB76A));
   }
 
   @override

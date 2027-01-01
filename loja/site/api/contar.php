@@ -10,7 +10,7 @@ $corpo = file_get_contents('php://input', false, null, 0, 512);
 $d = json_decode($corpo, true);
 if (!is_array($d)) { http_response_code(400); exit('{}'); }
 
-$jogos = ['memoria', 'tabuada', 'caca', 'forca', 'pintura', 'pula', 'jardim', 'corrida', 'velha', 'quatro', 'piano', 'lab', 'pizza', 'relogio', 'blocos', 'borboletas', 'detetive', 'doces', 'lagarta', 'junta', 'golfe', 'bicho', 'vila', 'acampamento', 'moda', 'quarto', 'placar'];
+$jogos = ['reino', 'memoria', 'tabuada', 'caca', 'forca', 'pintura', 'pula', 'jardim', 'corrida', 'velha', 'quatro', 'piano', 'lab', 'pizza', 'relogio', 'blocos', 'borboletas', 'detetive', 'doces', 'lagarta', 'junta', 'golfe', 'bicho', 'vila', 'acampamento', 'moda', 'quarto', 'placar'];
 $idiomas = ['pt', 'en', 'es', 'it', 'zh'];
 $plataformas = ['android', 'iOS', 'web'];
 $recursos = ['mapa', 'lista', 'album', 'continuar', 'distancia'];

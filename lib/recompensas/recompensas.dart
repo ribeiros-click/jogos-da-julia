@@ -4,6 +4,7 @@ import 'dart:math';
 import '../common.dart';
 import '../games/bicho/regras.dart' show Bichinhos;
 import '../games/golfe/buracos.dart';
+import '../games/reino/fases.dart' show totalReino;
 import '../games/atelie/pecas.dart' show Atelie;
 import '../games/borboletas/regras.dart' show fasesBorboletas;
 import '../games/corrida/fases.dart' show totalFases;
@@ -37,6 +38,7 @@ const metasFigurinha = <String, List<int>>{
   'doces': [15, 80, 250],
   'lagarta': [3, 12, 25],
   'junta': [6, 8, 10],
+  'reino': [5, 20, 54],
   'golfe': [3, 12, 36],
   'bicho': [1, 6, 12],
   'vila': [5, 20, 40],
@@ -50,7 +52,7 @@ const metasFigurinha = <String, List<int>>{
   'piano': [1, 4, 12],
   'moda': [1, 5, 10],
   'pula': [60, 200, 400],
-  'corrida': [1, 7, totalFases],
+  'corrida': [1, 7, 15],
   'jardim': [1, 10, 20],
   'lab': [1, 8, 24],
 };
@@ -62,7 +64,7 @@ const especiais = <String, (String, int)>{
   'nivel10': ('👑', 10),
   'dia': ('🎯', 1),
   'missoes': ('🏅', 20),
-  'todos': ('🎪', 25),
+  'todos': ('🎪', 26),
 };
 
 final todasFigurinhas = [
@@ -88,6 +90,7 @@ const defsMissao = [
   DefMissao('doces', 'doces_linha', 5),
   DefMissao('lagarta', 'lagarta_fruta', 10),
   DefMissao('junta', 'junta_une', 20),
+  DefMissao('reino', 'reino_fase', 2),
   DefMissao('golfe', 'golfe_buraco', 3),
   DefMissao('bicho', 'bicho_cuidado', 2),
   DefMissao('vila', 'vila_pedido', 2),
@@ -239,6 +242,7 @@ class Recompensas {
       'doces' => _cont('doces_linha'),
       'lagarta' => comEstrela('lagarta', fasesLagarta),
       'junta' => p.getInt('junta_maior') ?? 0,
+      'reino' => comEstrela('reino', totalReino),
       'golfe' => comEstrela('golfe', buracos.length),
       'bicho' => Bichinhos.ler().maisTruques,
       'vila' => _cont('vila_pedido'),

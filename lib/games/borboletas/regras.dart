@@ -18,7 +18,7 @@ class Vento {
 }
 
 /// Um jardim em texto. As borboletas são `^>v<` (acordadas) e `nesw` (dormindo),
-/// `1234` são flores que viram para cima, direita, baixo e esquerda.
+/// `1234` são flores que viram para cima, direita, baixo e esquerda, e `#` é pedra.
 /// Depois da barra vêm os ventos, como `2>`.
 class FaseBorboletas {
   final int numero, lado;
@@ -32,6 +32,7 @@ class FaseBorboletas {
             for (final v in desenho.split('|').last.split(' ')) Vento(int.parse(v[0]), v[1] == '>'),
         ];
   int flor(int casa) => _flores.indexOf(casas[casa]);
+  bool pedra(int casa) => casas[casa] == '#';
 }
 
 const fasesPorJardim = 15;
@@ -79,7 +80,7 @@ class Jardim {
     while (casas.length <= fase.casas.length * 2) {
       c = _vizinha(c!, d);
       if (c == null) return Voo(casas, d, null, true);
-      if (c != b.casa && em.containsKey(c)) return Voo(casas, d, c, false);
+      if (fase.pedra(c) || c != b.casa && em.containsKey(c)) return Voo(casas, d, c, false);
       casas.add(c);
       final f = fase.flor(c);
       if (f >= 0) d = f;
@@ -114,7 +115,9 @@ class Jardim {
     final v = fase.ventos[i];
     if (ventosUsados.contains(i)) return false;
     final fila = [for (var x = 0; x < fase.lado; x++) em[v.linha * fase.lado + x]];
-    return fila.any((b) => b != null) && (v.direita ? fila.last : fila.first) == null;
+    return fila.any((b) => b != null) &&
+        (v.direita ? fila.last : fila.first) == null &&
+        !fila.any((b) => b != null && fase.pedra(b.casa + (v.direita ? 1 : -1)));
   }
 
   bool soprar(int i) {
@@ -161,10 +164,13 @@ class Jardim {
   List<Object>? solucao() {
     final j = _copia, passos = j._soltarTodas();
     if (j.acabou) return passos;
-    for (var i = 0; i < fase.ventos.length; i++) {
-      if (!j.podeSoprar(i)) continue;
-      final k = j._copia.._empurrar(i), resto = k.solucao();
-      if (resto != null) return [...passos, i, ...resto];
+    // o vento depois de soltar quem dá; ou antes, para quem dorme não perder a vizinha
+    for (final (de, antes) in [(j, passos), if (passos.isNotEmpty) (this, const <Object>[])]) {
+      for (var i = 0; i < fase.ventos.length; i++) {
+        if (!de.podeSoprar(i)) continue;
+        final resto = (de._copia.._empurrar(i)).solucao();
+        if (resto != null) return [...antes, i, ...resto];
+      }
     }
     return null;
   }

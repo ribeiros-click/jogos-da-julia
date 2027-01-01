@@ -1,0 +1,446 @@
+import 'dart:math';
+import 'dart:ui';
+
+import 'regras.dart';
+
+const fasesPorMundo = 9, totalReino = 54;
+
+/// As receitas: cada letra é um trecho (veja [_Obra]) e a barra é a bandeira do meio.
+/// Uma coisa nova aparece primeiro sozinha e depois misturada com o que ela já sabe.
+/// A última de cada mundo termina no chefe.
+const receitas = [
+  // Vale das Flores
+  'abac/mbja', 'acbd/ajbm', 'dbae/cebj', 'badv/mcvd', 'ahbc/hjad', 'gbmd/geha', 'sbad/fgmf', 'hfvj/mdseg', 'acmb/eg',
+  // Gruta dos Cristais
+  'tabo/mtoc', 'optb/jaop', 'iobd/mipt', 'utbo/mtup', 'lbto/jlhi', 'pofl/mstob', 'uolt/jifp', 'stlo/mupih', 'otml/bi',
+  // Mar das Conchas: as maiúsculas são debaixo da água
+  'kabh/mkdj', 'ABCA/BDEC', 'kfhk/mivk', 'BCAD/EBDC', 'ukgd/mhks', 'CDBE/DBCE', 'fkuh/jkpim', 'DBEC/BDCEB', 'kfmk/hg',
+  // Pico Nevado
+  'abec/mnbd', 'nrbe/jncr', 'rdno/mrfg', 'snre/mnoh', 'rgfp/jnrv', 'eonk/mrsf', 'urno/jefhn', 'rsnf/mogrp', 'nrme/og',
+  // Bosque da Noite
+  'lifb/mqdl', 'qlig/jqft', 'iqfo/mlhq', 'fuql/mist', 'pqlv/jfoi', 'qslf/mnqi', 'hqiu/jlofq', 'lqsf/mpiqo', 'qlmf/iv',
+  // Castelo nas Nuvens
+  'rqoh/mfnd', 'onqp/jrlf', 'uroq/mnsf', 'hqnt/jorp', 'rfol/mqun', 'sqrn/jhofl', 'pnqo/mufrq', 'rqsnu/mofqph', 'qomr/nf',
+];
+
+/// Onde começa cada trecho (para os testes dizerem em qual parou).
+final marcasReino = <int, List<(double, String)>>{};
+
+final _prontas = <int, Fase>{};
+Fase faseDoReino(int n) => _prontas[n] ??= _Obra(n).fazer();
+
+/// Sorteio que dá a mesma coisa no celular e no navegador.
+class _Dado {
+  int _s;
+  _Dado(int semente) : _s = (semente * 48271 + 11) % 2147483647 {
+    d();
+    d();
+  }
+  double d() => (_s = _s * 16807 % 2147483647) / 2147483647;
+  double entre(double a, double b) => a + (b - a) * d();
+  int i(int n) => min(n - 1, (d() * n).floor());
+  T um<T>(List<T> l) => l[i(l.length)];
+}
+
+/// Um lugar bom para esconder lanterna ou gatinho; [dif] é o trabalho para chegar lá.
+typedef _Canto = ({Offset onde, int dif});
+
+class _Obra {
+  final int n;
+  final _Dado r;
+  final pisos = <Piso>[], vaga = <Offset>[], molas = <Offset>[], bichos = <Bicho>[], perigos = <Perigo>[], ventos = <Vento>[], cantos = <_Canto>[];
+  double x = -200, g = 300;
+  late final int mundo = (n - 1) ~/ fasesPorMundo;
+  late final String receita = receitas[n - 1];
+  late final bool agua = receita[0].toUpperCase() == receita[0];
+
+  /// Dificuldade: cresce no jogo todo e um pouco dentro de cada mundo.
+  late final double d = min(1, (n - 1) / 62 + ((n - 1) % fasesPorMundo) / 50);
+
+  _Obra(this.n) : r = _Dado(n * 7 + 3);
+
+  Fase fazer() {
+    if (agua) g = 335;
+    chao(480);
+    linha(x - 190, g - 38, 3);
+    var bandeira = 0.0;
+    for (final c in receita.split('')) {
+      if (c == '/') {
+        bandeira = x + 70;
+        chao(170);
+        continue;
+      }
+      nivel();
+      (marcasReino[n] ??= []).add((x, c));
+      _trecho(c);
+      _juntar(c);
+    }
+    Arena? arena;
+    if (n % fasesPorMundo == 0) {
+      g = 300;
+      chao(260);
+      arena = Arena(x - 40, x + 660, g);
+      chao(700);
+      bandeira = arena.de - 150;
+    } else {
+      chao(420);
+    }
+    final fim = x;
+    final (lanternas, gatinho) = _esconder(fim - 380);
+    return Fase(
+      numero: n,
+      largura: fim,
+      inicio: Offset(90, agua ? 335 : 300),
+      bandeira: bandeira,
+      mastro: arena == null ? fim - 190 : fim * 2,
+      gatinho: gatinho,
+      pisos: pisos,
+      vagalumes: vaga,
+      lanternas: lanternas,
+      molas: molas,
+      bichos: bichos,
+      perigos: perigos,
+      ventos: ventos,
+      arena: arena,
+      agua: agua,
+    );
+  }
+
+  /// Três lanternas espalhadas, e o gatinho no canto mais difícil que sobrar.
+  (List<Offset>, Offset) _esconder(double fim) {
+    final l = <_Canto>[];
+    for (var k = 0; k < 3; k++) {
+      final de = 300 + (fim - 300) * k / 3, ate = 300 + (fim - 300) * (k + 1) / 3;
+      final aqui = [for (final c in cantos) if (c.onde.dx >= de && c.onde.dx < ate && !l.contains(c)) c]..sort((a, b) => a.dif - b.dif);
+      if (aqui.isEmpty) continue;
+      // a primeira é fácil; as outras pedem coragem
+      l.add(k == 0 ? aqui.first : aqui[(aqui.length - 1) * (k == 1 ? 1 : 2) ~/ 2]);
+    }
+    final resto = [for (final c in cantos) if (!l.contains(c)) c]..sort((a, b) => b.dif != a.dif ? b.dif - a.dif : a.onde.dx.compareTo(b.onde.dx));
+    while (l.length < 3) {
+      l.add(resto.removeLast());
+    }
+    l.sort((a, b) => a.onde.dx.compareTo(b.onde.dx));
+    final melhor = resto.firstWhere((c) => l.every((o) => (o.onde - c.onde).distance > 120), orElse: () => resto.first);
+    return ([for (final c in l) c.onde], melhor.onde + const Offset(0, 18));
+  }
+
+  // ----- peças -----
+
+  void chao(double l) {
+    final u = pisos.lastWhere((p) => p.tipo == TipoPiso.chao, orElse: () => const Piso(TipoPiso.chao, -9999, 0, 0));
+    if (u.y == g && (u.fim - x).abs() < .5) {
+      pisos[pisos.lastIndexOf(u)] = Piso(TipoPiso.chao, u.x, g, u.l + l, h: 700);
+    } else {
+      pisos.add(Piso(TipoPiso.chao, x, g, l, h: 700));
+    }
+    x += l;
+  }
+
+  void ponte(double px, double y, double l) => pisos.add(Piso(TipoPiso.ponte, px, y, l));
+  void bloco(double px, double y, double l, [double h = 0]) => pisos.add(Piso(TipoPiso.bloco, px, y, l, h: h == 0 ? g - y + 4 : h));
+  void linha(double px, double y, int q) {
+    for (var k = 0; k < q; k++) {
+      vaga.add(Offset(px + k * 46, y));
+    }
+  }
+
+  void arco(double px, double y, double l, double h, [int q = 5]) {
+    for (var k = 0; k < q; k++) {
+      vaga.add(Offset(px + l * k / (q - 1), y - h * sin(pi * k / (q - 1))));
+    }
+  }
+
+  void canto(double px, double y, int dif) => cantos.add((onde: Offset(px, y), dif: dif));
+
+  /// O chão sobe um degrau ou desce um pouco entre um trecho e outro.
+  void nivel() {
+    if (agua) return;
+    final quer = g + r.um(const [-50.0, -40.0, 0.0, 0.0, 40.0, 60.0]);
+    if (quer >= 200 && quer <= 300) g = quer;
+  }
+
+  /// Às vezes os trechos se separam por um buraco pequeno, para o passeio não ficar reto.
+  void _juntar(String c) {
+    if (agua) return chao(r.entre(60, 110));
+    chao(r.entre(120, 190) - 40 * d);
+    if (r.d() < .25 + .3 * d) {
+      final b = 64 + 30 * d;
+      arco(x - 10, g - 50, b + 20, 46);
+      x += b;
+      chao(90);
+    }
+  }
+
+  void _trecho(String c) {
+    final x0 = x;
+    switch (c) {
+      case 'a': // passeio com Resmungos
+        chao(330 + 60 * d);
+        final q = 1 + (d > .12 ? 1 : 0) + (d > .5 ? 1 : 0);
+        for (var k = 0; k < q; k++) {
+          bichos.add(Bicho(TipoBicho.resmungo, x0 + 90, x - 50, g, vel: 44 + 24 * d, fase: k / q));
+        }
+        linha(x0 + 110, g - 38, 4);
+        canto(x0 + 200, g - 150, 1);
+      case 'b': // buracos
+        for (var k = 0; k < 1 + (d * 2.4).floor(); k++) {
+          final b = 82 + 44 * d + r.entre(0, 10);
+          arco(x - 10, g - 50, b + 20, 58);
+          if (k == 1) canto(x + b / 2, g - 158, 2);
+          x += b;
+          chao(112 - 28 * d);
+        }
+      case 'c': // escadinha de blocos
+        chao(470);
+        for (final (k, (dx, h, l)) in const [(90.0, 52.0, 120.0), (210.0, 104.0, 100.0), (310.0, 156.0, 80.0)].indexed) {
+          bloco(x0 + dx, g - h, l);
+          if (k < 2) vaga.add(Offset(x0 + dx + l / 2 - 12, g - h - 34));
+        }
+        canto(x0 + 350, g - 156 - 92, 2);
+        if (d > .1) bichos.add(Bicho(TipoBicho.resmungo, x0 + 410, x - 20, g, vel: 30));
+      case 'd': // pontes sobre a água
+        final q = 2 + (d * 2.5).round();
+        var y = g;
+        for (var k = 0; k < q; k++) {
+          x += 74 + 28 * d;
+          y = (y + r.um(const [-50.0, -36.0, 30.0, 46.0])).clamp(185, 290);
+          final l = 96 - 32 * d;
+          ponte(x, y, l);
+          vaga.add(Offset(x + l / 2, y - 32));
+          if (k == q ~/ 2) canto(x + l / 2, y - 150, 2);
+          x += l;
+        }
+        x += 70 + 20 * d;
+      case 'e': // espinhos
+        final q = 2 + (d > .3 ? 1 : 0);
+        chao(120);
+        for (var k = 0; k < q; k++) {
+          final l = 32 + 40 * d;
+          perigos.add(Perigo(TipoPerigo.espinhos, x, g, l));
+          arco(x - 24, g - 62, l + 48, 42, 3);
+          chao(l + 150 - 46 * d);
+        }
+        canto(x0 + 190, g - 152, 2);
+      case 'f': // folhas que caem
+        final q = 3 + (d * 2.4).round();
+        for (var k = 0; k < q; k++) {
+          x += 56 + 30 * d;
+          final l = 76 - 18 * d, y = (g - 20 * (k % 3)).clamp(190.0, 300.0);
+          pisos.add(Piso(TipoPiso.cai, x, y, l));
+          vaga.add(Offset(x + l / 2, y - 32));
+          if (k == q - 2) canto(x + l / 2, y - 148, 3);
+          x += l;
+        }
+        x += 56 + 20 * d;
+      case 'g': // Saltitões
+        chao(360 + 60 * d);
+        bichos.add(Bicho(TipoBicho.saltitao, x0 + 120, x0 + 220, g, vel: 30 + 26 * d));
+        if (d > .25) bichos.add(Bicho(TipoBicho.saltitao, x0 + 260, x - 30, g, vel: 40, fase: .4));
+        linha(x0 + 120, g - 130, 3);
+        canto(x0 + 300, g - 168, 2);
+      case 'h': // plataforma que vai e vem
+        for (var k = 0; k < 1 + (d > .45 ? 1 : 0); k++) {
+          final l = 92 - 24 * d, vao = 250 + 70 * d, anda = (vao - l) / 2 - 26;
+          pisos.add(Piso(TipoPiso.movel, x + (vao - l) / 2, g - 6, l, dx: anda, periodo: 4.2 - 1.1 * d, fase: r.d()));
+          arco(x + 40, g - 70, vao - 80, 40);
+          canto(x + vao / 2, g - 160, 3);
+          x += vao;
+          if (k == 0 && d > .45) chao(80);
+        }
+      case 'i': // Zum-zuns em cima do buraco
+        for (var k = 0; k < 2; k++) {
+          x += 76 + 24 * d;
+          bichos.add(Bicho(TipoBicho.zumzum, x - 60, x - 20, g - 60, vel: 20, sobe: 70 + 30 * d, fase: k * .5));
+          ponte(x, g - 24 * k, 84 - 20 * d);
+          x += 84 - 20 * d;
+        }
+        canto(x - 130, g - 205, 4);
+        x += 76 + 14 * d;
+        bichos.add(Bicho(TipoBicho.zumzum, x + 60, x + 170, g - 34, vel: 50, sobe: 16));
+        chao(200);
+      case 'j': // flor que empurra, com um caminho no alto
+        chao(420);
+        molas.add(Offset(x0 + 90, g));
+        for (var k = 0; k < 3; k++) {
+          vaga.add(Offset(x0 + 90, g - 80 - k * 42));
+        }
+        ponte(x0 + 130, g - 182, 110);
+        ponte(x0 + 300, g - 200, 92);
+        linha(x0 + 150, g - 214, 2);
+        canto(x0 + 346, g - 236, 2);
+        ponte(x0 + 182, g - 306, 74);
+        canto(x0 + 219, g - 342, 4);
+        bichos.add(Bicho(TipoBicho.resmungo, x0 + 180, x - 40, g, vel: 50));
+      case 'k': // peixes que pulam
+        for (var k = 0; k < 2 + (d > .6 ? 1 : 0); k++) {
+          final b = 98 + 28 * d;
+          perigos.add(Perigo(TipoPerigo.peixe, x + b / 2, 372, 190, periodo: 2.8 - .7 * d, fase: k * .37));
+          if (k == 1) canto(x + b / 2, g - 156, 3);
+          x += b;
+          chao(104 - 20 * d);
+          vaga.add(Offset(x - 52, g - 36));
+        }
+      case 'l': // plantas que saem do vaso
+        chao(430);
+        for (final (k, dx) in const [100.0, 290.0].indexed) {
+          bloco(x0 + dx, g - 44, 48);
+          perigos.add(Perigo(TipoPerigo.planta, x0 + dx + 24, g - 44, 44, periodo: 3.2 - .8 * d, fase: k * .45));
+        }
+        linha(x0 + 180, g - 36, 2);
+        canto(x0 + 314, g - 186, 2);
+        if (d > .4) bichos.add(Bicho(TipoBicho.resmungo, x0 + 170, x0 + 270, g, vel: 50));
+      case 'm': // caixas-surpresa
+        chao(330);
+        final dentro = Poder.values[(n + mundo) % 4];
+        for (var k = 0; k < 3; k++) {
+          pisos.add(Piso(TipoPiso.caixa, x0 + 150 + k * 42, g - 138, 40, h: 40, dentro: k == 1 ? dentro : null));
+        }
+        canto(x0 + 212, g - 250, 3);
+        bloco(x0 + 40, g - 64, 54);
+      case 'n': // o lançador de bolotas
+        chao(560);
+        bloco(x0 + 250, g - 40, 56);
+        perigos.add(Perigo(TipoPerigo.lancador, x - 90, g, 410, periodo: 2.9 - .9 * d, fase: r.d()));
+        bloco(x - 112, g - 46, 50);
+        arco(x0 + 110, g - 60, 90, 50, 3);
+        arco(x0 + 350, g - 60, 90, 50, 3);
+        canto(x0 + 278, g - 182, 2);
+      case 'o': // pedras que despencam
+        chao(430);
+        for (var k = 0; k < 2; k++) {
+          perigos.add(Perigo(TipoPerigo.pedra, x0 + 140 + k * 150, g - 190, 190, periodo: 3.3 - .9 * d, fase: k * .5));
+          vaga.add(Offset(x0 + 140 + k * 150, g - 30));
+        }
+        linha(x0 + 190, g - 36, 2);
+        canto(x0 + 215, g - 156, 2);
+      case 'p': // elevador para um lugar alto
+        chao(60);
+        pisos.add(Piso(TipoPiso.movel, x + 14, g - 78, 84, dy: 84, periodo: 4.4 - 1.0 * d));
+        for (var k = 0; k < 3; k++) {
+          vaga.add(Offset(x + 56, g - 60 - k * 54));
+        }
+        x += 112;
+        bloco(x, g - 168, 210, 172);
+        linha(x + 50, g - 204, 3);
+        bichos.add(Bicho(TipoBicho.resmungo, x + 70, x + 180, g - 168, vel: 40 + 20 * d));
+        canto(x + 105, g - 318, 3);
+        final antes = x;
+        chao(330);
+        vaga.add(Offset(antes + 250, g - 120));
+      case 'q': // roda de faíscas
+        chao(440);
+        for (var k = 0; k < (d > .8 ? 2 : 1); k++) {
+          final cx = x0 + 160 + k * 170;
+          bloco(cx - 18, g - 78, 36, 36);
+          perigos.add(Perigo(TipoPerigo.roda, cx, g - 60, 62 + 16 * d, periodo: (3.4 - .8 * d) * (k.isOdd ? -1 : 1), fase: r.d()));
+        }
+        linha(x0 + 250, g - 36, 3);
+        canto(x0 + 160, g - 196, 3);
+      case 'r': // vento
+        final contra = r.d() < .35 + .2 * d, de = x - 40;
+        for (var k = 0; k < 3; k++) {
+          x += contra ? 70 : 104 + 22 * d;
+          final y = g - 22.0 * (k % 2), l = 88 - 20 * d;
+          ponte(x, y, l);
+          vaga.add(Offset(x + l / 2, y - 32));
+          if (k == 1) canto(x + l / 2, y - 150, 3);
+          x += l;
+        }
+        x += contra ? 64 : 100;
+        ventos.add(Vento(de, x + 30, contra ? -58 : 62));
+      case 's': // torre
+        final andares = 3 + (d > .5 ? 1 : 0);
+        chao(250);
+        for (var k = 0; k < andares; k++) {
+          final y = g - 88.0 * (k + 1), px = x0 + (k.isEven ? 40 : 142);
+          k == 2 && d > .35 ? pisos.add(Piso(TipoPiso.cai, px, y, 84)) : ponte(px, y, 84);
+          vaga.add(Offset(px + 42, y - 32));
+        }
+        bloco(x, g - 88.0 * andares, 56, 88.0 * andares + 4);
+        canto(x0 + 84, g - 88.0 * andares - 112, 4);
+        canto(x + 28, g - 88.0 * andares - 40, 2);
+        chao(210);
+        if (d > .2) bichos.add(Bicho(TipoBicho.resmungo, x - 130, x - 20, g, vel: 40));
+      case 't': // túnel baixo
+        chao(480);
+        bloco(x0 + 56, g - 78, 52);
+        bloco(x0 + 130, g - 190, 290, 66);
+        bichos.add(Bicho(TipoBicho.resmungo, x0 + 190, x0 + 400, g, vel: 46 + 20 * d));
+        if (d > .4) bichos.add(Bicho(TipoBicho.resmungo, x0 + 190, x0 + 400, g, vel: 46 + 20 * d, fase: .5));
+        linha(x0 + 180, g - 36, 5);
+        linha(x0 + 180, g - 226, 3);
+        canto(x0 + 380, g - 228, 3);
+      case 'u': // carona
+        final vai = 620 + 260 * d;
+        chao(70);
+        pisos.add(Piso(TipoPiso.carona, x + 12, g - 4, 112, dx: vai));
+        for (var k = 0; k < 3; k++) {
+          final px = x + 250 + k * (vai - 200) / 3;
+          k.isEven
+              ? bichos.add(Bicho(TipoBicho.zumzum, px - 30, px + 30, g - 20, vel: 24, sobe: 56, fase: k * .3))
+              : perigos.add(Perigo(TipoPerigo.peixe, px, 372, 180, periodo: 2.6));
+          vaga
+            ..add(Offset(px + 70, g - 90))
+            ..add(Offset(px + 104, g - 110));
+          if (k == 1) canto(px + 60, g - 160, 3);
+        }
+        x += vai + 150;
+      case 'v': // Espinhudos
+        chao(420);
+        final q = d > .4 ? 3 : 2;
+        for (var k = 0; k < q; k++) {
+          final px = x0 + 110 + k * 130.0;
+          bichos.add(Bicho(TipoBicho.espinhudo, px, d > .3 ? px + 44 : px, g, vel: 24, fase: k * .3));
+          arco(px - 40, g - 66, 90, 46, 3);
+        }
+        canto(x0 + 180, g - 160, 2);
+
+      // ----- debaixo da água -----
+      case 'A': // passeio com peixes
+        chao(460);
+        bichos
+          ..add(Bicho(TipoBicho.baiacu, x0 + 90, x0 + 400, 200, vel: 50 + 30 * d, sobe: 50))
+          ..add(Bicho(TipoBicho.baiacu, x0 + 90, x0 + 400, 300, vel: 60, fase: .5));
+        arco(x0 + 60, 220, 340, 100, 7);
+        canto(x0 + 230, 60, 1);
+      case 'B': // colunas de coral
+        chao(560);
+        for (var k = 0; k < 3; k++) {
+          final vao = 158 - 44 * d, meio = r.entre(130, 230), px = x0 + 80 + k * 170;
+          bloco(px, -300, 54, 300 + meio - vao / 2);
+          bloco(px, meio + vao / 2, 54, g - meio - vao / 2 + 4);
+          vaga.add(Offset(px + 27, meio));
+          vaga.add(Offset(px + 110, meio + 30));
+          if (k > 0) canto(px - 58, k == 1 ? 50 : 300, 2);
+        }
+      case 'C': // águas-vivas
+        chao(500);
+        for (var k = 0; k < 3 + (d > .5 ? 1 : 0); k++) {
+          final px = x0 + 90 + k * 118.0;
+          bichos.add(Bicho(TipoBicho.aguaviva, px, px, 320, sobe: 210, fase: k * .33));
+          vaga.add(Offset(px + 58, 190));
+        }
+        canto(x0 + 266, 56, 2);
+      case 'D': // jardim de ouriços
+        chao(520);
+        for (var k = 0; k < 3; k++) {
+          perigos.add(Perigo(TipoPerigo.espinhos, x0 + 70 + k * 150, g, 96));
+        }
+        bloco(x0 + 150, 190, 70, 30);
+        bloco(x0 + 320, 130, 70, 30);
+        perigos.add(Perigo(TipoPerigo.roda, x0 + 430, 180, 58 + 20 * d, periodo: 3.8));
+        linha(x0 + 162, 156, 2);
+        linha(x0 + 332, 96, 2);
+        canto(x0 + 400, 300, 3);
+      case 'E': // cardume e caixas
+        chao(520);
+        for (var k = 0; k < 4; k++) {
+          bichos.add(Bicho(TipoBicho.baiacu, x0 + 120, x0 + 480, 90 + k * 72.0, vel: 66 + 20 * d, fase: k * .27));
+        }
+        pisos.add(Piso(TipoPiso.caixa, x0 + 230, 190, 40, h: 40, dentro: Poder.bolha));
+        arco(x0 + 90, 130, 350, 50, 6);
+        canto(x0 + 300, 310, 2);
+    }
+  }
+}

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../common.dart';
 import '../../recompensas/recompensas.dart';
 import '../../i18n.dart';
+import 'corredora.dart';
 import 'fases.dart';
 import 'jogo_corrida.dart';
 
@@ -21,6 +22,10 @@ class SaveCorrida {
   static set fruta(int v) => Store.prefs.setInt('corrida_fruta_usar', v);
   static int get cesta => Store.prefs.getInt('corrida_cesta') ?? 0;
   static set cesta(int v) => Store.prefs.setInt('corrida_cesta', v);
+  static int get vestido => (Store.prefs.getInt('corrida_vestido') ?? 0).clamp(0, vestidos.length - 1);
+  static set vestido(int v) => Store.prefs.setInt('corrida_vestido', v);
+  static bool temVestido(int i) => i == 0 || (Store.prefs.getInt('corrida_vestidos') ?? 0) & (1 << i) != 0;
+  static void ganharVestido(int i) => Store.prefs.setInt('corrida_vestidos', (Store.prefs.getInt('corrida_vestidos') ?? 0) | (1 << i));
   static int get frutasNoComeco => frutasIniciais + cesta * frutasPorCesta;
 }
 
@@ -45,6 +50,7 @@ class _CorridaDasFrutasState extends State<CorridaDasFrutas> {
         frutasNoComeco: SaveCorrida.frutasNoComeco,
         dica: tr('arraste_lados'),
         onFim: _fim,
+        vestido: vestidos[SaveCorrida.vestido],
       );
     });
   }
@@ -65,7 +71,7 @@ class _CorridaDasFrutasState extends State<CorridaDasFrutas> {
     if (est > antes) Store.prefs.setInt('corrida_${f.numero}', est);
     if (est > 0) Recompensas.registrar('corrida_fase');
     Store.addEstrelas(max(0, est - antes));
-    final moedas = entregues + est * 5;
+    final moedas = entregues + est * 5 + (jogo?.moedas ?? 0);
     SaveCorrida.moedas = SaveCorrida.moedas + moedas;
     return (est, moedas);
   }
@@ -124,18 +130,36 @@ class _CorridaDasFrutasState extends State<CorridaDasFrutas> {
   }
 }
 
-class _MapaCorrida extends StatelessWidget {
+class _MapaCorrida extends StatefulWidget {
   final ValueChanged<FaseCorrida> onEscolha;
   final VoidCallback onLoja;
   const _MapaCorrida({required this.onEscolha, required this.onLoja});
+  @override
+  State<_MapaCorrida> createState() => _MapaCorridaState();
+}
+
+class _MapaCorridaState extends State<_MapaCorrida> {
+  final _atual = GlobalKey();
+
+  /// A próxima fase para ganhar, ou a última.
+  late final int _vez = [for (var n = 1; n <= totalFases; n++) if (SaveCorrida.estrelas(n) == 0) n].firstOrNull ?? totalFases;
+
+  @override
+  void initState() {
+    super.initState();
+    // o mapa abre onde ela parou
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _atual.currentContext;
+      if (c != null && _vez > 2) Scrollable.ensureVisible(c, alignment: .5);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final total = [for (final f in fasesCorrida) SaveCorrida.estrelas(f.numero)].fold(0, (a, b) => a + b);
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
-      children: [
-        Row(children: [
+    // as estrelas e a loja ficam sempre à vista; só o caminho rola
+    return Column(children: [
+      Row(children: [
           Expanded(
             child: Text(tr('estrelas_corrida', {'a': total, 'b': fasesCorrida.length * 3}),
                 style: fonte(16, w: FontWeight.w500, color: Cores.ink2)),
@@ -144,10 +168,14 @@ class _MapaCorrida extends StatelessWidget {
             sombra: Cores.goldDark,
             cor: Cores.gold,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            onTap: onLoja,
-            child: Text('🛒 ${tr('loja')}  🪙 ${SaveCorrida.moedas}', style: fonte(17, color: Colors.white)),
+            onTap: widget.onLoja,
+            child: Text('🛒 ${tr('loja')}  🟡 ${SaveCorrida.moedas}', style: fonte(17, color: Colors.white)),
           ),
-        ]),
+      ]),
+      const SizedBox(height: 6),
+      Expanded(child: SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const SizedBox(height: 4),
         for (var m = 0; m < mundosCorrida.length; m++) ...[
           Container(
@@ -165,8 +193,9 @@ class _MapaCorrida extends StatelessWidget {
           ),
           for (var n = m * fasesPorMundo + 1; n <= (m + 1) * fasesPorMundo; n++) _no(context, fasesCorrida[n - 1], n - m * fasesPorMundo - 1),
         ],
-      ],
-    );
+      ]),
+      )),
+    ]);
   }
 
   Widget _no(BuildContext context, FaseCorrida f, int k) {
@@ -175,6 +204,7 @@ class _MapaCorrida extends StatelessWidget {
     final x = sin(k * 1.15) * .62;
     final enfeite = f.mundo.enfeites[f.numero % f.mundo.enfeites.length];
     return SizedBox(
+      key: f.numero == _vez ? _atual : null,
       height: 104,
       child: Stack(children: [
         Align(
@@ -192,7 +222,7 @@ class _MapaCorrida extends StatelessWidget {
                 cor: liberada ? Colors.white : const Color(0xFFEDE5F2),
                 sombra: liberada ? (est > 0 ? Cores.green : const Color(0xFFE0623A)) : Cores.lilac,
                 gradiente: liberada && est == 0 ? const LinearGradient(colors: [Color(0xFFFFB38A), Color(0xFFFF8A5B)]) : null,
-                onTap: () => liberada ? onEscolha(f) : avisar(context, tr('termine_fase', {'n': f.numero - 1})),
+                onTap: () => liberada ? widget.onEscolha(f) : avisar(context, tr('termine_fase', {'n': f.numero - 1})),
                 child: SizedBox(
                   width: 66,
                   height: 66,
@@ -250,7 +280,7 @@ class _LojaState extends State<_Loja> {
           children: [
             Row(children: [
               Expanded(child: Text('🛒 ${tr('loja')}', style: fonte(26))),
-              Text('🪙 ${SaveCorrida.moedas}', style: fonte(24, color: const Color(0xFFB7791F))),
+              Text('🟡 ${SaveCorrida.moedas}', style: fonte(24, color: const Color(0xFFB7791F))),
             ]),
             const SizedBox(height: 4),
             Text(tr('loja_dica'), style: fonte(15, w: FontWeight.w400, color: Cores.ink2)),
@@ -261,14 +291,53 @@ class _LojaState extends State<_Loja> {
               icone: '🧺',
               nome: tr('cesta'),
               sub: tr('cesta_sub', {'n': SaveCorrida.frutasNoComeco}),
-              botao: cesta >= precosCesta.length ? tr('cesta_max') : '🪙 ${precosCesta[cesta]}',
+              botao: cesta >= precosCesta.length ? tr('cesta_max') : '🟡 ${precosCesta[cesta]}',
               ativo: cesta < precosCesta.length,
               destaque: false,
               onTap: () {
                 if (cesta < precosCesta.length && _pagar(precosCesta[cesta])) setState(() => SaveCorrida.cesta = cesta + 1);
               },
             ),
+            const SizedBox(height: 6),
+            Text(tr('corrida_vestidos'), style: fonte(20)),
+            const SizedBox(height: 8),
+            Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 12, children: [for (var i = 0; i < vestidos.length; i++) _vestido(i)]),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _vestido(int i) {
+    final tem = SaveCorrida.temVestido(i), usando = SaveCorrida.vestido == i;
+    return Semantics(
+      button: true,
+      selected: usando,
+      label: '${tr('corrida_vestidos')} ${i + 1}',
+      child: GestureDetector(
+        key: Key('corrida_vestido_$i'),
+        onTap: () {
+          if (usando || (!tem && !_pagar(vestidos[i].preco))) return;
+          if (tem) Sfx.tap();
+          setState(() {
+            SaveCorrida.ganharVestido(i);
+            SaveCorrida.vestido = i;
+          });
+        },
+        child: Container(
+          width: 92,
+          padding: const EdgeInsets.fromLTRB(4, 10, 4, 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: usando ? Cores.green : Colors.transparent, width: 3),
+            boxShadow: const [BoxShadow(color: Cores.lilac, offset: Offset(0, 4))],
+          ),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            SizedBox(width: 74, height: 84, child: CustomPaint(painter: _VestidoPainter(vestidos[i]))),
+            const SizedBox(height: 4),
+            FittedBox(child: Text(usando ? tr('usando') : tem ? tr('usar') : '🟡 ${vestidos[i].preco}', style: fonte(16))),
+          ]),
         ),
       ),
     );
@@ -282,7 +351,7 @@ class _LojaState extends State<_Loja> {
       icone: f.emoji,
       nome: tr(f.nome),
       sub: tr('fruta_vale', {'n': f.valor}),
-      botao: usando ? tr('usando') : tem ? tr('usar') : '🪙 ${f.preco}',
+      botao: usando ? tr('usando') : tem ? tr('usar') : '🟡 ${f.preco}',
       ativo: !usando,
       destaque: usando,
       onTap: () {
@@ -339,4 +408,13 @@ class _LojaState extends State<_Loja> {
           ),
         ]),
       );
+}
+
+class _VestidoPainter extends CustomPainter {
+  final Vestido v;
+  _VestidoPainter(this.v);
+  @override
+  void paint(Canvas canvas, Size size) => corredora(canvas, Offset(size.width * .42, size.height - 4), size.height - 6, v);
+  @override
+  bool shouldRepaint(_VestidoPainter old) => old.v != v;
 }

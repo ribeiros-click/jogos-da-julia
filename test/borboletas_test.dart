@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jogos_da_julia/common.dart';
 import 'package:jogos_da_julia/familia/copia.dart';
@@ -59,9 +61,9 @@ void main() {
     expect(jardim('v.> ... ...|0>').soprar(0), isFalse);
   });
 
-  test('as 60 fases são bem formadas e a solução esvazia o jardim sem esbarrar', () {
-    expect(fasesBorboletas.length, 60);
-    expect(fasesBorboletas.map((f) => f.casas).toSet().length, 60);
+  test('as 90 fases são bem formadas e a solução esvazia o jardim sem esbarrar', () {
+    expect(fasesBorboletas.length, 90);
+    expect(fasesBorboletas.map((f) => f.casas).toSet().length, 90);
     for (final f in fasesBorboletas) {
       final onde = 'fase ${f.numero}', j = Jardim(f);
       expect(f.casas.length, f.lado * f.lado, reason: onde);
@@ -74,11 +76,39 @@ void main() {
       final trecho = (f.numero - 1) ~/ fasesPorJardim;
       expect(f.casas.contains(RegExp('[1-4]')), trecho > 0, reason: onde);
       expect(f.casas.contains(RegExp('[nesw]')), trecho > 1, reason: onde);
-      expect(f.ventos.isNotEmpty, trecho == 3, reason: onde);
-      if (trecho == 3) {
+      expect(f.ventos.isNotEmpty, trecho > 2, reason: onde);
+      expect(f.casas.contains('#'), trecho > 3, reason: onde);
+      if (trecho > 2) {
         final sem = Jardim(f)..ventosUsados = {for (var i = 0; i < f.ventos.length; i++) i};
         expect(sem.solucao(), isNull, reason: '$onde precisa do vento');
       }
+    }
+  });
+
+  test('a pedra para a borboleta e segura o vento', () {
+    final j = jardim('>.# ... ...|0>');
+    expect(j.soltar(j.em[0]!), isFalse);
+    expect(j.soprar(0), isTrue); // anda até encostar na pedra
+    expect(jardim('.># ... ...|0>').soprar(0), isFalse);
+  });
+
+  test('nos jardins com pedra cada vento faz falta, e dá para se enganar', () {
+    for (final f in fasesBorboletas.skip(60)) {
+      for (var i = 0; i < f.ventos.length; i++) {
+        expect((Jardim(f)..ventosUsados = {i}).solucao(), isNull, reason: 'fase ${f.numero}, vento $i');
+      }
+      var presas = 0;
+      for (var s = 0; s < 40; s++) {
+        final r = Random(s), j = Jardim(f);
+        while (!j.acabou) {
+          final livres = j.em.values.where(j.podeSair).toList(), ventos = [for (var i = 0; i < f.ventos.length; i++) if (j.podeSoprar(i)) i];
+          if (livres.isEmpty && ventos.isEmpty) break;
+          final n = r.nextInt(livres.length + ventos.length);
+          n < livres.length ? j.soltar(livres[n]) : j.soprar(ventos[n - livres.length]);
+        }
+        if (!j.acabou) presas++;
+      }
+      expect(presas, greaterThan(5), reason: 'fase ${f.numero}');
     }
   });
 
@@ -148,7 +178,7 @@ void main() {
       I18n.atual.value = i;
       for (final tela in const [Size(320, 568), Size(393, 852), Size(1024, 1366), Size(852, 393)]) {
         await t.pumpWidget(const SizedBox());
-        await abrir(t, tela, 60);
+        await abrir(t, tela, 90);
         expect(t.takeException(), isNull, reason: '${i.name} $tela');
       }
     }

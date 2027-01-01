@@ -35,6 +35,7 @@ import 'games/pizzaria/pizzaria.dart';
 import 'games/placar.dart';
 import 'games/pula_estrela.dart';
 import 'games/quatro/quatro.dart';
+import 'games/reino/reino.dart';
 import 'games/relogio/relogio.dart';
 import 'games/tabuada.dart';
 import 'games/velha/velha.dart';
@@ -103,6 +104,7 @@ final jogos = [
   Jogo(Grupo.criar, 'vila', '🏡', const [Color(0xFF9ADB8A), Color(0xFF3F8F4C), Color(0xFF2A6B36)], () => const VilaDaJulia()),
   Jogo(Grupo.criar, 'pintura', '🎨', const [Color(0xFFFFE08A), Color(0xFFFFC93C), Color(0xFFD9A514)], () => const Pintura()),
   Jogo(Grupo.criar, 'bicho', '🐾', const [Color(0xFFFFC2A8), Color(0xFFE8785A), Color(0xFFB54F36)], () => const MeuBichinho(), novo: true),
+  Jogo(Grupo.aventura, 'reino', '🏮', const [Color(0xFFFFB46A), Color(0xFFE8603C), Color(0xFFB13F26)], () => const ReinoDasLanternas(), novo: true),
   Jogo(Grupo.aventura, 'golfe', '⛳', const [Color(0xFF8ADFB0), Color(0xFF2FA06A), Color(0xFF1E7049)], () => const MiniGolfe(), novo: true),
   Jogo(Grupo.aventura, 'acampamento', '🏕️', const [Color(0xFF8C86DC), Color(0xFF4A3F8C), Color(0xFF2C2766)], () => const AcampamentoDaLuna()),
   Jogo(Grupo.aventura, 'doces', '🍬', const [Color(0xFFFFA9CF), Color(0xFFD9508F), Color(0xFFA83468)], () => const ChuvaDeDocesJogo()),
@@ -397,7 +399,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
                       ),
                     ]),
             ),
-            for (final linha in _emLinhas(lista))
+              for (final linha in _emLinhas(lista))
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(spacing: 10, children: [

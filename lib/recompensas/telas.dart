@@ -17,6 +17,7 @@ const _iconesJogo = {
   'doces': '🍬',
   'lagarta': '🐛',
   'junta': '🐼',
+  'reino': '🏮',
   'golfe': '⛳',
   'bicho': '🐾',
   'vila': '🏡',

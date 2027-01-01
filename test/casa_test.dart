@@ -41,6 +41,7 @@ void main() {
     for (final g in Grupo.values) {
       for (final j in jogos.where((j) => j.grupo == g)) {
         await t.scrollUntilVisible(find.byKey(Key('jogo_${j.id}')), 80, scrollable: find.byType(Scrollable).first);
+        await t.pump(const Duration(seconds: 1)); // o cartão termina de crescer
         final nome = find.text(j.nome); // o nome não encolhe para caber
         expect(t.getRect(nome).height, closeTo(t.getSize(nome).height, .5), reason: j.id);
       }

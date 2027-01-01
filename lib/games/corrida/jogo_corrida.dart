@@ -7,6 +7,8 @@ import 'package:flame/game.dart';
 import 'package:flutter/painting.dart';
 
 import '../../common.dart' show Sfx;
+import '../../conforto.dart';
+import 'corredora.dart';
 import 'fases.dart';
 
 /// A corrida em "falso 3D": tudo fica maior conforme chega perto.
@@ -15,6 +17,7 @@ class CorridaGame extends FlameGame {
   final Fruta fruta;
   final int frutasNoComeco;
   final String dica;
+  final Vestido vestido;
   final void Function(int entregues) onFim;
 
   CorridaGame({
@@ -23,16 +26,20 @@ class CorridaGame extends FlameGame {
     required this.frutasNoComeco,
     required this.dica,
     required this.onFim,
+    this.vestido = vestidoRosa,
   }) {
     pauseWhenBackgrounded = true;
   }
 
   // ---------- estado ----------
-  static const velMax = 5.5;
+  double get velMax => fase.mundo.vel;
   double dist = 0, vel = 0, tempo = 0;
   double px = 0, alvoX = 0;
   late int cesta = frutasNoComeco;
   int entregues = 0;
+  int moedas = 0; // pegas na trilha
+  int seguidas = 0; // bichinhos alimentados sem tropeçar
+  double ima = 0; // segundos que ainda puxa
   Estado estado = Estado.correndo;
   double espera = 0, recarga = 0, tremor = 0;
 
@@ -42,6 +49,9 @@ class CorridaGame extends FlameGame {
         Portais() => _Portal(e),
         Bicho() => _BichoVivo(e),
         Fruteira() => _Monte(e),
+        Moeda() => _MoedaNaTrilha(e),
+        Tropeco() => _Perigo(e),
+        Ima() => _ImaNaTrilha(e),
       },
   ];
   final tiros = <_Tiro>[];
@@ -57,7 +67,7 @@ class CorridaGame extends FlameGame {
   @override
   Future<void> onLoad() async {
     for (final e in {
-      fruta.emoji, '👧', '🧺', '💖', bocao.emoji,
+      fruta.emoji, '🪙', '🧲', '🐝', bocao.emoji,
       ...fase.mundo.enfeites,
       ...fase.mundo.bichos.map((b) => b.emoji),
     }) {
@@ -82,10 +92,29 @@ class CorridaGame extends FlameGame {
     super.onRemove();
   }
 
+  /// Moeda dourada: a do emoji é prateada em alguns celulares e some na neve.
+  static void _moeda(Canvas c, Offset o, double r) {
+    c
+      ..drawCircle(o, r, Paint()..color = const Color(0xFFD98E12))
+      ..drawCircle(o.translate(0, -r * .07), r * .9, Paint()..color = const Color(0xFFFFCB3D))
+      ..drawCircle(o.translate(0, -r * .07), r * .64, Paint()..color = const Color(0xFFF2AC22))
+      ..drawOval(Rect.fromCenter(center: o.translate(-r * .3, -r * .48), width: r * .5, height: r * .24), Paint()..color = const Color(0xB3FFFFFF));
+    _forma(c, o.translate(0, -r * .07), r * .44, const Color(0xFFFFF0B0));
+  }
+
+  static void _forma(Canvas c, Offset o, double r, Color cor) {
+    final p = Path()..addPolygon([for (var i = 0; i < 10; i++) o + Offset.fromDirection(-pi / 2 + i * pi / 5, i.isEven ? r : r * .48)], true);
+    c.drawPath(p, Paint()..color = cor);
+  }
+
   ui.Image _emoji(String e) {
     const s = 128.0;
     final rec = ui.PictureRecorder();
     final canvas = Canvas(rec);
+    if (e == '🪙') {
+      _moeda(canvas, const Offset(s / 2, s / 2), s * .42);
+      return rec.endRecording().toImageSync(s.toInt(), s.toInt());
+    }
     final tp = TextPainter(
       text: TextSpan(text: e, style: const TextStyle(fontSize: s * .82, height: 1)),
       textDirection: TextDirection.ltr,
@@ -107,6 +136,7 @@ class CorridaGame extends FlameGame {
     dt = min(dt, 1 / 20);
     tempo += dt;
     tremor = max(0, tremor - dt);
+    ima = max(0, ima - dt);
     px += (alvoX - px) * min(1, dt * 12);
 
     switch (estado) {
@@ -173,16 +203,35 @@ class CorridaGame extends FlameGame {
             _texto(op.boa ? '+${cesta - antes}' : '-${antes - cesta}', px, op.boa ? 0xFF2ECC71 : 0xFFFF6B6B);
             op.boa ? Sfx.coin() : Sfx.bad();
           }
-        case _Monte m when !m.pego && rel <= .3 && rel > -.6 && (px - m.e.x).abs() < .38:
+        case _Monte m when !m.pego && rel <= .3 && rel > -.6 && (px - m.x).abs() < .38:
           m.pego = true;
           cesta += m.e.qtd;
           _texto('+${m.e.qtd}', px, 0xFF2ECC71);
           Sfx.coin();
+        case _MoedaNaTrilha m when !m.pego && rel <= .3 && rel > -.6 && (px - m.x).abs() < .32:
+          m.pego = true;
+          moedas++;
+          Sfx.coin();
+        case _ImaNaTrilha m when !m.pego && rel <= .3 && rel > -.6 && (px - m.e.x).abs() < .36:
+          m.pego = true;
+          ima = Ima.dura;
+          _texto('🧲', px, 0xFFFF6B6B);
+          Sfx.ok();
+        case _Perigo p when !p.usado && rel <= .2 && rel > -.4 && (px - p.x).abs() < p.meio:
+          p.usado = true;
+          final cai = Tropeco.perde(cesta);
+          cesta -= cai;
+          seguidas = 0;
+          vel *= .45;
+          tremor = .3;
+          _texto(cai > 0 ? '-$cai' : '💦', px, 0xFFFF6B6B);
+          Sfx.bad();
         case _BichoVivo b when b.fome > 0 && rel <= .25 && rel > -.6 && (px - b.x).abs() < b.e.especie.tamanho / 2 + .12:
           // esbarrou com fome: ele pega um punhado da cesta
           final tira = min(cesta, (b.fome / fruta.valor).ceil() * 2);
           cesta -= tira;
           b.comeu(this);
+          seguidas = 0;
           tremor = .3;
           _texto(tira > 0 ? '-$tira' : '😋', px, 0xFFFF6B6B);
           Sfx.bad();
@@ -230,6 +279,10 @@ class CorridaGame extends FlameGame {
             if (b.fome <= 0) {
               b.comeu(this);
               Sfx.ok();
+              if (++seguidas % 3 == 0) {
+                moedas += 3;
+                _texto('🔥$seguidas  +3', px, 0xFFB77900);
+              }
             } else {
               Sfx.pop();
             }
@@ -257,7 +310,7 @@ class CorridaGame extends FlameGame {
     _yp = size.y * .8;
     _meia = size.x * .44;
     _cx = size.x / 2;
-    if (tremor > 0) canvas.translate(sin(tempo * 60) * 5 * tremor / .3, 0);
+    if (tremor > 0 && !Conforto.calmo) canvas.translate(sin(tempo * 60) * 5 * tremor / .3, 0);
     _cenario(canvas);
 
     final coisas = <(double, void Function())>[];
@@ -354,11 +407,23 @@ class CorridaGame extends FlameGame {
   }
 
   void _jogadora(Canvas c) {
-    final pulinho = estado == Estado.correndo ? sin(tempo * 14).abs() * .05 : 0.0;
-    _img(c, '👧', px, 0, .42, alto: pulinho);
-    _img(c, '🧺', px + .16, 0, .2, alto: pulinho + .05);
-    final u = _u(0);
-    _bolha(c, '${fruta.emoji} $cesta', _x(px, 0), _yp - u * .5, 22);
+    final u = _u(0), corre = estado == Estado.correndo || estado == Estado.chegando;
+    final pulo = estado == Estado.fim ? sin(tempo * 9).abs() * .14 : (corre ? sin(tempo * 14).abs() * .04 : 0.0);
+    final pe = Offset(_x(px, 0), _yp);
+    if (ima > 0) {
+      // o ímã aparece em volta dela e pisca quando está acabando
+      final forte = ima > 1.5 || (tempo * 8).floor().isEven ? .35 : .12;
+      for (final k in const [.42, .56]) {
+        c.drawOval(Rect.fromCenter(center: pe, width: u * k * 2, height: u * k * .7),
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 4
+              ..color = const Color(0xFFFF5A7A).withValues(alpha: forte));
+      }
+    }
+    corredora(c, pe, u * .62, vestido,
+        passo: corre ? tempo * 14 : 0, pulo: pulo * u, inclina: ((alvoX - px) * .5).clamp(-.18, .18), frutas: cesta, fruta: imagens[fruta.emoji]);
+    _bolha(c, '${fruta.emoji} $cesta', pe.dx, _yp - u * .74 - pulo * u, 22);
   }
 
   void _bocao(Canvas c, double z) {
@@ -387,9 +452,35 @@ class CorridaGame extends FlameGame {
         Paint()..color = const Color(0xFFFF7EB6));
     final im = imagens[bocao.emoji]!;
     c.drawImageRect(im, const Rect.fromLTWH(0, 0, 128, 128), Rect.fromLTWH(size.x - 52, 4, 38, 38), Paint());
+    // as estrelas acendem conforme o que ela já tem para levar
+    final tem = entregues + cesta + tiros.fold<int>(0, (s, t) => t.alvo == null ? s + t.valor : s);
+    final acesas = tem == 0 ? 0 : fase.estrelas(tem);
+    for (var i = 0; i < 3; i++) {
+      _estrela(c, Offset(32 + i * 27, 50), 12, i < acesas);
+    }
+    if (acesas < 3) _txt(c, '$tem/${acesas < 2 ? fase.meta2 : fase.meta3}', 132, 50, 17, const Color(0xFF4A2C5A), borda: true);
+    _bolha(c, '      $moedas', size.x - 44, 58, 17);
+    _moeda(c, Offset(size.x - 56 - '$moedas'.length * 4.5, 58), 10);
     if (tempo < 3.5 && estado == Estado.correndo) {
       _bolha(c, dica, size.x / 2, size.y * .58, 20, alpha: (3.5 - tempo).clamp(0.0, 1.0));
     }
+  }
+
+  void _estrela(Canvas c, Offset o, double r, bool acesa) {
+    final p = Path();
+    for (var i = 0; i < 10; i++) {
+      final q = o + Offset.fromDirection(-pi / 2 + i * pi / 5, i.isEven ? r : r * .48);
+      i == 0 ? p.moveTo(q.dx, q.dy) : p.lineTo(q.dx, q.dy);
+    }
+    p.close();
+    c.drawPath(
+        p,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round
+          ..strokeWidth = 5
+          ..color = const Color(0xFFFFFFFF));
+    c.drawPath(p, Paint()..color = acesa ? const Color(0xFFFFB800) : const Color(0xFFCFC3D8));
   }
 
   void _bolha(Canvas c, String s, double x, double y, double tam, {double alpha = 1}) {
@@ -554,10 +645,22 @@ class _BichoVivo extends _Obj {
   }
 }
 
-class _Monte extends _Obj {
-  final Fruteira e;
+/// O que o ímã puxa: chegando perto, vem para a frente dela.
+mixin _Puxado on _Obj {
+  abstract double x;
   bool pego = false;
-  _Monte(this.e);
+  @override
+  void update(double dt, CorridaGame g) {
+    final rel = z - g.dist;
+    if (g.ima > 0 && !pego && rel > -.5 && rel < 5) x += (g.px - x) * min(1, dt * 9);
+  }
+}
+
+class _Monte extends _Obj with _Puxado {
+  final Fruteira e;
+  @override
+  double x;
+  _Monte(this.e) : x = e.x;
   @override
   double get z => e.z;
 
@@ -566,8 +669,70 @@ class _Monte extends _Obj {
     if (pego) return;
     for (var i = 0; i < e.qtd; i++) {
       final dx = (i - (e.qtd - 1) / 2) * .13;
-      g._img(c, g.fruta.emoji, e.x + dx, z, .17, alto: (i.isOdd ? .06 : 0) + sin(g.tempo * 4 + i) * .02);
+      g._img(c, g.fruta.emoji, x + dx, z, .17, alto: (i.isOdd ? .06 : 0) + sin(g.tempo * 4 + i) * .02);
     }
+  }
+}
+
+class _MoedaNaTrilha extends _Obj with _Puxado {
+  final Moeda e;
+  @override
+  double x;
+  _MoedaNaTrilha(this.e) : x = e.x;
+  @override
+  double get z => e.z;
+
+  @override
+  void render(Canvas c, CorridaGame g, double z) {
+    if (!pego) g._img(c, '🪙', x, z, .2, alto: .05 + sin(g.tempo * 5 + e.z * 2) * .02);
+  }
+}
+
+class _ImaNaTrilha extends _Obj {
+  final Ima e;
+  bool pego = false;
+  _ImaNaTrilha(this.e);
+  @override
+  double get z => e.z;
+
+  @override
+  void render(Canvas c, CorridaGame g, double z) {
+    if (pego) return;
+    final o = Offset(g._x(e.x, z), g._y(z) - g._u(z) * .22);
+    c.drawCircle(o, g._u(z) * .24, Paint()..color = const Color(0x99FFFFFF));
+    g._img(c, '🧲', e.x, z, .3, alto: .07 + sin(g.tempo * 4) * .02);
+  }
+}
+
+class _Perigo extends _Obj {
+  final Tropeco e;
+  bool usado = false;
+  double x;
+  _Perigo(this.e) : x = e.x;
+  @override
+  double get z => e.z;
+  double get meio => e.abelha ? .25 : .3;
+
+  @override
+  void update(double dt, CorridaGame g) {
+    if (e.abelha && !usado) x = sin(g.tempo * 1.5 + e.z) * .6;
+  }
+
+  @override
+  void render(Canvas c, CorridaGame g, double z) {
+    final u = g._u(z), o = Offset(g._x(x, z), g._y(z));
+    if (e.abelha) {
+      c.drawOval(Rect.fromCenter(center: o, width: u * .26, height: u * .07), Paint()..color = const Color(0x33000000));
+      if (!usado) g._img(c, '🐝', x, z, .32, alto: .16 + sin(g.tempo * 9) * .03, virar: cos(g.tempo * 1.5 + e.z) > 0);
+      return;
+    }
+    final cor = Color(g.fase.mundo.poca);
+    Rect oval(double dx, double dy, double w, double h) => Rect.fromCenter(center: o + Offset(dx * u, dy * u), width: w * u, height: h * u);
+    final p = Paint()..color = cor;
+    c.drawOval(oval(0, 0, .56, .17), p);
+    c.drawOval(oval(-.2, .03, .26, .1), p);
+    c.drawOval(oval(.21, -.03, .24, .1), p);
+    c.drawOval(oval(-.08, -.03, .2, .04), Paint()..color = Color.lerp(cor, const Color(0xFFFFFFFF), .5)!);
   }
 }
 
