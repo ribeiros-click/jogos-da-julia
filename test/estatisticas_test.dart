@@ -18,7 +18,10 @@ void main() {
     avisos.clear();
     Estatisticas.espiao = avisos.add;
   });
-  tearDown(() => Estatisticas.espiao = null);
+  tearDown(() {
+    Estatisticas.espiao = null;
+    Estatisticas.agora = DateTime.now;
+  });
 
   Future<void> resultado(WidgetTester t, {required bool vitoria, required int estrelas}) async {
     await t.pumpWidget(MaterialApp(home: Builder(builder: (c) => TextButton(onPressed: () => mostrarResultado(c, titulo: 'Fim', vitoria: vitoria, estrelas: estrelas), child: const Text('ir')))));
@@ -33,8 +36,8 @@ void main() {
     expect(avisos.single.keys, unorderedEquals(['e', 'j', 'l', 'v', 'p']));
     Estatisticas.deTeste = true;
     Estatisticas.appAberto();
-    expect(avisos.last['e'], 'app');
-    expect(avisos.last['t'], 1);
+    expect(avisos[1]['e'], 'app');
+    expect(avisos.skip(1).every((a) => a['t'] == 1), isTrue);
   });
 
   test('desligado não manda nada', () {
@@ -42,6 +45,8 @@ void main() {
     Estatisticas.appAberto();
     Estatisticas.jogoAberto('vila');
     Estatisticas.faseConcluida();
+    Estatisticas.semVitoria();
+    Estatisticas.usou('album');
     expect(avisos, isEmpty);
   });
 
@@ -58,9 +63,48 @@ void main() {
     avisos.clear();
     await resultado(t, vitoria: true, estrelas: 2);
     expect(avisos.map((a) => (a['e'], a['j'])), [('fase', 'blocos')]);
-    await resultado(t, vitoria: false, estrelas: 0);
+    avisos.clear();
     await resultado(t, vitoria: true, estrelas: 0);
-    expect(avisos.length, 1);
+    expect(avisos, isEmpty);
+    await resultado(t, vitoria: false, estrelas: 0);
+    expect(avisos.map((a) => (a['e'], a['j'])), [('perda', 'blocos')]);
+  });
+
+  test('avisa uma vez por dia que o aparelho foi usado, sem identificador', () async {
+    Iterable<Map<String, Object>> dias() => avisos.where((a) => a['e'] == 'dia');
+    Estatisticas.agora = () => DateTime.utc(2027, 1, 5, 10);
+    Estatisticas.appAberto();
+    await pumpEventQueue();
+    Estatisticas.appAberto();
+    await pumpEventQueue();
+    expect(dias().length, 1);
+    expect(dias().single.keys, unorderedEquals(['e', 'l', 'v', 'p'])); // já tinha dados: não é novo
+    Estatisticas.agora = () => DateTime.utc(2027, 1, 6, 1);
+    Estatisticas.appAberto();
+    await pumpEventQueue();
+    expect(dias().length, 2);
+  });
+
+  test('só a primeira vez no aparelho conta como novo', () async {
+    SharedPreferences.setMockInitialValues({});
+    await Store.init();
+    Estatisticas.agora = () => DateTime.utc(2027, 1, 5);
+    Estatisticas.appAberto();
+    await pumpEventQueue();
+    expect(avisos.where((a) => a['n'] == 1).length, 1);
+    Estatisticas.agora = () => DateTime.utc(2027, 1, 6);
+    await Store.init();
+    Estatisticas.appAberto();
+    await pumpEventQueue();
+    expect(avisos.where((a) => a['n'] == 1).length, 1);
+    expect(Copia.gerar(), isNot(contains('estat_')));
+  });
+
+  test('diz se a tela inicial é mapa ou lista', () {
+    Estatisticas.appAberto();
+    Store.prefs.setBool('inicio_lista', true);
+    Estatisticas.appAberto();
+    expect([for (final a in avisos) if (a['e'] == 'uso') a['u']], ['mapa', 'lista']);
   });
 
   testWidgets('a chave aparece nas configurações e some com as estatísticas', (t) async {

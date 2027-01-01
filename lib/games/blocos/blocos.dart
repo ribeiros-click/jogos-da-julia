@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../common.dart';
 import '../../conforto.dart';
+import '../../estatisticas.dart';
 import '../../i18n.dart';
 import '../../recompensas/recompensas.dart';
 import '../mapa_fases.dart';
@@ -57,7 +58,11 @@ class BlocosMagicosState extends State<BlocosMagicos> {
         _sumindo = {};
       });
 
-  void _livre() => _comecar(Partida.deTexto(Store.prefs.getString('blocos_livre')) ?? Partida(Modo.livre, rand(1, 1 << 30)));
+  void _livre() {
+    final salva = Partida.deTexto(Store.prefs.getString('blocos_livre'));
+    if (salva != null) Estatisticas.usou('continuar');
+    _comecar(salva ?? Partida(Modo.livre, rand(1, 1 << 30)));
+  }
 
   void _voltar() => setState(() {
         if (jogo == null) {

@@ -89,7 +89,7 @@ class TelaQuartoState extends State<TelaQuarto> {
     }
     switch (quarto.podeComprar(i, Recompensas.nivel)) {
       case Compra.semNivel:
-        avisar(context, i.premio ? tr('jun_item') : tr('quarto_nivel', {'n': i.nivel}), noAlto: true);
+        avisar(context, i.premio ? tr(i == Item.filhote ? 'bic_item' : 'jun_item') : tr('quarto_nivel', {'n': i.nivel}), noAlto: true);
       case Compra.semEstrelas:
         avisar(context, tr('quarto_faltam', {'n': i.preco - Store.estrelas.value}), noAlto: true);
       default:
@@ -268,7 +268,7 @@ class TelaQuartoState extends State<TelaQuarto> {
     final texto = meu
         ? tr(uso ? 'quarto_no_quarto' : 'quarto_por')
         : fechado
-            ? (i.premio ? '🔒 🐼' : '🔒 ${tr('quarto_nivel_n', {'n': i.nivel})}')
+            ? (i.premio ? (i == Item.filhote ? '🔒 🐾' : '🔒 🐼') : '🔒 ${tr('quarto_nivel_n', {'n': i.nivel})}')
             : '⭐ ${i.preco}';
     return Semantics(
       button: true,

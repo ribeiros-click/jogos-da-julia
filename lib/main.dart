@@ -23,6 +23,8 @@ import 'games/detetive/detetive.dart';
 import 'games/doces/doces.dart';
 import 'games/forca.dart';
 import 'games/jardim/jardim.dart';
+import 'games/bicho/bicho.dart';
+import 'games/golfe/golfe.dart';
 import 'games/junta/junta.dart';
 import 'games/labirinto/labirinto.dart';
 import 'games/lagarta/lagarta.dart';
@@ -98,12 +100,14 @@ final jogos = [
   Jogo(Grupo.aprender, 'tabuada', '🍉', const [Color(0xFFFFB38A), Color(0xFFFF8A5B), Color(0xFFE0623A)], () => const Tabuada()),
   Jogo(Grupo.aprender, 'caca', '🔍', const [Color(0xFF7FE3C4), Color(0xFF2EC4A0), Color(0xFF1F9A7C)], () => const CacaPalavras()),
   Jogo(Grupo.aprender, 'forca', '🌷', const [Color(0xFFFFA8CF), Color(0xFFFF7EB6), Color(0xFFE0548F)], () => const Forca()),
-  Jogo(Grupo.criar, 'vila', '🏡', const [Color(0xFF9ADB8A), Color(0xFF3F8F4C), Color(0xFF2A6B36)], () => const VilaDaJulia(), novo: true),
+  Jogo(Grupo.criar, 'vila', '🏡', const [Color(0xFF9ADB8A), Color(0xFF3F8F4C), Color(0xFF2A6B36)], () => const VilaDaJulia()),
   Jogo(Grupo.criar, 'pintura', '🎨', const [Color(0xFFFFE08A), Color(0xFFFFC93C), Color(0xFFD9A514)], () => const Pintura()),
-  Jogo(Grupo.aventura, 'acampamento', '🏕️', const [Color(0xFF8C86DC), Color(0xFF4A3F8C), Color(0xFF2C2766)], () => const AcampamentoDaLuna(), novo: true),
-  Jogo(Grupo.aventura, 'doces', '🍬', const [Color(0xFFFFA9CF), Color(0xFFD9508F), Color(0xFFA83468)], () => const ChuvaDeDocesJogo(), novo: true),
-  Jogo(Grupo.aventura, 'lagarta', '🐛', const [Color(0xFFA6DC7A), Color(0xFF4F9A35), Color(0xFF356F22)], () => const LagartaComilona(), novo: true),
-  Jogo(Grupo.aventura, 'junta', '🐼', const [Color(0xFFFFC98A), Color(0xFFE07B3C), Color(0xFFB2551E)], () => const JuntaBichinhosJogo(), novo: true),
+  Jogo(Grupo.criar, 'bicho', '🐾', const [Color(0xFFFFC2A8), Color(0xFFE8785A), Color(0xFFB54F36)], () => const MeuBichinho(), novo: true),
+  Jogo(Grupo.aventura, 'golfe', '⛳', const [Color(0xFF8ADFB0), Color(0xFF2FA06A), Color(0xFF1E7049)], () => const MiniGolfe(), novo: true),
+  Jogo(Grupo.aventura, 'acampamento', '🏕️', const [Color(0xFF8C86DC), Color(0xFF4A3F8C), Color(0xFF2C2766)], () => const AcampamentoDaLuna()),
+  Jogo(Grupo.aventura, 'doces', '🍬', const [Color(0xFFFFA9CF), Color(0xFFD9508F), Color(0xFFA83468)], () => const ChuvaDeDocesJogo()),
+  Jogo(Grupo.aventura, 'lagarta', '🐛', const [Color(0xFFA6DC7A), Color(0xFF4F9A35), Color(0xFF356F22)], () => const LagartaComilona()),
+  Jogo(Grupo.aventura, 'junta', '🐼', const [Color(0xFFFFC98A), Color(0xFFE07B3C), Color(0xFFB2551E)], () => const JuntaBichinhosJogo()),
   Jogo(Grupo.aventura, 'lab', '🐱', const [Color(0xFF8FE0E8), Color(0xFF2F9AA8), Color(0xFF1F7683)], () => const LabirintoDoGatinho()),
   Jogo(Grupo.aventura, 'pula', '⭐', const [Color(0xFF8FD3FF), Color(0xFF48A9F0), Color(0xFF2B82C9)], () => const PulaEstrela()),
   Jogo(Grupo.aventura, 'jardim', '🌻', const [Color(0xFFB8F2A0), Color(0xFF6BCB77), Color(0xFF3E9E4F)], () => const JardimEncantado()),
@@ -114,9 +118,9 @@ final jogos = [
   Jogo(Grupo.aprender, 'pizza', '🍕', const [Color(0xFFFFB08F), Color(0xFFD9592B), Color(0xFFAB3F18)], () => const PizzariaDaJulia()),
   Jogo(Grupo.criar, 'moda', '👗', const [Color(0xFFF3A6DD), Color(0xFFD24FB0), Color(0xFFA2378A)], () => const AtelieDeModa()),
   Jogo(Grupo.aprender, 'relogio', '🦉', const [Color(0xFFA9A0F0), Color(0xFF6558C8), Color(0xFF463A9C)], () => const RelogioDaCoruja()),
-  Jogo(Grupo.pensar, 'blocos', '💎', const [Color(0xFFB3A7FF), Color(0xFF7565E0), Color(0xFF5041AE)], () => const BlocosMagicos(), novo: true),
-  Jogo(Grupo.pensar, 'borboletas', '🦋', const [Color(0xFF86D3A2), Color(0xFF2F9160), Color(0xFF1F6B45)], () => const SoltaAsBorboletas(), novo: true),
-  Jogo(Grupo.pensar, 'detetive', '🕵️', const [Color(0xFFE79AC4), Color(0xFFC04A85), Color(0xFF8C2F5E)], () => const DetetiveCoruja(), novo: true),
+  Jogo(Grupo.pensar, 'blocos', '💎', const [Color(0xFFB3A7FF), Color(0xFF7565E0), Color(0xFF5041AE)], () => const BlocosMagicos()),
+  Jogo(Grupo.pensar, 'borboletas', '🦋', const [Color(0xFF86D3A2), Color(0xFF2F9160), Color(0xFF1F6B45)], () => const SoltaAsBorboletas()),
+  Jogo(Grupo.pensar, 'detetive', '🕵️', const [Color(0xFFE79AC4), Color(0xFFC04A85), Color(0xFF8C2F5E)], () => const DetetiveCoruja()),
 ];
 
 class Inicio extends StatefulWidget {
@@ -217,6 +221,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
                     onTap: () {
                       Sfx.tap();
                       if (i == 3 && _aba != 3) Estatisticas.jogoAberto('quarto');
+                      if (i == 2 && _aba != 2) Estatisticas.usou('album');
                       setState(() => _aba = i);
                     },
                     child: Padding(

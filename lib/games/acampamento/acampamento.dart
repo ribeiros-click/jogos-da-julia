@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../common.dart';
 import '../../conforto.dart';
+import '../../estatisticas.dart';
 import '../../i18n.dart';
 import '../../recompensas/recompensas.dart';
 import 'cena.dart';
@@ -34,8 +35,13 @@ class AcampamentoDaLunaState extends State<AcampamentoDaLuna> with SingleTickerP
   }
 
   void _abrir(int j) {
-    var a = Acampamento.deTexto(j, Store.prefs.getString('acamp_$j'));
-    if (a.acabou) a = Acampamento(j);
+    final salvo = Store.prefs.getString('acamp_$j');
+    var a = Acampamento.deTexto(j, salvo);
+    if (a.acabou) {
+      a = Acampamento(j);
+    } else if (salvo != null) {
+      Estatisticas.usou('continuar');
+    }
     setState(() {
       jogo = a;
       _espera = false;

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:ui';
 
 import '../common.dart';
+import '../games/bicho/regras.dart' show Bichinhos;
 
 /// Espaço do quarto. A parede vai até [chao]; daí para baixo é o piso.
 const quartoL = 300.0, quartoA = 330.0, chao = 210.0;
@@ -55,6 +56,7 @@ enum Item {
   gato(Aba.bichos, Lugar.chao, 60, 4, Size(52, 56), Offset(200, 318)),
   cachorro(Aba.bichos, Lugar.chao, 60, 5, Size(56, 58), Offset(56, 318)),
   baleia(Aba.bichos, Lugar.chao, 0, 1, Size(74, 70), Offset(236, 316)),
+  filhote(Aba.bichos, Lugar.chao, 0, 1, Size(64, 86), Offset(176, 320)),
   papelRosa(Aba.cores, Lugar.papel, 0, 1, Size(60, 60), Offset.zero),
   papelListras(Aba.cores, Lugar.papel, 10, 1, Size(60, 60), Offset.zero),
   papelFlores(Aba.cores, Lugar.papel, 20, 3, Size(60, 60), Offset.zero),
@@ -70,8 +72,10 @@ enum Item {
   final Offset inicio; // centro embaixo
   const Item(this.aba, this.lugar, this.preco, this.nivel, this.tam, this.inicio);
   String get chave => 'item_$name';
-  /// Não se compra: vem de presente do Junta Bichinhos.
-  bool get premio => this == baleia;
+
+  /// Não se compra: a baleia vem do Junta Bichinhos e o filhote, do Meu Bichinho.
+  bool get premio => this == baleia || this == filhote;
+  bool get _ganho => this == filhote ? Bichinhos.ler().atual != null : (Store.prefs.getInt('junta_maior') ?? 0) >= 11;
   bool get solto => lugar != Lugar.papel && lugar != Lugar.piso;
 }
 
@@ -111,7 +115,7 @@ class Quarto {
     final p = Store.prefs;
     final nomes = Item.values.asNameMap();
     final meus = {
-      for (final i in Item.values) if (i.premio ? (p.getInt('junta_maior') ?? 0) >= 11 : i.preco == 0) i,
+      for (final i in Item.values) if (i.premio ? i._ganho : i.preco == 0) i,
       for (final n in p.getStringList('quarto_itens') ?? const <String>[]) ?nomes[n],
     };
     var papel = Item.papelRosa, piso = Item.pisoMadeira, ela = _elaInicio;

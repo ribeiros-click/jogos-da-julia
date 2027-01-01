@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../common.dart';
 import '../../conforto.dart';
+import '../../estatisticas.dart';
 import '../../i18n.dart';
 import '../../nomes.dart';
 import '../../recompensas/recompensas.dart';
@@ -112,6 +113,7 @@ class JuntaBichinhosState extends State<JuntaBichinhosJogo> with SingleTickerPro
     }
     final d = Recompensas.agora();
     final salvo = continuar && m != Modo.dia ? JuntaBichinhos.deTexto(Store.prefs.getString('junta_jogo_${m.name}')) : null;
+    if (salvo != null) Estatisticas.usou('continuar');
     _abrir(salvo ?? JuntaBichinhos(m, m == Modo.dia ? d.year * 372 + d.month * 31 + d.day : rand(1, 1 << 30)));
   }
 

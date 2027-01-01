@@ -4,10 +4,10 @@
 Jogos da Julia
 
 ## Descrição curta (máx. 80 caracteres)
-23 jogos fofos para crianças: vila, detetive, blocos, tabuada, memória e mais!
+25 jogos fofos para crianças: vila, detetive, blocos, tabuada, memória e mais!
 
 ## Descrição completa
-Jogos da Julia é uma coleção de 23 jogos coloridos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e quase tudo funciona sem internet. Em português, inglês, espanhol, italiano e chinês.
+Jogos da Julia é uma coleção de 25 jogos coloridos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e quase tudo funciona sem internet. Em português, inglês, espanhol, italiano e chinês.
 
 🃏 MEMÓRIA MÁGICA
 Vire as cartas e encontre os pares de bichinhos, em três níveis.
@@ -60,6 +60,12 @@ De dia, junte lenha e comida. À noite, cuide da fogueira e receba os bichos. S�
 🐼 JUNTA BICHINHOS
 Solte os bichinhos na caixa: dois iguais que se encostam viram um maior. São 11 para descobrir, da joaninha à baleia.
 
+⛳ MINI GOLFE DA JULIA
+Puxe, mire e solte a bolinha: 36 buracos no jardim, na praia, na neve e nos doces. Sozinho ou em dois.
+
+🐾 MEU BICHINHO
+Escolha um filhote, cuide, brinque e ensine truques desenhando com o dedo. Ele nunca adoece nem vai embora.
+
 🍬 CHUVA DE DOCES
 Gire e encaixe os doces que caem para completar as linhas, no ritmo calmo ou normal.
 
@@ -85,7 +91,7 @@ Troque estrelas por móveis, enfeites e bichinhos e arrume tudo do seu jeito.
 Para as brincadeiras fora da tela: marque o placar da família.
 
 🎯 MISSÕES, NÍVEIS E ÁLBUM
-Três missões por dia, níveis e 75 figurinhas, tudo ganho só brincando.
+Três missões por dia, níveis e 81 figurinhas, tudo ganho só brincando.
 
 👨‍👩‍👧 PARA A FAMÍLIA
 Até seis crianças no mesmo aparelho, cada uma com seu progresso. No Espaço dos pais, protegido por uma conta, veja o tempo de jogo e o que vale treinar, e guarde uma cópia de segurança. O app também lê as instruções em voz alta e tem opção de menos movimento.

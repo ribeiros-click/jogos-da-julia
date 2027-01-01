@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import '../common.dart';
+import '../estatisticas.dart';
 import '../i18n.dart';
 import '../voz.dart';
 
@@ -184,6 +185,7 @@ class _SalaDistanteState extends State<SalaDistante> {
     final p = _p!..removeListener(_mudou);
     _p = null; // agora quem cuida dela é o jogo
     Sfx.ok();
+    if (p.eu == 0) Estatisticas.usou('distancia'); // só um dos dois aparelhos conta a partida
     widget.aoComecar(p);
   }
 

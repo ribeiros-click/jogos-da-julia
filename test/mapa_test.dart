@@ -94,7 +94,7 @@ void main() {
     await abrir(t, const Size(393, 852));
     expect(find.byKey(const Key('novo_criar')), findsOneWidget);
     expect(find.byKey(const Key('novo_aprender')), findsNothing);
-    Store.prefs.setInt('aberto_vila', 1);
+    Store.prefs.setInt('aberto_bicho', 1);
     await abrir(t, const Size(393, 852));
     expect(find.byKey(const Key('novo_criar')), findsNothing);
     await t.pumpWidget(const SizedBox());

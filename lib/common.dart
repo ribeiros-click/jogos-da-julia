@@ -60,7 +60,9 @@ class Store {
   static bool som = true;
 
   static Future<void> init() async {
-    Perfis.iniciar(await SharedPreferences.getInstance());
+    final p = await SharedPreferences.getInstance();
+    if (p.getKeys().isEmpty) await p.setBool('estat_novo', true); // primeira vez neste aparelho
+    Perfis.iniciar(p);
     _carregar();
   }
 
@@ -523,6 +525,7 @@ Future<bool> mostrarResultado(
     Sfx.bad();
   }
   if (vitoria && estrelas > 0) Estatisticas.faseConcluida();
+  if (!vitoria) Estatisticas.semVitoria();
   Store.addEstrelas(ganhar ?? estrelas);
   Voz.lerSozinha('$titulo. $msg');
   final r = await showGeneralDialog<bool>(

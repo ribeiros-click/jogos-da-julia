@@ -63,6 +63,8 @@ roda direto no navegador.
 | 🍬 | **Chuva de Doces** | Gire e encaixe os doces que caem para completar as linhas, no ritmo calmo ou normal. |
 | 🐛 | **Lagarta Comilona** | Guie a lagarta pelo jardim, coma as frutas e vire borboleta. |
 | 🐼 | **Junta Bichinhos** | Solte os bichinhos na caixa: dois iguais que se encostam viram um maior. Quem chega ao maior de todos ganha um presente para o Quartinho. |
+| ⛳ | **Mini Golfe da Julia** | Puxe, mire e solte: 36 buracos no jardim, na praia, na neve e nos doces. Dá para jogar em dois, com cartão de pontos. |
+| 🐾 | **Meu Bichinho** | Escolha um filhote, cuide dele, brinque e ensine doze truques desenhando com o dedo. Ele nunca fica doente nem vai embora. |
 
 A tela inicial é o 🗺️ **Mapa da Julia**: um castelo, uma escola, um ateliê e um acampamento, cada um com os seus jogos. Quem prefere pode ver tudo em lista, e o app lembra a escolha.
 

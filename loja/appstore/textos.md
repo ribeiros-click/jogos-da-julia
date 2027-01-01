@@ -4,13 +4,13 @@
 Jogos da Julia
 
 ## Subtítulo (máx. 30)
-23 jogos fofos sem propaganda
+25 jogos fofos sem propaganda
 
 ## Texto promocional (máx. 170)
-Conheça o Mapa da Julia e o jogo novo Junta Bichinhos: dois iguais viram um maior! Agora são 23 jogos, sem anúncios nem compras.
+Dois jogos novos: Mini Golfe da Julia, com 36 buracos, e Meu Bichinho, um filhote para cuidar e ensinar. Agora são 25 jogos, sem anúncios nem compras.
 
 ## Descrição
-Jogos da Julia é uma coleção de 23 jogos coloridos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e quase tudo funciona sem internet. Em português, inglês, espanhol, italiano e chinês.
+Jogos da Julia é uma coleção de 25 jogos coloridos para crianças, feitos com carinho para brincar e aprender ao mesmo tempo. Sem propaganda, sem compras dentro do app e quase tudo funciona sem internet. Em português, inglês, espanhol, italiano e chinês.
 
 MEMÓRIA MÁGICA
 Vire as cartas e encontre os pares de bichinhos, em três níveis.
@@ -63,6 +63,12 @@ De dia, junte lenha e comida. À noite, cuide da fogueira e receba os bichos. S�
 JUNTA BICHINHOS
 Solte os bichinhos na caixa: dois iguais que se encostam viram um maior. São 11 para descobrir, da joaninha à baleia.
 
+MINI GOLFE DA JULIA
+Puxe, mire e solte a bolinha: 36 buracos no jardim, na praia, na neve e nos doces. Sozinho ou em dois.
+
+MEU BICHINHO
+Escolha um filhote, cuide, brinque e ensine truques desenhando com o dedo. Ele nunca adoece nem vai embora.
+
 CHUVA DE DOCES
 Gire e encaixe os doces que caem para completar as linhas, no ritmo calmo ou normal.
 
@@ -88,7 +94,7 @@ CONTADOR DE PONTOS
 Para as brincadeiras fora da tela: marque o placar da família.
 
 MISSÕES, NÍVEIS E ÁLBUM
-Três missões por dia, níveis e 75 figurinhas, tudo ganho só brincando.
+Três missões por dia, níveis e 81 figurinhas, tudo ganho só brincando.
 
 PARA A FAMÍLIA
 Até seis crianças no mesmo aparelho, cada uma com seu progresso. No Espaço dos pais, protegido por uma conta, veja o tempo de jogo e o que vale treinar, e guarde uma cópia de segurança. O app também lê as instruções em voz alta e tem opção de menos movimento.
@@ -130,6 +136,13 @@ Gratuito
 ## Contato para a revisão da Apple
 E-mail: joserribeiro26@gmail.com
 Observação para o revisor: "App para crianças, sem login, sem anúncios e sem compras. Novidade da 2.0: Jogo da Velha > Outro jogador. Em um aparelho, toque em Criar partida; no outro, em Tenho um código e digite o código mostrado (2 letras e 2 números). Não há conversa, nomes nem perfis entre os jogadores: só as jogadas passam pelo nosso servidor. O Espaço dos pais fica no fim das Configurações (engrenagem), atrás de uma conta de multiplicar; a cópia de segurança fica lá dentro. O link de privacidade está em Sobre (coração), também atrás da conta."
+
+## Novidades da versão 3.2.0
+Dois jogos novos!
+• Mini Golfe da Julia: 36 buracos em quatro lugares, com moinho, água, gelo e gelatina. Dá para jogar em dois
+• Meu Bichinho: escolha um filhote, cuide dele, brinque e ensine 12 truques desenhando com o dedo
+• Enfeites para o filhote, que também vai morar no Quartinho
+• 6 figurinhas novas no álbum
 
 ## Novidades da versão 3.1.0
 Conheça o Mapa da Julia!

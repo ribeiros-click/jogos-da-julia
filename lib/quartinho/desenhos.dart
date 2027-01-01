@@ -4,6 +4,8 @@ import 'package:flutter/rendering.dart';
 
 import '../games/atelie/boneca.dart';
 import '../games/atelie/pecas.dart' show Look;
+import '../games/bicho/desenho.dart';
+import '../games/bicho/regras.dart' show Bichinhos, Especie;
 import '../games/junta/bichos.dart' show desenharBicho;
 import 'itens.dart';
 
@@ -429,6 +431,13 @@ void pintarItem(Canvas c, Item i) {
       c.translate(37, 41);
       c.scale(28);
       desenharBicho(c, 10);
+      c.restore();
+    case Item.filhote:
+      final b = Bichinhos.ler();
+      c.save();
+      c.translate(32, 84);
+      c.scale(25);
+      desenharFilhote(c, b.atual ?? Especie.panda, usando: b.usando.values);
       c.restore();
     case Item.papelRosa || Item.papelListras || Item.papelFlores || Item.papelCeu:
       _papel(c, i, Offset.zero & i.tam);

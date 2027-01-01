@@ -34,10 +34,10 @@ class Copia {
 
   /// O que pode entrar por um arquivo, e de que tipo. O resto é ignorado.
   static final _tipos = <RegExp, bool Function(Object?)>{
-    RegExp(r'^(estrelas|estrelas_vida|nivel_visto|pula_recorde|piano_recorde|corrida_(moedas|fruta|fruta_usar|cesta|\d+)|(lab|jardim|blocos|borboletas|detetive|doces|lagarta|acampamento)_\d+|(blocos|doces|lagarta)_recorde|junta_(maior|recorde_\w+)|caca_tamanho|(pizza|relogio)_n_\w+|(cont|aberto)_\w+)$'):
+    RegExp(r'^(estrelas|estrelas_vida|nivel_visto|pula_recorde|piano_recorde|corrida_(moedas|fruta|fruta_usar|cesta|\d+)|(lab|jardim|blocos|borboletas|detetive|doces|lagarta|acampamento|golfe)_\d+|(blocos|doces|lagarta)_recorde|junta_(maior|recorde_\w+)|caca_tamanho|(pizza|relogio)_n_\w+|(cont|aberto)_\w+)$'):
         (v) => v is int && v >= 0,
     RegExp(r'^(pint_done_\w+|moda_d_\w+|voz|calmo|vibrar|tabuada_rapida|inicio_lista)$'): (v) => v is bool,
-    RegExp(r'^(idioma|missoes|vila|acamp_\d|blocos_(dia|livre)|junta_(dia|jogo_\w+)|quarto|moda_(looks|livre|quarto)|ap_\w+)$'): (v) => v is String,
+    RegExp(r'^(idioma|missoes|vila|bicho|acamp_\d|blocos_(dia|livre)|junta_(dia|jogo_\w+)|quarto|moda_(looks|livre|quarto)|ap_\w+)$'): (v) => v is String,
     RegExp(r'^(figurinhas|quarto_itens|forca_vistas|pizza_(iguais|rever)|pint_(?!done_)\w+)$'): (v) => v is List && v.every((x) => x is String),
   };
 
