@@ -16,7 +16,7 @@ class Cena {
   Partida partida;
   final _pedacos = <int, ui.Picture>{};
   final pose = PoseJulia();
-  double camX = 0, camY = 0, t = 0, bandeira = 0, acende = 0, treme = 0, claroTela = 0;
+  double camX = 0, camY = 0, t = 0, bandeira = 0, acende = 0, treme = 0, claroTela = 0, bolaY = 300, giro = 0;
 
   /// Onde a Julia estava no passo anterior: o desenho passa por entre os dois.
   double antesX = 0, antesY = 0, meio = 1;
@@ -33,6 +33,7 @@ class Cena {
     antesX = partida.x;
     antesY = partida.y;
     _base = partida.y;
+    bolaY = 300;
     bandeira = acende = treme = claroTela = 0;
     pose
       ..passada = 0
@@ -89,6 +90,12 @@ class Cena {
       ..poder = p.poder
       ..estrela = p.estrela
       ..t = t;
+    if (p.fase.jeito == Jeito.fuga) {
+      final y = p.fase.sob(p.bola, 0)?.y ?? bolaY;
+      bolaY += (y - bolaY) * min(1, dt * 9);
+      giro = p.bola / Partida.raioBola;
+      if (p.bola > p.x - 300 && !Conforto.calmo) treme = max(treme, .16);
+    }
     if (p.naBandeira) bandeira = min(1, bandeira + dt * 3);
     if (p.fim) acende = min(1, acende + dt * 2);
     treme = max(0, treme - dt * 3.2);
@@ -129,7 +136,7 @@ class Cena {
         _soltar(10, p.x, p.y, 0xFFE27A, 140);
       case Aviso.vagalume:
         _soltar(5, p.x, p.y - 30, 0xFFE27A, 90);
-      case Aviso.lanterna || Aviso.gatinho || Aviso.bandeira || Aviso.chegou:
+      case Aviso.lanterna || Aviso.gatinho || Aviso.resgatou || Aviso.bandeira || Aviso.chegou:
         _soltar(20, p.x, p.y - 40, 0xFFC93C, 190, brilha: true);
         claroTela = .5;
       case Aviso.feliz:
@@ -158,7 +165,7 @@ class Cena {
       case Aviso.chefeChao:
         treme = .7;
         _soltar(12, p.chefe!.x, p.chefe!.y, 0xFFFFFF, 160);
-      case Aviso.tremeu || Aviso.bolha || Aviso.semPoder:
+      case Aviso.tremeu || Aviso.falta || Aviso.bolha || Aviso.semPoder:
     }
   }
 
@@ -177,8 +184,8 @@ class Cena {
     // um pulinho não mexe a câmera para cima e para baixo
     if (p.noChao || p.y < _base - 150 || p.y > _base) _base = p.y;
     final double limite = max<double>(0, p.fase.largura - l);
-    final double alvoX = a != null && p.trancada ? ((a.de + a.ate) / 2 - l / 2).clamp(0.0, limite) : (p.x - l * .42 + p.lado * 50).clamp(0.0, limite);
-    final double alvoY = p.fase.agua ? 0 : min(0.0, _base - 195.0);
+    final double alvoX = a != null && p.trancada ? ((a.de + a.ate) / 2 - l / 2).clamp(0.0, limite) : (p.x - l * (p.fase.jeito.sozinha ? .36 : p.fase.jeito == Jeito.fuga ? .5 : .42) + p.lado * 50).clamp(0.0, limite);
+    final double alvoY = p.fase.agua || p.fase.jeito == Jeito.voo ? 0 : min(0.0, _base - 195.0);
     if (_pular) {
       camX = alvoX;
       camY = alvoY;
@@ -220,11 +227,12 @@ class PintorReino extends CustomPainter {
       ..clipRect(Offset.zero & size)
       ..scale(esc)
       ..translate(0, h - 390);
-    desenharFundo(c, f.mundo, cena.camX * (Conforto.calmo ? .4 : 1), cena.camY, l, h, t, agua: f.agua);
+    desenharFundo(c, f.mundo, cena.camX * (Conforto.calmo ? .4 : 1), cena.camY, l, h, t, agua: f.agua, jeito: f.jeito);
     c
       ..save()
       ..translate(-cena.camX + sin(t * 90) * sacode, -cena.camY + cos(t * 77) * sacode);
     final p = Lapis(c);
+    if (f.torre) desenharTorre(c, f, cena.camY, h, t);
     final de = (cena.camX / pedaco).floor() - (cena.camX < 1 ? 1 : 0), ate = ((cena.camX + l) / pedaco).floor();
     for (var k = de; k <= ate; k++) {
       c.drawPicture(cena.pedacoDe(k));
@@ -243,8 +251,8 @@ class PintorReino extends CustomPainter {
       if (q.tipo == TipoPerigo.peixe && visivel(q.x)) perigo(p, q, f, tt);
     }
     desenharOndas(c, f, cena.camX, l, t);
-    bandeirinha(p, f.bandeira, f.sob(f.bandeira, 0)!.y, cena.bandeira, t);
-    if (f.arena == null) mastro(p, f.mastro, f.sob(f.mastro, 0)!.y, cena.acende, t);
+    bandeirinha(p, f.bandeira, f.pontoBandeira.dy, cena.bandeira, t);
+    if (f.arena == null) mastro(p, f.mastro, f.pontoMastro.dy, cena.acende, t);
     for (final (i, s) in f.pisos.indexed) {
       if (s.parado && s.tipo != TipoPiso.caixa) continue;
       final d = pa.desvio(i);
@@ -257,6 +265,9 @@ class PintorReino extends CustomPainter {
       if (q.tipo != TipoPerigo.peixe && visivel(q.x + (q.tipo == TipoPerigo.espinhos ? q.tam / 2 : 0), q.tipo == TipoPerigo.lancador ? q.tam : 130)) perigo(p, q, f, tt);
     }
     if (!pa.comGatinho) gatinho(p, f.gatinho.dx, f.gatinho.dy, .62, t);
+    for (final (i, o) in f.alvos.indexed) {
+      if (!pa.resgatados.contains(i) && visivel(o.dx)) gatinho(p, o.dx, o.dy, .62, t + i);
+    }
     for (final (i, b) in f.bichos.indexed) {
       final feliz = cena.felizes[i] ?? 0, o = pa.felizes[i] ?? b.em(tt);
       if (feliz < 1 && visivel(o.dx)) bicho(p, b.tipo, o.dx, o.dy, b.lado(tt), t, feliz: pa.felizes.containsKey(i) ? max(.01, feliz) : 0, mundo: f.mundo);
@@ -290,19 +301,38 @@ class PintorReino extends CustomPainter {
       cena.pose
         ..x = x
         ..y = y;
+      if (f.jeito == Jeito.skate && !pa.emBolha) skate(p, x, y, pa.noChao ? 0 : (pa.vy / 30).clamp(-16.0, 14.0), cena.antesX / 7);
+      if (f.jeito == Jeito.voo && !pa.emBolha) aviao(p, x, y, (pa.vy / 16).clamp(-16.0, 18.0), false);
+      if (f.jeito == Jeito.skate) cena.pose.y -= 9;
       julia(p, cena.pose);
+      if (f.jeito == Jeito.voo && !pa.emBolha) aviao(p, x, y, (pa.vy / 16).clamp(-16.0, 18.0), true);
     }
+    if (f.jeito == Jeito.fuga) bolona(p, pa.bola, cena.bolaY - Partida.raioBola, Partida.raioBola, cena.giro, paletaDe(f).terra);
     if (pa.emBolha) bolha(p, x, y - 32, t);
+    _setinha(p, cena, l, h, t);
     c.restore();
     desenharAr(c, f, cena.camX, l, h, t);
     if (cena.claroTela > 0 && !Conforto.calmo) c.drawRect(Rect.fromLTWH(0, 390 - h, l, h), Lapis.tinta(0xFFF6D8, cena.claroTela * .4));
     c.restore();
   }
 
+  /// Uma setinha na beirada aponta para o gatinho ou bicho que falta e está fora da tela.
+  void _setinha(Lapis p, Cena cena, double l, double h, double t) {
+    final pa = cena.partida, perto = [...pa.procurados]..sort((a, b) => (a.dx - pa.x).abs().compareTo((b.dx - pa.x).abs()));
+    if (perto.isEmpty || perto.any((o) => o.dx > cena.camX && o.dx < cena.camX + l)) return;
+    final v = perto.first.dx < pa.x ? -1.0 : 1.0, x = v < 0 ? cena.camX + 46 : cena.camX + l - 46;
+    p.em(x + v * sin(t * 5) * 5, cena.camY + 390 - h + h * .42, () {
+      p
+        ..bola(0, 3, 25, 0x3A2547, .22)
+        ..bola(0, 0, 25, 0xFFFFFF, .94)
+        ..tracos(Path()..moveTo(-v * 6, -10)..lineTo(v * 7, 0)..lineTo(-v * 6, 10), 0xE0437F, 6);
+    });
+  }
+
   /// No Bosque da Noite a luz vem da Julia; lanternas e vaga-lumes brilham por cima do escuro.
   void _escuro(Canvas c, Cena cena, double x, double y, double l, double h) {
     final q = Rect.fromLTWH(cena.camX - 20, cena.camY + 390 - h - 20, l + 40, h + 40);
-    final r = (cena.partida.trancada ? 430 : 280) + cena.partida.lanternas.length * 30 + (cena.partida.estrela > 0 ? 200 : 0) + sin(cena.t * 2) * 5;
+    final r = (cena.partida.trancada ? 430 : 280) + cena.partida.lanternas.length * 30 + (cena.partida.estrela > 0 ? 200 : 0) + (const {Jeito.skate, Jeito.voo, Jeito.lua, Jeito.fuga, Jeito.torre}.contains(cena.partida.fase.jeito) ? 190 : 0) + sin(cena.t * 2) * 5;
     c.drawRect(q, Paint()..shader = ui.Gradient.radial(Offset(x, y), r.toDouble(), const [Color(0x00090A2A), Color(0x1C090A2A), Color(0xA0090A2A)], const [0, .45, 1]));
   }
 

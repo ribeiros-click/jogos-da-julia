@@ -16,7 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 const _dt = 1 / 120;
 
 /// Uma pista reta com o que o teste precisar em cima.
-Fase _pista({List<Piso> mais = const [], List<Bicho> bichos = const [], List<Perigo> perigos = const [], List<Offset> molas = const [], List<Vento> ventos = const [], int numero = 1, bool agua = false, double buraco = 0}) => Fase(
+Fase _pista({List<Piso> mais = const [], List<Bicho> bichos = const [], List<Perigo> perigos = const [], List<Offset> molas = const [], List<Vento> ventos = const [], int numero = 1, bool agua = false, double buraco = 0, Jeito jeito = Jeito.passeio, List<Offset> alvos = const []}) => Fase(
       numero: numero,
       largura: 3000,
       inicio: const Offset(100, 300),
@@ -34,6 +34,8 @@ Fase _pista({List<Piso> mais = const [], List<Bicho> bichos = const [], List<Per
       perigos: perigos,
       ventos: ventos,
       agua: agua,
+      jeito: jeito,
+      alvos: alvos,
     );
 
 List<Aviso> _segundos(Partida p, Controles c, double s) {
@@ -179,6 +181,78 @@ void main() {
     });
   });
 
+  group('brincadeiras', () {
+    test('no skate e no avião ela vai sozinha', () {
+      for (final j in [Jeito.skate, Jeito.voo]) {
+        final p = Partida(_pista(jeito: j)), c = Controles();
+        _segundos(p, c, 2);
+        expect(p.x, 100, reason: 'espera o primeiro toque');
+        _segundos(p, c..pulo = true, .1);
+        _segundos(p, c..pulo = false, 2);
+        expect(p.x, greaterThan(350), reason: '$j');
+      }
+    });
+
+    test('no skate, depois de cair, dá para recomeçar e passar o buraco', () {
+      final p = Partida(_pista(jeito: Jeito.skate, buraco: 148)), c = Controles()..pulo = true;
+      _segundos(p, c, .1);
+      c.pulo = false;
+      expect(_segundos(p, c, 1.6), contains(Aviso.bolha));
+      _segundos(p, c, 2);
+      expect((p.parada, p.emBolha), (true, false));
+      _segundos(p, c..pulo = true, .1);
+      c.pulo = false;
+      while (p.x < 270) {
+        p.passo(c, _dt);
+      }
+      c.pulo = true;
+      expect(_segundos(p, c, 1.2), isNot(contains(Aviso.bolha)));
+      expect(p.x, greaterThan(460));
+    });
+
+    test('na lua o pulo é bem mais alto', () {
+      final p = Partida(_pista(jeito: Jeito.lua)), c = Controles()..pulo = true;
+      var alto = 300.0;
+      for (var i = 0; i < 240; i++) {
+        p.passo(c, _dt);
+        alto = min(alto, p.y);
+      }
+      expect(300 - alto, closeTo(210, 6));
+    });
+
+    test('a lanterna do resgate só acende com todos os gatinhos', () {
+      final p = Partida(_pista(jeito: Jeito.resgate, alvos: const [Offset(150, 300)]))..x = 2790, c = Controles()..direita = true;
+      expect(_segundos(p, c, .5), contains(Aviso.falta));
+      expect((p.fim, p.faltam), (false, 2));
+      c.soltar();
+      p
+        ..x = 150
+        ..vx = 0;
+      expect(_segundos(p, c, .1), contains(Aviso.resgatou));
+      p
+        ..comGatinho = true
+        ..x = 2810;
+      _segundos(p, c, .1);
+      expect(p.fim, isTrue);
+    });
+
+    test('na festa, a lanterna espera os bichos que dão para pisar', () {
+      final p = Partida(_pista(jeito: Jeito.festa, bichos: const [Bicho(TipoBicho.resmungo, 600, 600, 300), Bicho(TipoBicho.espinhudo, 900, 900, 300)]));
+      expect(p.faltam, 1);
+      p.felizes[0] = Offset.zero;
+      expect(p.faltam, 0);
+    });
+
+    test('a bola alcança quem fica parada, mas não quem corre', () {
+      final a = Partida(_pista(jeito: Jeito.fuga), calmo: false);
+      expect(_segundos(a, Controles(), 6), isNot(contains(Aviso.tocou)), reason: 'ainda lendo a dica');
+      a.x = 400;
+      expect(_segundos(a, Controles(), 6), contains(Aviso.tocou));
+      final b = Partida(_pista(jeito: Jeito.fuga), calmo: false);
+      expect(_segundos(b, Controles()..direita = true, 6), isNot(contains(Aviso.tocou)));
+    });
+  });
+
   group('fases', () {
     test('são 54, sempre iguais, com 3 lanternas e um gatinho separados', () {
       expect(receitas.length, totalReino);
@@ -192,6 +266,12 @@ void main() {
         }
         expect(f.sob(f.bandeira, 0), isNotNull, reason: 'fase $n');
         expect(f.arena != null, n % fasesPorMundo == 0);
+      }
+    });
+
+    test('em cada mundo, nove brincadeiras diferentes', () {
+      for (var m = 0; m < 6; m++) {
+        expect({for (var n = m * 9 + 1; n <= m * 9 + 9; n++) faseDoReino(n).jeito}.length, 9, reason: 'mundo ${m + 1}');
       }
     });
 
@@ -278,7 +358,7 @@ void main() {
           I18n.atual.value = i;
           final s = await abrir(t, tela);
           expect(t.takeException(), isNull, reason: '$tela $i');
-          for (final n in tela.width == 1024 ? [9, 18, 24, 36, 45, 54] : [1]) {
+          for (final n in tela.width == 1024 ? [9, 18, 24, 36, 45, 54, 2, 4, 5, 6, 7, 8, 19] : [1]) {
             s.comecar(n);
             await t.pump(const Duration(milliseconds: 30));
             s.partida.x = s.partida.fase.largura - 400;

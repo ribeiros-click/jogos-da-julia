@@ -23,10 +23,35 @@ const paletas = [
 
 const _fundoDoMar = Paleta(0x1B7FC4, 0x0B3C7E, 0x1E6FB0, 0x185E9C, 0x124C85, 0xEACB86, 0xFFF0BE, 0xC79A5E, 0x6E5A57, 0x1E96CF, 0xC8F4FF);
 
-Paleta paletaDe(Fase f) => f.agua ? _fundoDoMar : paletas[f.mundo];
+/// Cada brincadeira puxa as cores do mundo para um lado: noite na lua, pôr do sol na fuga...
+const _luzes = {
+  Jeito.skate: (0x22C7C0, .3),
+  Jeito.torre: (0xFF8FC0, .42),
+  Jeito.voo: (0xC8F0FF, .45),
+  Jeito.festa: (0xA56BFF, .34),
+  Jeito.lua: (0x15104A, .74),
+  Jeito.fuga: (0xFF6A3A, .45),
+};
+final _tingidas = <(int, Jeito), Paleta>{};
+
+Paleta _paleta(int mundo, bool agua, Jeito? j) {
+  if (agua) return _fundoDoMar;
+  // no castelo laranja, o verde do skate ficaria marrom
+  final m = paletas[mundo], q = j == Jeito.skate && mundo == 5 ? (0x8F7BFF, .5) : _luzes[j];
+  if (q == null) return m;
+  return _tingidas[(mundo, j!)] ??= () {
+    final (cor, a) = q;
+    final f = mundo == 4 ? a * .5 : a;
+    int t(int c, [double k = 1]) => mistura(c, cor, f * k);
+    final tarde = j == Jeito.fuga && mundo != 4;
+    return Paleta(tarde ? mistura(m.ceu1, 0xE8527E, .82) : t(m.ceu1), tarde ? mistura(m.ceu2, 0xFFC46B, .8) : t(m.ceu2, .8), t(m.longe), t(m.meio, .9), t(m.perto, .8), t(m.topo, .3), t(m.topoLuz, .3), t(m.terra, .35), t(m.terraFunda, .35), t(m.agua, .5), m.astro);
+  }();
+}
+
+Paleta paletaDe(Fase f) => _paleta(f.mundo, f.agua, f.jeito);
 
 const _larg = 1400.0;
-final _camadas = <(int, bool, int), ui.Picture>{};
+final _camadas = <(int, bool, int, Jeito?), ui.Picture>{};
 
 ui.Picture _gravar(void Function(Canvas) desenho) {
   final r = ui.PictureRecorder();
@@ -35,21 +60,21 @@ ui.Picture _gravar(void Function(Canvas) desenho) {
 }
 
 /// O céu e três camadas de paisagem, que andam cada uma na sua velocidade.
-void desenharFundo(Canvas c, int mundo, double camX, double camY, double l, double h, double t, {bool agua = false}) {
-  final p = Lapis(c), m = agua ? _fundoDoMar : paletas[mundo];
+void desenharFundo(Canvas c, int mundo, double camX, double camY, double l, double h, double t, {bool agua = false, Jeito? jeito}) {
+  final j = _luzes.containsKey(jeito) ? jeito : null, p = Lapis(c), m = _paleta(mundo, agua, j), lua = j == Jeito.lua, noite = mundo == 4 || lua;
   final tudo = Rect.fromLTWH(0, 390 - h, l, h);
   c.drawRect(tudo, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF000000 | m.ceu1), Color(0xFF000000 | m.ceu2)]).createShader(tudo));
-  final ax = l * (mundo == 4 ? .74 : .68), ay = 390 - h + h * .2;
+  final ax = l * (noite ? .74 : .68), ay = 390 - h + h * .2;
   if (agua) {
     // raios de sol que entram na água
     for (var k = 0; k < 5; k++) {
       final x = l * (k * .24 - .05) + sin(t * .3 + k) * 24;
       p.luz(Path()..addPolygon([Offset(x, 390 - h), Offset(x + 60, 390 - h), Offset(x - 90, 400), Offset(x - 240, 400)], true), 0xBFF1FF, 0x1B7FC4, .16);
     }
-  } else if (mundo != 1) {
-    p.brilho(ax, ay, 190, m.astro, mundo == 4 ? .5 : .75);
-    p.bola(ax, ay, mundo == 4 ? 34 : 30, m.astro, .95);
-    if (mundo == 4) {
+  } else if (mundo != 1 || lua) {
+    p.brilho(ax, ay, 190, m.astro, noite ? .5 : .75);
+    p.bola(ax, ay, lua ? 62 : noite ? 34 : 30, m.astro, .95);
+    if (noite) {
       p
         ..bola(ax - 10, ay - 6, 7, 0xE9DDB0, .7)
         ..bola(ax + 11, ay + 9, 5, 0xE9DDB0, .7)
@@ -59,14 +84,14 @@ void desenharFundo(Canvas c, int mundo, double camX, double camY, double l, doub
       }
     }
   }
-  if (!agua && mundo != 1 && mundo != 4) {
+  if (!agua && mundo != 1 && !noite) {
     for (var k = 0; k < 5; k++) {
       final x = (k * 330 + t * (5 + k % 3 * 2) - camX * .08) % (l + 340) - 170;
       _nuvem(p, x, 390 - h + h * (.12 + (k * 37 % 30) / 100), .75 + (k % 3) * .28, mundo == 5 ? 0xFFF3EE : 0xFFFFFF);
     }
   }
   for (final (k, v) in const [.12, .26, .46].indexed) {
-    final pic = _camadas[(mundo, agua, k)] ??= _gravar((q) => _camada(Lapis(q), mundo, agua, k, m));
+    final pic = _camadas[(mundo, agua, k, j)] ??= _gravar((q) => _camada(Lapis(q), mundo, agua, k, m));
     final desl = (camX * v) % _larg;
     c
       ..save()
@@ -372,7 +397,7 @@ void desenharOndas(Canvas c, Fase f, double camX, double l, double t) {
 const pedaco = 700.0;
 ui.Picture gravarPedaco(Fase f, int k) => _gravar((c) {
       final p = Lapis(c), m = paletaDe(f), de = k * pedaco, ate = de + pedaco;
-      c.clipRect(Rect.fromLTRB(de, -2000, ate + .6, 2000));
+      c.clipRect(Rect.fromLTRB(de, -5000, ate + .6, 2000));
       if (!f.agua) _mar(p, de, ate, m, f.mundo);
       bool aqui(double a, double b) => b > de - 120 && a < ate + 120;
       bool livre(double x, double folga) =>
@@ -472,6 +497,41 @@ void desenharAr(Canvas c, Fase f, double camX, double l, double h, double t) {
             ..bola(x, y, 5 * s, cor, a * .3)
             ..bola(x, y, 1.9 * s, cor, a + .2);
       }
+    }
+  }
+}
+
+/// A parede da torre, com janelinhas acesas, atrás dos degraus.
+void desenharTorre(Canvas c, Fase f, double camY, double h, double t) {
+  final p = Lapis(c), m = paletaDe(f), topo = f.altoMastro! - 250, de = max(topo, camY + 390 - h - 20), ate = min(304.0, camY + 410);
+  if (ate <= de) return;
+  final cor = mistura(m.terra, m.meio, .3);
+  p
+    ..c.drawRect(Rect.fromLTRB(96, de, 804, ate), Paint()..shader = LinearGradient(colors: [Color(0xFF000000 | fundo(cor, .22)), Color(0xFF000000 | claro(cor, .22)), Color(0xFF000000 | fundo(cor, .22))]).createShader(const Rect.fromLTRB(96, 0, 804, 1)))
+    ..caixa(84, de, 20, ate - de, fundo(cor, .32))
+    ..caixa(796, de, 20, ate - de, fundo(cor, .32));
+  for (var k = (de / 46).floor(); k * 46 < ate; k++) {
+    for (var i = 0; i < 4; i++) {
+      final x = 130 + i * 180 + (k.isEven ? 0 : 84) + (k * 37 % 20), y = k * 46.0 + 8;
+      if (y > de && y + 20 < ate) p.caixa(x.toDouble(), y, 62, 20, fundo(cor, .16), 6, .35);
+    }
+  }
+  for (var k = (de / 260).floor(); k * 260 < ate; k++) {
+    final y = k * 260.0 + 70;
+    if (y < topo + 60 || y > 190) continue;
+    for (final x in const [245.0, 655.0]) {
+      final j = Path()..addRRect(RRect.fromRectAndCorners(Rect.fromCenter(center: Offset(x, y), width: 62, height: 92), topLeft: const Radius.circular(31), topRight: const Radius.circular(31), bottomLeft: const Radius.circular(6), bottomRight: const Radius.circular(6)));
+      p
+        ..brilho(x, y, 90, 0xFFE08A, .32 + .05 * sin(t * 2 + k + x))
+        ..luz(j, 0xFFF3C0, 0xFFC069, .8)
+        ..tracos(j, fundo(cor, .36), 7)
+        ..risco('M$x ${y - 44}V${y + 44}M${x - 29} ${y}H${x + 29}', fundo(cor, .36), 4);
+    }
+  }
+  // as ameias lá no alto
+  if (de <= topo + 1) {
+    for (var x = 88.0; x < 800; x += 76) {
+      p.caixa(x, topo - 26, 48, 34, fundo(cor, .2), 7);
     }
   }
 }

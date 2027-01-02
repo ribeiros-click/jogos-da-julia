@@ -744,3 +744,51 @@ void _rosto(Lapis p, double x, double y, double abre, double r, double olha, boo
 void _coroa(Lapis p, double x, double y) => p.em(x, y, gira: -8, () => p
   ..luz(caminho('M-14 0L-17 -15L-7 -8L0 -19L7 -8L17 -15L14 0Q0 4 -14 0Z'), 0xFFF0A0, 0xF0A52B)
   ..bola(0, -5, 2.6, 0xFF4F6F));
+
+// ----- o que só aparece em algumas brincadeiras -----
+
+/// O skate, debaixo dos pés. [roda] gira as rodinhas.
+void skate(Lapis p, double x, double y, double gira, double roda) => p.em(x, y, gira: gira, () {
+      p
+        ..luz(caminho('M-33 -14Q-31 -7 -22 -8H22Q31 -7 33 -14L36 -12Q33 -2 22 -3H-22Q-33 -2 -36 -12Z'), 0xFF7EB6, 0xD63C80)
+        ..risco('M-22 -7H22', 0xFFE27A, 2.4);
+      for (final v in const [-17.0, 17.0]) {
+        p
+          ..bola(v, -2, 6, 0x4B3F8F)
+          ..bola(v, -2, 3.4, 0xFFE27A)
+          ..bola(v + 2.4 * cos(roda), -2 + 2.4 * sin(roda), 1.5, 0xFFFFFF);
+      }
+    });
+
+/// O avião de papel: a asa de trás vai antes da Julia e a da frente, depois.
+void aviao(Lapis p, double x, double y, double gira, bool frente) => p.em(x, y - 14, gira: gira, () {
+      if (!frente) {
+        p.luz(caminho('M-52 -14L62 2L-20 -24Z'), 0xFFFFFF, 0xC7D8F5);
+        return;
+      }
+      p
+        ..luz(caminho('M-52 -14L62 2L-14 8Z'), 0xFFFFFF, 0xDCE6FA)
+        ..luz(caminho('M-14 8L62 2L-6 26Z'), 0xC2D2F2, 0x93AADB)
+        ..risco('M-52 -14L62 2L-14 8', 0x8FA5D4, 1.6, .7);
+      coracao(p, -2, 1, .55, 0xFF5D9E);
+    });
+
+/// A bola gigante e rabugenta da fuga.
+void bolona(Lapis p, double x, double y, double r, double giro, int cor) {
+  p
+    ..oval(x, y + r, r * .8, 8, _tinta, a: .22)
+    ..esfera(x, y, r, r, cor, .4)
+    ..em(x, y, gira: giro * 180 / pi, () {
+      for (final (a, d, q) in const [(.4, .62, .17), (1.7, .7, .13), (2.9, .55, .2), (4.1, .68, .15), (5.3, .6, .18)]) {
+        p.oval(r * d * cos(a), r * d * sin(a), r * q, r * q * .8, fundo(cor, .3), a: .55);
+      }
+    });
+  // o rosto balança, mas não gira: dá para ver que ela está brava
+  p.em(x + r * .2, y - r * .06, gira: sin(giro * 2) * 9, () {
+    _olhos(p, 0, -6, 20, 13, olha: .8, bravo: true);
+    p
+      ..forma(caminho('M-20 20Q0 10 20 20Q16 36 0 36Q-16 36 -20 20Z'), 0x5A2440)
+      ..caixa(-9, 16, 8, 7, 0xFFFFFF, 2)
+      ..caixa(2, 16, 8, 7, 0xFFFFFF, 2);
+  });
+}

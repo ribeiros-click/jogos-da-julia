@@ -29,7 +29,7 @@ Partida? procurar(Partida de, {required bool Function(Partida) chegou, required 
         p.avisos.clear();
         if (chegou(p)) return p;
         final ch = p.chefe;
-        final chave = Object.hash(p.x ~/ 12, p.y ~/ 12, p.vy ~/ 110, p.vx ~/ 110, p.noChao, pula, (p.tempo * 4).floor() % 24, p.felizes.length,
+        final chave = Object.hash(p.x ~/ 12, p.y ~/ 12, p.vy ~/ 110, p.vx ~/ 110, p.noChao, pula, (p.tempo * 4).floor() % 24, p.felizes.length, p.bola ~/ 30,
             ch == null ? 0 : Object.hash(ch.vida, ch.gesto, ch.x ~/ 20));
         if (vistos.add(chave)) fila.add(_No(p, falta(p)));
       }

@@ -38,6 +38,7 @@ class ReinoDasLanternasState extends State<ReinoDasLanternas> with SingleTickerP
   bool noMapa = true, pausado = true;
   int _novas = 0;
   String? _recado;
+  int _vezRecado = 0;
   Timer? _some, _fim;
 
   /// Onde está cada dedo, e as teclas apertadas.
@@ -88,7 +89,8 @@ class ReinoDasLanternasState extends State<ReinoDasLanternas> with SingleTickerP
       _antes = Duration.zero;
       _ticker.start();
     }
-    _avisar(n == 1 ? tr('reino_dica_andar') : '${tr('reino_mundo${partida.fase.mundo + 1}')} · $n', n == 1 ? 6 : 2);
+    final j = partida.fase.jeito;
+    _avisar('${j.icone} ${tr('reino_j_${j.name}')}: ${n == 1 ? tr('reino_dica_andar') : tr('reino_d_${j.name}')}', n == 1 ? 6 : 4);
   }
 
   void irAoMapa() {
@@ -116,7 +118,10 @@ class ReinoDasLanternasState extends State<ReinoDasLanternas> with SingleTickerP
   /// Uma frase curta no alto da tela, que some sozinha.
   void _avisar(String s, int segundos) {
     _some?.cancel();
-    setState(() => _recado = s);
+    setState(() {
+      _recado = s;
+      _vezRecado++;
+    });
     _some = Timer(Duration(seconds: segundos), () {
       if (mounted) setState(() => _recado = null);
     });
@@ -151,7 +156,7 @@ class ReinoDasLanternasState extends State<ReinoDasLanternas> with SingleTickerP
           Sfx.jump();
         case Aviso.vagalume:
           Sfx.coin();
-        case Aviso.lanterna || Aviso.gatinho || Aviso.bandeira || Aviso.poder || Aviso.chefeTocado:
+        case Aviso.lanterna || Aviso.gatinho || Aviso.resgatou || Aviso.bandeira || Aviso.poder || Aviso.chefeTocado:
           Sfx.ok();
         case Aviso.feliz || Aviso.bolha || Aviso.caixa:
           Sfx.pop();
@@ -167,6 +172,8 @@ class ReinoDasLanternasState extends State<ReinoDasLanternas> with SingleTickerP
           _fim = Timer(const Duration(milliseconds: 1300), () {
             if (mounted && partida.fim && !noMapa) _pausar();
           });
+        case Aviso.falta:
+          _avisar(tr(partida.fase.jeito == Jeito.festa ? 'reino_falta_bichos' : 'reino_falta_gatos', {'n': partida.faltam}), 3);
         case Aviso.pousou || Aviso.tremeu || Aviso.semPoder || Aviso.chefeChao:
       }
       if (a == Aviso.poder) _avisar(tr('reino_p_${partida.estrela > 7.9 ? Poder.estrela.name : partida.poder?.name ?? 'bolha'}'), 4);
@@ -208,11 +215,11 @@ class ReinoDasLanternasState extends State<ReinoDasLanternas> with SingleTickerP
 
   /// A metade direita da tela pula. Na esquerda, o dedo pode escorregar de uma seta para a outra.
   void _ler() {
-    final meio = _margem + _botao + 12;
+    final meio = _margem + _botao + 12, so = partida.fase.jeito.sozinha; // sozinha, a tela toda pula
     controles
       ..esquerda = _teclas.any(_esquerda.contains) || _dedos.values.any((d) => d.dx < meio)
       ..direita = _teclas.any(_direita.contains) || _dedos.values.any((d) => d.dx >= meio && d.dx < _tela.width / 2)
-      ..pulo = _teclas.any(_pulo.contains) || _dedos.values.any((d) => d.dx >= _tela.width / 2);
+      ..pulo = _teclas.any(_pulo.contains) || _dedos.values.any((d) => so || d.dx >= _tela.width / 2);
   }
 
   double _margem = 24;
@@ -258,8 +265,26 @@ class ReinoDasLanternasState extends State<ReinoDasLanternas> with SingleTickerP
           ),
         ),
         if (!pausado) ...[
-          Positioned(left: _margem, bottom: 20, child: _bolota(Icons.arrow_back_rounded, _botao, () => controles.esquerda)),
-          Positioned(left: _margem + _botao + 24, bottom: 20, child: _bolota(Icons.arrow_forward_rounded, _botao, () => controles.direita)),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ListenableBuilder(
+                listenable: _quadro,
+                builder: (_, _) => partida.parada
+                    ? Align(
+                        alignment: const Alignment(.15, .2),
+                        child: Transform.scale(
+                          scale: 1 + .05 * sin(cena.t * 5),
+                          child: selo(Text('👆 ${tr('reino_toque')}', style: fonte(22, color: Cores.pinkDark))),
+                        ),
+                      )
+                    : const SizedBox(),
+              ),
+            ),
+          ),
+          if (!partida.fase.jeito.sozinha) ...[
+            Positioned(left: _margem, bottom: 20, child: _bolota(Icons.arrow_back_rounded, _botao, () => controles.esquerda)),
+            Positioned(left: _margem + _botao + 24, bottom: 20, child: _bolota(Icons.arrow_forward_rounded, _botao, () => controles.direita)),
+          ],
           Positioned(right: _margem, bottom: 18, child: _bolota(Icons.arrow_upward_rounded, 92, () => controles.pulo, cor: Cores.pinkDark)),
           Positioned(left: _margem, top: 14, right: _margem, child: _placar()),
           Positioned(
@@ -272,7 +297,7 @@ class ReinoDasLanternasState extends State<ReinoDasLanternas> with SingleTickerP
                 child: _recado == null
                     ? const SizedBox()
                     : Center(
-                        key: ValueKey(_recado),
+                        key: ValueKey(_vezRecado),
                         child: Container(
                           constraints: const BoxConstraints(maxWidth: 520),
                           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
@@ -320,6 +345,8 @@ class ReinoDasLanternasState extends State<ReinoDasLanternas> with SingleTickerP
             Text('${partida.vagalumes}', style: fonte(20)),
           ])),
           selo(_achados()),
+          if (partida.fase.jeito == Jeito.resgate || partida.fase.jeito == Jeito.festa)
+            selo(Text('${partida.fase.jeito.icone} ${partida.faltam == 0 ? '✔' : partida.faltam}', key: const Key('reino_faltam'), style: fonte(20, color: Cores.pinkDark))),
           if (partida.poder case final Poder q) selo(CustomPaint(size: const Size(30, 30), painter: Figura((p) => figuraPoder(p, q, 15, 15, .9, 0)))),
           if (partida.chefe case final ch? when partida.trancada)
             selo(Row(mainAxisSize: MainAxisSize.min, spacing: 3, children: [
@@ -368,7 +395,7 @@ class ReinoDasLanternasState extends State<ReinoDasLanternas> with SingleTickerP
             padding: const EdgeInsets.fromLTRB(26, 18, 26, 20),
             decoration: BoxDecoration(color: const Color(0xFFFFF5FA), borderRadius: BorderRadius.circular(30)),
             child: Column(mainAxisSize: MainAxisSize.min, spacing: 12, children: [
-              Text(tr(!fim ? 'reino_fase_n' : n == totalReino ? 'reino_final' : partida.chefe != null ? 'reino_chefe_feliz' : 'reino_chegou', {'n': n}), textAlign: TextAlign.center, style: fonte(26, color: Cores.pinkDark)),
+              Text(tr(!fim ? 'reino_fase_n' : n == totalReino ? 'reino_final' : partida.chefe != null ? 'reino_chefe_feliz' : 'reino_chegou', {'n': n}) + (fim ? '' : ' · ${partida.fase.jeito.icone} ${tr('reino_j_${partida.fase.jeito.name}')}'), textAlign: TextAlign.center, style: fonte(26, color: Cores.pinkDark)),
               if (fim)
                 CustomPaint(
                   size: const Size(210, 62),
@@ -379,7 +406,7 @@ class ReinoDasLanternasState extends State<ReinoDasLanternas> with SingleTickerP
                   }),
                 ),
               _achados(s: 1.35),
-              Text(tr(fim ? 'reino_faltou' : 'como_reino'), textAlign: TextAlign.center, style: fonte(16, w: FontWeight.w400)),
+              Text(tr(fim ? 'reino_faltou' : n == 1 ? 'como_reino' : 'reino_d_${partida.fase.jeito.name}'), textAlign: TextAlign.center, style: fonte(16, w: FontWeight.w400)),
               FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, spacing: 12, children: [
                 botao('reino_ir_mapa', tr('reino_mapa'), irAoMapa),
                 botao('reino_de_novo', tr('jogar_de_novo'), () => comecar(n)),

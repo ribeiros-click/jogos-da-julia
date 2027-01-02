@@ -177,7 +177,7 @@ class _MapaReinoState extends State<MapaReino> with SingleTickerProviderStateMix
       child: Semantics(
         button: true,
         enabled: livre,
-        label: tr('reino_fase_n', {'n': n}),
+        label: '${tr('reino_fase_n', {'n': n})}, ${tr('reino_j_${receitas[n - 1].$1.name}')}',
         excludeSemantics: true,
         child: GestureDetector(
           key: Key('reino_fase_$n'),
@@ -214,6 +214,14 @@ class _MapaReinoState extends State<MapaReino> with SingleTickerProviderStateMix
     } else {
       final t = TextPainter(text: TextSpan(text: '$n', style: fonte(23, color: Colors.white)), textDirection: TextDirection.ltr)..layout();
       t.paint(p.c, Offset(-t.width / 2, -t.height / 2));
+    }
+    if (!chefao) {
+      // que brincadeira é, antes mesmo de abrir
+      p
+        ..bola(20, -20, 14.5, 0x3A2547, .18)
+        ..bola(20, -21, 14, 0xFFFFFF, livre ? 1 : .8);
+      final i = TextPainter(text: TextSpan(text: receitas[n - 1].$1.icone, style: TextStyle(fontSize: 16, color: Colors.black.withValues(alpha: livre ? 1 : .6))), textDirection: TextDirection.ltr)..layout();
+      i.paint(p.c, Offset(20 - i.width / 2, -21 - i.height / 2));
     }
     if (v == 0) return;
     for (var k = 0; k < 3; k++) {

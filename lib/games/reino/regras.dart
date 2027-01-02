@@ -134,6 +134,26 @@ class Arena {
   const Arena(this.de, this.ate, this.chao);
 }
 
+/// A brincadeira de cada fase: em um mundo nenhuma se repete.
+enum Jeito {
+  passeio('🌿'), // andar e pular até a lanterna
+  mergulho('🫧'), // nadar
+  skate('🛹'), // ela corre sozinha; só se pula
+  resgate('🐱'), // achar todos os gatinhos
+  torre('🗼'), // subir
+  voo('✈️'), // voar no avião de papel
+  festa('🎉'), // deixar todos os bichos contentes
+  lua('🌙'), // pulos enormes e leves
+  fuga('🏃'), // a bola gigante vem atrás
+  chefe('👑');
+
+  const Jeito(this.icone);
+  final String icone;
+
+  /// Anda sem precisar das setas.
+  bool get sozinha => this == skate || this == voo;
+}
+
 /// O desenho de uma fase. A altura da tela vale 390; o chão comum fica em 300.
 class Fase {
   final int numero;
@@ -146,6 +166,13 @@ class Fase {
   final List<Vento> ventos;
   final Arena? arena;
   final bool agua;
+  final Jeito jeito;
+
+  /// Os gatinhos que precisam ser achados no resgate (o escondido conta junto).
+  final List<Offset> alvos;
+
+  /// Na torre, a altura da bandeira e da lanterna do fim.
+  final double? altoBandeira, altoMastro;
   const Fase({
     required this.numero,
     required this.largura,
@@ -162,7 +189,15 @@ class Fase {
     this.ventos = const [],
     this.arena,
     this.agua = false,
+    this.jeito = Jeito.passeio,
+    this.alvos = const [],
+    this.altoBandeira,
+    this.altoMastro,
   });
+
+  Offset get pontoBandeira => Offset(bandeira, altoBandeira ?? sob(bandeira, 0)?.y ?? 300);
+  Offset get pontoMastro => Offset(mastro, altoMastro ?? sob(mastro, 0)?.y ?? 300);
+  bool get torre => jeito == Jeito.torre;
 
   int get mundo => (numero - 1) ~/ 9;
   bool get gelo => mundo == 3;
@@ -184,7 +219,7 @@ class Controles {
   void soltar() => esquerda = direita = pulo = false;
 }
 
-enum Aviso { pulou, asas, pousou, mola, vagalume, lanterna, gatinho, feliz, tocou, bolha, bandeira, chegou, caixa, poder, semPoder, tremeu, chefeTocado, chefeFeliz, chefeChao }
+enum Aviso { pulou, asas, pousou, mola, vagalume, lanterna, gatinho, feliz, tocou, bolha, bandeira, chegou, caixa, poder, semPoder, tremeu, chefeTocado, chefeFeliz, chefeChao, resgatou, falta }
 
 /// Uma partida: a Julia e tudo o que já mudou na fase.
 class Partida {
@@ -194,7 +229,7 @@ class Partida {
   static const _tolerancia = .10, _guardado = .13;
 
   /// A folha que cai treme um pouco, cai e depois volta.
-  static const treme = .5, volta = 3.4, velCarona = 125.0;
+  static const treme = .5, volta = 3.4, velCarona = 125.0, velSkate = 285.0, velVoo = 170.0, raioBola = 74.0;
 
   final Fase fase;
   final bool calmo;
@@ -205,7 +240,14 @@ class Partida {
   int lado = 1, coracoes = 3, vagalumes = 0;
   double tempo = 0, protegida = 0, estrela = 0;
   Poder? poder;
-  Set<int> pegos = {}, lanternas = {}, caixas = {};
+  Set<int> pegos = {}, lanternas = {}, caixas = {}, resgatados = {};
+
+  /// Na fuga, onde está a bola gigante.
+  double bola = 0;
+  double _faltou = 0;
+
+  /// No skate e no avião, ela espera um toque para sair.
+  bool parada;
   Map<int, Offset> felizes = {};
   Map<int, double> pisadas = {}; // quando ela pisou na folha ou na carona
   Chefe? chefe;
@@ -222,6 +264,8 @@ class Partida {
       : x = fase.inicio.dx,
         y = fase.inicio.dy,
         _seguro = fase.inicio,
+        parada = fase.jeito.sozinha,
+        bola = fase.inicio.dx - 420,
         chefe = fase.arena == null ? null : Chefe(fase.mundo, fase.arena!);
 
   /// Uma cópia que segue por conta própria (o jogador automático experimenta caminhos).
@@ -247,6 +291,10 @@ class Partida {
         pegos = {...o.pegos},
         lanternas = {...o.lanternas},
         caixas = {...o.caixas},
+        resgatados = {...o.resgatados},
+        bola = o.bola,
+        _faltou = o._faltou,
+        parada = o.parada,
         felizes = {...o.felizes},
         pisadas = {...o.pisadas},
         chefe = o.chefe?.copia(),
@@ -264,6 +312,31 @@ class Partida {
   bool get emBolha => _bolhaAte != null;
   bool get planando => poder == Poder.guarda && !noChao && vy > 0 && _antes && !fase.agua;
   Rect get corpo => Rect.fromLTRB(x - meia, y - alta, x + meia, y);
+
+  /// Quantos gatinhos ou bichos ainda faltam para a lanterna do fim acender.
+  int get faltam => switch (fase.jeito) {
+        Jeito.resgate => fase.alvos.length - resgatados.length + (comGatinho ? 0 : 1),
+        Jeito.festa => [for (final (i, b) in fase.bichos.indexed) if (b.tipo.pisa && !felizes.containsKey(i)) i].length,
+        _ => 0,
+      };
+
+  /// Onde estão os que faltam, para a setinha na beirada da tela.
+  Iterable<Offset> get procurados sync* {
+    if (fase.jeito == Jeito.resgate) {
+      for (final (i, a) in fase.alvos.indexed) {
+        if (!resgatados.contains(i)) yield a;
+      }
+      if (!comGatinho) yield fase.gatinho;
+    } else if (fase.jeito == Jeito.festa) {
+      for (final (i, b) in fase.bichos.indexed) {
+        if (b.tipo.pisa && !felizes.containsKey(i)) yield b.em(tempo);
+      }
+    }
+  }
+
+  /// Na lua tudo pesa menos da metade.
+  double get _leve => fase.jeito == Jeito.lua ? .45 : 1;
+  double _impulso(double h) => Pulo.impulso(h) * sqrt(_leve);
 
   /// Quanto o piso [i] está longe do lugar dele agora.
   Offset desvio(int i, [double? quando]) {
@@ -285,6 +358,11 @@ class Partida {
 
   void passo(Controles c, double dt) {
     if (fim) return;
+    if (parada) {
+      if (c.pulo && !_antes) parada = false;
+      _antes = c.pulo;
+      return;
+    }
     tempo += dt;
     protegida = max(0, protegida - dt);
     estrela = max(0, estrela - dt);
@@ -292,8 +370,10 @@ class Partida {
       final p = fase.pisos[i];
       return p.tipo == TipoPiso.cai ? tempo - de > volta : i != _sobre && tempo - de > p.dx / velCarona + 5;
     });
+    _faltou = max(0, _faltou - dt);
     _andarChefe(dt);
     if (fim) return;
+    if (fase.jeito == Jeito.fuga) _rolarBola(dt);
     if (emBolha) return _flutuar(c, dt);
 
     if (_sobre >= 0) {
@@ -303,9 +383,14 @@ class Partida {
       y += d.dy;
     }
     // andar: acelera rápido, para mais rápido ainda, e no ar muda de lado com calma
-    final quer = (c.direita ? 1 : 0) - (c.esquerda ? 1 : 0);
+    final quer = fase.jeito.sozinha ? 1 : (c.direita ? 1 : 0) - (c.esquerda ? 1 : 0);
     if (quer != 0) lado = quer;
-    var alvo = quer * Pulo.anda * (fase.agua ? .8 : 1);
+    var alvo = quer *
+        switch (fase.jeito) {
+          Jeito.skate => velSkate,
+          Jeito.voo => velVoo,
+          _ => Pulo.anda * (fase.agua ? .8 : 1),
+        };
     for (final v in fase.ventos) {
       if (x > v.de && x < v.ate) alvo += v.forca * (noChao ? .3 : 1);
     }
@@ -316,23 +401,23 @@ class Partida {
     final apertou = c.pulo && !_antes;
     _pedido = apertou ? _guardado : max(0, _pedido - dt);
     _antes = c.pulo;
-    fase.agua ? _nadar(dt) : _pular(c, apertou, dt);
+    fase.agua || fase.jeito == Jeito.voo ? _nadar(dt) : _pular(c, apertou, dt);
     _mover(dt);
     _tocar(c);
-    if (y > 450) _cair();
+    if (y > 450 || fase.torre && !noChao && y > _seguro.dy + 190) _cair();
   }
 
   void _pular(Controles c, bool apertou, double dt) {
     _beirada = noChao ? _tolerancia : max(0, _beirada - dt);
     if (noChao) _asa = true;
     if (_pedido > 0 && _beirada > 0) {
-      vy = -Pulo.impulso(Pulo.altura);
+      vy = -_impulso(fase.jeito == Jeito.lua ? 210 : Pulo.altura);
       noChao = false;
       subindo = true;
       _pedido = _beirada = 0;
       avisos.add(Aviso.pulou);
     } else if (apertou && !noChao && _asa && poder == Poder.asas) {
-      vy = -Pulo.impulso(105);
+      vy = -_impulso(105);
       subindo = true;
       _asa = false;
       _pedido = 0;
@@ -344,10 +429,10 @@ class Partida {
       subindo = false;
     }
     if (vy >= 0) subindo = false;
-    vy = min(planando ? 92 : 620, vy + (vy < 0 ? Pulo.gSobe : Pulo.gDesce) * dt);
+    vy = min(planando ? 92 : 620, vy + (vy < 0 ? Pulo.gSobe : Pulo.gDesce) * _leve * dt);
   }
 
-  /// Debaixo da água cada toque é uma braçada.
+  /// Debaixo da água cada toque é uma braçada; no avião, um ventinho para cima.
   void _nadar(double dt) {
     if (_pedido > 0) {
       vy = -215;
@@ -368,7 +453,11 @@ class Partida {
       vx = 0;
     }
     y += vy * dt;
-    if (fase.agua && y < alta + 8) {
+    if (fase.jeito == Jeito.voo && y > 334) {
+      y = 334;
+      vy = -170;
+    }
+    if ((fase.agua || fase.jeito == Jeito.voo) && y < alta + 8) {
       y = alta + 8;
       vy = max(0, vy);
     }
@@ -391,7 +480,7 @@ class Partida {
           pisadas[i] = tempo;
           avisos.add(Aviso.tremeu);
         }
-        if (p.tipo == TipoPiso.chao) _guardarLugar(p);
+        if (p.tipo == TipoPiso.chao || fase.torre && p.tipo == TipoPiso.ponte && p.l >= 200) _guardarLugar(p);
       } else if (p.solido && vy < 0 && antesY - alta >= p.y + p.h - 6 && y - alta < p.y + p.h) {
         // bateu a cabeça
         y = p.y + p.h + alta;
@@ -404,7 +493,8 @@ class Partida {
 
   /// O lugar para onde a bolha traz de volta: no chão firme, longe da beirada e dos espinhos.
   void _guardarLugar(Piso p) {
-    final s = Offset(x.clamp(max(30, p.x + 34), max(p.x + 35, p.fim - 34)), p.y);
+    // no skate precisa sobrar chão para pegar velocidade
+    final s = Offset(x.clamp(max(30, p.x + 34), max(p.x + 35, p.fim - (fase.jeito == Jeito.skate ? 170 : 34))), p.y);
     for (final q in fase.perigos) {
       if ((q.x + (q.tipo == TipoPerigo.espinhos ? q.tam / 2 : 0) - s.dx).abs() < 60 + (q.tipo == TipoPerigo.espinhos ? q.tam / 2 : 0)) return;
     }
@@ -425,7 +515,7 @@ class Partida {
     for (final m in fase.molas) {
       if (vy >= 0 && (x - m.dx).abs() < 30 && y > m.dy - 24 && y <= m.dy) {
         y = m.dy - 24;
-        vy = -Pulo.impulso(225);
+        vy = -_impulso(225);
         noChao = subindo = false;
         _beirada = 0;
         _asa = true;
@@ -448,11 +538,18 @@ class Partida {
       comGatinho = true;
       avisos.add(Aviso.gatinho);
     }
-    if (!naBandeira && x >= fase.bandeira) {
+    for (var i = 0; i < fase.alvos.length; i++) {
+      if (perto(fase.alvos[i] - const Offset(0, 18), 14) && resgatados.add(i)) avisos.add(Aviso.resgatou);
+    }
+    if (!naBandeira && (fase.torre ? y <= fase.altoBandeira! + 1 : x >= fase.bandeira)) {
       naBandeira = true;
       avisos.add(Aviso.bandeira);
     }
-    if (x >= fase.mastro && noChao) {
+    final la = fase.torre ? noChao && y <= fase.altoMastro! + 1 && (x - fase.mastro).abs() < 40 : x >= fase.mastro && (noChao || fase.jeito == Jeito.voo);
+    if (la && faltam > 0) {
+      if (_faltou <= 0) avisos.add(Aviso.falta);
+      _faltou = 3;
+    } else if (la) {
       fim = true;
       avisos.add(Aviso.chegou);
       return;
@@ -484,10 +581,24 @@ class Partida {
   }
 
   void _quicar(Controles c) {
-    vy = -Pulo.impulso(c.pulo ? Pulo.altura : 55);
+    vy = -_impulso(c.pulo ? Pulo.altura : 55);
     subindo = false;
     noChao = false;
     _asa = true;
+  }
+
+  /// A bola nunca fica muito para trás; se encosta, dá um susto e recua.
+  void _rolarBola(double dt) {
+    if (emBolha) {
+      bola = min(bola, _bolhaAte!.dx - 430);
+      return;
+    }
+    // ela espera a Julia sair do lugar: dá tempo de ler a dica
+    if (bola <= fase.inicio.dx - 420 && x < fase.inicio.dx + 120) return;
+    bola = max(bola + (138 + fase.numero * .7) * dt, x - 620);
+    if (bola + raioBola - 10 < x - meia) return;
+    machucar(bola);
+    bola -= 300;
   }
 
   void _andarChefe(double dt) {
@@ -526,7 +637,7 @@ class Partida {
   void machucar(double deX) {
     if (protegida > 0 || estrela > 0 || emBolha) return;
     vx = (x < deX ? -1 : 1) * 240;
-    vy = fase.agua ? -120 : -260;
+    vy = fase.agua || fase.jeito == Jeito.voo ? -120 : -260 * sqrt(_leve);
     noChao = subindo = false;
     _sobre = -1;
     protegida = 1.6;
@@ -549,7 +660,7 @@ class Partida {
   void _perderCoracao() {
     if (calmo || --coracoes > 0) return;
     coracoes = 3;
-    _bolhaPara(naBandeira ? Offset(fase.bandeira, fase.sob(fase.bandeira, 0)!.y) : fase.inicio);
+    _bolhaPara(naBandeira ? fase.pontoBandeira : fase.inicio);
     if (!avisos.contains(Aviso.bolha)) avisos.add(Aviso.bolha);
   }
 
@@ -574,6 +685,7 @@ class Partida {
     _bolhaDe = _bolhaAte = null;
     noChao = true;
     protegida = 1.6;
+    parada = fase.jeito.sozinha;
   }
 }
 
